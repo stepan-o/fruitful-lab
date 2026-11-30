@@ -23,18 +23,34 @@ export default function ShiftFloor({frame,floor,paused,pending,onIntent,room,cho
   const crew=floor.workers.filter(a=>held?f.crew.includes(a.id):a.available);
   const selected=crew.find(a=>a.id===worker),machine=floor.machines[station];
   const speech=visibleFloorSpeech(frame.state,room);
-  const desk=frame.state.events.filter(e=>e.kind==="speech.delivered"&&e.room==="security"&&(e.speaker==="bob"||e.speaker==="LIMEN"));
-  const hold=desk.findLastIndex(e=>e.text==="No ID. Hold both desks.");
-  const caseLines=hold<0?[]:desk.slice(Math.max(0,hold-2),hold+1);
+  // The kernel projects only the case record as expired Security speech.
+  const caseLines=reading&&f.deadline>0?frame.state.events.filter(e=>
+    e.kind==="speech.delivered"&&e.room==="security"&&e.until<=floor.tick):[];
   useEffect(()=>{
     if(frame.tick<previousTick.current){setIncident(null);setExchange(false);setWorker("");setStation(0);setOrders(false);}
     previousTick.current=frame.tick;
   },[frame.tick]);
   useEffect(()=>{setWorker("");setOrders(false);setStation(0);},[f.shotSeq,f.lesson]);
   useEffect(()=>{
-    if(reading)back.current?.focus({preventScroll:true});
-    else if(returning.current){(marker.current??heading.current)?.focus({preventScroll:true});returning.current=false;}
-    else heading.current?.focus({preventScroll:true});
+    if(reading){
+      back.current?.focus({preventScroll:true});
+      return;
+    }
+    const target=(returning.current?marker.current:null)??heading.current;
+    returning.current=false;
+    if(!target)return;
+    if(target===heading.current||target.dataset.placed==="true"){
+      target.focus({preventScroll:true});
+      return;
+    }
+    // The camera hides its marker until it has placed it on the floor.
+    const placement=new MutationObserver(()=>{
+      if(target.dataset.placed!=="true")return;
+      placement.disconnect();
+      target.focus({preventScroll:true});
+    });
+    placement.observe(target,{attributeFilter:["data-placed"]});
+    return ()=>placement.disconnect();
   },[reading,room]);
   useEffect(()=>{if(reading&&f.status==="pass"){returning.current=true;setIncident(null);}},[reading,f.status]);
   function inspect(){chooseRoom("security");setExchange(false);setIncident(f.deadline);}
@@ -48,8 +64,11 @@ export default function ShiftFloor({frame,floor,paused,pending,onIntent,room,cho
       <div className={c["cinema-action"]}>{open?<><p>Admit bob until the bell. Uses today’s one intervention. <b>{seconds}s</b></p>
         <button className={c.key} disabled={blocked} onClick={()=>send("issue-pass","bob","D2-bob-id","security")}>Issue daily pass</button>
         <button className={c.quiet} disabled={blocked} onClick={()=>send("reject-pass","bob","D2-bob-id","security")}>Reject pass · detain bob</button></>:
-        <><p role="status">{f.status==="pass"?"Daily pass granted.":"The decision window has closed. bob is held until the bell."}</p><button className={c.key} onClick={leave}>Return to camera</button></>}</div></div>
-    {exchange&&<aside className={c.transcript} aria-label="Desk exchange">{caseLines.map(e=><p key={e.event_id}><b>{e.speaker}</b> {e.text}</p>)}</aside>}
+        <><p role="status">{f.status==="pass"?"Daily pass granted.":"The decision window has closed. bob is held until the bell."}</p><button className={c.key} onClick={leave}>Return to camera</button></>}</div>
+      {exchange&&<section className={c.transcript} style={{bottom:"100%"}} aria-label="Desk exchange">
+        {caseLines.map(e=><p key={e.event_id}><b>{e.speaker}</b> {e.text}</p>)}
+      </section>}
+    </div>
     {pending&&<span className={c["order-status"]} role="status">Sending order…</span>}
   </main>;
   const remaining=Math.ceil(Math.max(0,f.bell-floor.tick)/20);

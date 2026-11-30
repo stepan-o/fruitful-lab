@@ -15,7 +15,9 @@ export function campaignScene(state: State): Floor["scene"] {
     : f?.stage === "briefing"
       ? "briefing"
       : "shift";
-  const dialogue = state.events.map((e) => ({ ...e, day: 2 }));
+  const dialogue = state.events
+    .filter((e) => e.tick <= w.clock_tick && w.clock_tick < e.until)
+    .map((e) => ({ ...e, day: 2 }));
   const stage = f?.stage === "briefing" ? "walk" : f?.stage ?? "walk";
   const world = {
     day: 2,

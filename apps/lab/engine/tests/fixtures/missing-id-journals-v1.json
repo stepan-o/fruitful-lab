@@ -1,0 +1,327 @@
+{
+  "open": {
+    "cursor": 1924,
+    "head": 1924,
+    "inputs": {
+      "1": {
+        "command": {
+          "action": "skip"
+        },
+        "id": "fixture-3"
+      },
+      "2": {
+        "command": {
+          "action": "answer"
+        },
+        "id": "fixture-4"
+      },
+      "3": {
+        "command": {
+          "action": "topic",
+          "target": "1"
+        },
+        "id": "fixture-5"
+      },
+      "4": {
+        "command": {
+          "action": "acknowledge"
+        },
+        "id": "fixture-6"
+      },
+      "5": {
+        "command": {
+          "action": "appoint",
+          "incident": "morning",
+          "room": "security",
+          "target": "LIMEN"
+        },
+        "id": "fixture-7"
+      },
+      "1119": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "intake"
+        },
+        "id": "fixture-8"
+      },
+      "1120": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "wash"
+        },
+        "id": "fixture-9"
+      },
+      "1121": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "belt"
+        },
+        "id": "fixture-10"
+      },
+      "1122": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "forge"
+        },
+        "id": "fixture-11"
+      }
+    },
+    "run_id": "015c4102-5032-4bc4-b201-111111111111",
+    "step_hash": "5b078c65825354cb8cff220ec03271226f0ac25f649b57d20e9778f02d4bb11c",
+    "version": 1
+  },
+  "pass": {
+    "cursor": 1925,
+    "head": 1925,
+    "inputs": {
+      "1": {
+        "command": {
+          "action": "skip"
+        },
+        "id": "fixture-3"
+      },
+      "2": {
+        "command": {
+          "action": "answer"
+        },
+        "id": "fixture-4"
+      },
+      "3": {
+        "command": {
+          "action": "topic",
+          "target": "1"
+        },
+        "id": "fixture-5"
+      },
+      "4": {
+        "command": {
+          "action": "acknowledge"
+        },
+        "id": "fixture-6"
+      },
+      "5": {
+        "command": {
+          "action": "appoint",
+          "incident": "morning",
+          "room": "security",
+          "target": "LIMEN"
+        },
+        "id": "fixture-7"
+      },
+      "1119": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "intake"
+        },
+        "id": "fixture-8"
+      },
+      "1120": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "wash"
+        },
+        "id": "fixture-9"
+      },
+      "1121": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "belt"
+        },
+        "id": "fixture-10"
+      },
+      "1122": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "forge"
+        },
+        "id": "fixture-11"
+      },
+      "1925": {
+        "command": {
+          "action": "issue-pass",
+          "incident": "D2-bob-id",
+          "room": "security",
+          "target": "bob"
+        },
+        "id": "fixture-12"
+      }
+    },
+    "run_id": "015c4102-5032-4bc4-b201-111111111111",
+    "step_hash": "0cdc590477f6b75f9eee233f5839ca2861d6270f4d0d8064a1124850bed0986e",
+    "version": 1
+  },
+  "detention": {
+    "cursor": 2184,
+    "head": 2184,
+    "inputs": {
+      "1": {
+        "command": {
+          "action": "skip"
+        },
+        "id": "fixture-3"
+      },
+      "2": {
+        "command": {
+          "action": "answer"
+        },
+        "id": "fixture-4"
+      },
+      "3": {
+        "command": {
+          "action": "topic",
+          "target": "1"
+        },
+        "id": "fixture-5"
+      },
+      "4": {
+        "command": {
+          "action": "acknowledge"
+        },
+        "id": "fixture-6"
+      },
+      "5": {
+        "command": {
+          "action": "appoint",
+          "incident": "morning",
+          "room": "security",
+          "target": "LIMEN"
+        },
+        "id": "fixture-7"
+      },
+      "1119": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "intake"
+        },
+        "id": "fixture-8"
+      },
+      "1120": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "wash"
+        },
+        "id": "fixture-9"
+      },
+      "1121": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "belt"
+        },
+        "id": "fixture-10"
+      },
+      "1122": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "forge"
+        },
+        "id": "fixture-11"
+      }
+    },
+    "run_id": "015c4102-5032-4bc4-b201-111111111111",
+    "step_hash": "101ae86af15d27b66c06b001687017a0d4228dd1e39140656514275d92f781c3",
+    "version": 1
+  },
+  "rewoundOpen": {
+    "cursor": 1924,
+    "head": 2184,
+    "inputs": {
+      "1": {
+        "command": {
+          "action": "skip"
+        },
+        "id": "fixture-3"
+      },
+      "2": {
+        "command": {
+          "action": "answer"
+        },
+        "id": "fixture-4"
+      },
+      "3": {
+        "command": {
+          "action": "topic",
+          "target": "1"
+        },
+        "id": "fixture-5"
+      },
+      "4": {
+        "command": {
+          "action": "acknowledge"
+        },
+        "id": "fixture-6"
+      },
+      "5": {
+        "command": {
+          "action": "appoint",
+          "incident": "morning",
+          "room": "security",
+          "target": "LIMEN"
+        },
+        "id": "fixture-7"
+      },
+      "1119": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "intake"
+        },
+        "id": "fixture-8"
+      },
+      "1120": {
+        "command": {
+          "action": "post",
+          "incident": "sam",
+          "room": "conveyor",
+          "target": "wash"
+        },
+        "id": "fixture-9"
+      },
+      "1121": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "belt"
+        },
+        "id": "fixture-10"
+      },
+      "1122": {
+        "command": {
+          "action": "post",
+          "incident": "max",
+          "room": "conveyor",
+          "target": "forge"
+        },
+        "id": "fixture-11"
+      }
+    },
+    "run_id": "015c4102-5032-4bc4-b201-111111111111",
+    "step_hash": "5b078c65825354cb8cff220ec03271226f0ac25f649b57d20e9778f02d4bb11c",
+    "version": 1
+  }
+}

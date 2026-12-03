@@ -36,6 +36,8 @@ pub struct Shift {
     pub bell: i32,
     pub case: String,
     pub deadline: i32,
+    #[serde(default)]
+    pub case_transcript: Vec<Value>,
     pub cue: usize,
     pub due: i32,
     pub line: Line,
@@ -60,6 +62,7 @@ impl Shift {
             bell: 0,
             case: "none".into(),
             deadline: 0,
+            case_transcript: Vec::new(),
             cue: 0,
             due: 0,
             line: Line::default(),
@@ -137,6 +140,11 @@ impl Shift {
                 10500
             },
         );
+        // Keep the delivered desk exchange after its normal floor lifetime.
+        if self.lesson == "card" && self.case == "none" && (4..7).contains(&self.cue) {
+            self.case_transcript
+                .push(w.events.last().expect("speech was delivered").clone());
+        }
         self.due = self.t + duration
     }
     fn script(&mut self, w: &mut World, key: &str, idx: usize) {

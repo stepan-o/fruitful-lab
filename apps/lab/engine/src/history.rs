@@ -112,7 +112,7 @@ impl History {
     }
     pub fn save(&self, id: &str) -> Value {
         json!(Journal {
-            version: 1,
+            version: 2,
             run_id: id.into(),
             cursor: self.cursor,
             head: self.head,
@@ -121,7 +121,7 @@ impl History {
         })
     }
     pub fn restore(j: Journal) -> Result<Self, &'static str> {
-        if j.version != 1
+        if !matches!(j.version, 1 | 2)
             || j.cursor > j.head
             || j.head > LIMIT
             || j.inputs.len() > 10000
@@ -139,7 +139,9 @@ impl History {
             }
         }
         h.seek(j.cursor)?;
-        if hash(&h.game.project()) != j.step_hash {
+        // Version 1 hashed the live projection at the saved cursor.
+        let projection = h.game.project_with_case_history(j.version == 2);
+        if hash(&projection) != j.step_hash {
             return Err("Saved run hash differs");
         }
         Ok(h)

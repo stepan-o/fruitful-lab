@@ -69,20 +69,76 @@ const out=path.resolve(process.env.RUNNER_TEMP||".","day-two-evidence");
       const grant=button("Issue daily pass");
       await grant.waitFor();
       assert.equal(await grant.isEnabled(),false,"Pause blocks a world command");
-      await button("≋ Desk exchange").click();
-      await page.getByText("No ID. Hold both desks.",{exact:false}).first().waitFor();
-      await button("≋ Desk exchange").click();
+      const exchange=button("≋ Desk exchange");
+      const transcript=page.getByRole("region",{name:"Desk exchange",exact:true});
+      const lines=[
+        "LIMEN I recognize the leg. Have you got the card?",
+        "bob No, sir.",
+        "LIMEN No ID. Hold both desks.",
+      ];
+      async function noArchivedBubbles(){
+        const bubbles=await page.locator('[data-speech="true"]').allTextContents();
+        for(const line of lines) assert.ok(!bubbles.includes(line.replace(" ","")),"Expired bubble: "+line);
+      }
+      async function readExchange(){
+        await exchange.click();
+        await transcript.getByText(lines[2],{exact:true}).waitFor();
+        assert.deepEqual(await transcript.getByRole("paragraph").allTextContents(),lines);
+      }
+      await readExchange();
+      await picture("06-desk-exchange");
+      await exchange.click();
+      await transcript.waitFor({state:"hidden"});
       await picture("06-incident");
       await page.keyboard.press("Escape");
-      assert.ok(await pin.evaluate(el=>el===document.activeElement),"Return focuses bob");
+      try{
+        await pin.and(page.locator(":focus")).waitFor({timeout:12000});
+      }catch(cause){
+        throw Error("Return failed to focus bob: "+JSON.stringify(await page.evaluate(()=>{
+          const marker=document.querySelector('[data-actor="bob"][data-placed]');
+          return {active:document.activeElement?.outerHTML.slice(0,400),placed:marker?.getAttribute("data-placed")};
+        })),{cause});
+      }
+      await noArchivedBubbles();
       assert.deepEqual(await journal(),before,"Inspection and return leave the saved run untouched");
-      await pin.click();await button("Play").click();
+      await pin.click();
+      await readExchange();
+      await button("↶ Security").click();
+      assert.deepEqual(await journal(),before,"Reopening the case leaves the journal untouched");
+      if(route==="pass"){
+        await page.reload();
+        await button(/^Resume shift/).click();
+        await pin.waitFor();
+        await button("Pause").click();
+        await button("Play").waitFor();
+        await noArchivedBubbles();
+        const restored=await journal();
+        assert.equal(restored.run_id,before.run_id);
+        assert.deepEqual(restored.inputs,before.inputs);
+        await pin.click();
+        await readExchange();
+        await button("↶ Security").click();
+        await pin.waitFor();
+        await button("Rewind 10 seconds").click();
+        await pin.waitFor({state:"hidden"});
+        await button("Forward 10 seconds").click();
+        await pin.waitFor();
+        await noArchivedBubbles();
+        await pin.click();
+        await readExchange();
+        await picture("06-replayed-exchange");
+        await exchange.click();
+      }else{
+        await pin.click();
+      }
+      await button("Play").click();
       if(route==="pass"){
         await grant.click();
         await page.getByText(/Daily pass granted/).waitFor();
       }else{
         await page.getByText(/decision window has closed/).waitFor();
         assert.equal(await grant.count(),0);
+        await readExchange();
         await picture("07-expired");
         await button("Return to camera").click();
         await page.getByText(/bob in custody/).waitFor();
@@ -101,7 +157,7 @@ const out=path.resolve(process.env.RUNNER_TEMP||".","day-two-evidence");
     await page.getByRole("heading",{name:"Shift closed"}).waitFor({timeout:310000});
     await picture("09-register");
     assert.equal(errors.length,0,errors.join("\n"));
-    await fs.writeFile(path.join(out,"review.json"),JSON.stringify({route,viewport,rate:1,workers:workers.length,register:await page.locator("main").innerText(),inputs:(await journal()).commands?.length},null,2));
+    await fs.writeFile(path.join(out,"review.json"),JSON.stringify({route,viewport,rate:1,workers:workers.length,register:await page.locator("main").innerText(),inputs:Object.keys((await journal()).inputs).length},null,2));
   }catch(error){
     console.error("Route",route,width,"Browser errors",errors,"Visible page",(await page.locator("body").innerText()).slice(0,1800));
     await page.screenshot({path:path.join(out,"failure.png")}).catch(()=>{});

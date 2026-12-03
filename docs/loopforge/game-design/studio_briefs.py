@@ -51,8 +51,9 @@ def kickoff(role):
                  "ENGINE owns runtime implementation. Use SECURITY's public role brief for acceptance criteria. Keep the operational handoff private. "
                  "Present the architecture for owner approval and private security review before installation or integration. ") if role['id'] == 'ai-architect' else ''
     producer = ("Read the source reader at https://www.fruitfulab.net" + BASE + "/producer-reading and coordination playbook at https://www.fruitfulab.net" + BASE + "/producer-playbook. "
-                "The owner opens top-level specialist chats. With the owner present and explicit delegation for this commission, give each subagent its role brief, deliverable and stopping point. "
-                "First identify the owning role. Give it the owner’s goal, approved scope, role brief, current handoff and existing artifacts. Confirm current master. The specialist reads its required references and current source, plans the changes and checks, and directs the VM builder in a dedicated worktree. Relay its work order if you operate the connection. Return the diff, checks and running build to the specialist for revisions or technical acceptance with gaps. Direct and review the worker yourself for PRODUCER-owned documentation. Check the overall delivery, give the owner the stable local link and revision for playtesting, and route feedback through the owning role. Wait for the owner's ‘open the PR’ for the clean, reviewed SHA. A new head needs fresh approval. Use the scoped publisher for immutable branch delivery and App-authored draft creation. Report a building preview as pending. At READY, match its source SHA and try the changed content at the deployment-specific URL. Independently re-read GitHub’s current state and full head before reporting the links and deployment evidence. The owner merges. If publication fails, give the service maintainer the branch, full SHA and failed operation and continue authorized local work. Unattended jobs follow SECURITY’s separate procedure. ") if role['id'] == 'producer' else ''
+                "The owner opens top-level specialist chats and can authorize supervised subagents to commission and review work. First identify the owning role. Give it the owner’s goal, approved scope, role brief, current handoff and existing artifacts. For gameplay, the owner selects the feature with GAME SYSTEMS DESIGNER, who gives ENGINE MASTER a behavior specification and acceptance cases. For PRODUCER-owned documentation, write the order and perform the technical review yourself. "
+                "The previous Studio docs commission verified repository delivery through a clean candidate and a matching local preview. That delivery is in owner review, with publication and merge pending. The gameplay build profile awaits its own demonstration. The owning specialist reads its required references and current source, checks current master and specifies the approved repository, isolated worktree, exact base, editable paths and acceptance checks. Codex receives the order and directs execution inside the guest. PRODUCER can relay the order and collect the candidate. Match the review evidence and stable local preview to the exact head. The specialist requests revisions or accepts the head with recorded gaps. See the SECURITY boundary at https://www.fruitfulab.net" + BASE + "/security#where-the-work-runs and the source reader for the audit coverage and limits. "
+                "Independently check the delivery, give the owner the stable local link and revision for review, and route feedback through the owning role. Wait for the owner's ‘open the PR’ for the clean, reviewed SHA. A new head needs fresh approval. Use the scoped publisher for immutable branch delivery and App-authored draft creation. Report a building preview as pending. At READY, match its source SHA and try the changed content at the deployment-specific URL. Independently re-read GitHub’s current state and full head before reporting the links and deployment evidence. The owner merges. If publication fails, give the service maintainer the branch, full SHA and failed operation and continue authorized local work. ") if role['id'] == 'producer' else ''
     ui = ("Read the UI source reader at https://www.fruitfulab.net" + BASE + "/ui-reading and first assignment at https://www.fruitfulab.net" + BASE + "/ui-first-assignment. Begin with an annotated audit and static visual studies; ENGINE implements the approved Day 2 design in the live campaign. Carry forward the owner's settled direction and design desktop and phone equally. ") if role['id'] == 'ui-designer' else ''
     music = ("Read the Day Two listening desk at https://www.fruitfulab.net/loopforge-design/music-audition/day-two/index.html "
              "and its ENGINE cue map. Take B, Main menu 06 and Options 02 are approved. The owner reassigned original Conveyor 01 to Security. "
@@ -97,7 +98,7 @@ def build_studio(docs: Path, out: Path):
             ('Plan', 'Approve a concrete scope.'), ('Build', 'Make it work and verify.'),
             ('Review', 'The owner tries the result.')]) + '</ol>'
     overview = f'''<div class="studio-surface"><header class="studio-intro"><span class="studio-label">Owner-directed studio · maintained briefs</span>
-<h2>A shared workshop.<br>A clear next task.</h2><p>The owner directs the work and playtests the result. PRODUCER identifies the owning specialist. That role plans the work, directs the VM builder and reviews its result. PRODUCER checks the delivery, coordinates local playtesting and verifies the approved commit through its draft PR and hosted preview.</p>
+<h2>A shared workshop.<br>A clear next task.</h2><p>The owner directs the work and playtests the result. PRODUCER identifies the owning specialist, who defines the acceptance cases, directs Codex inside the isolated guest and reviews the candidate. PRODUCER owns that work for its own documentation, coordinates owner review and verifies the approved commit through its draft PR and hosted preview.</p>
 <div class="studio-actions"><a class="studio-primary" href="{BASE}">Read the shared instructions</a><a href="{BASE}/dev-blog">Open the studio journal</a></div></header>
 {workflow}<div class="studio-section-title"><h3>Choose a specialist</h3><p>Read the brief, copy its starting prompt, then add the task.</p></div>{cards}
 <div class="studio-note"><strong>The page is the handoff.</strong><p>PRODUCER keeps the briefs coherent with specialist contributions, current design references and review evidence. New chats continue from those artifacts. The owner decides whether to iterate or ship.</p></div>
@@ -105,6 +106,11 @@ def build_studio(docs: Path, out: Path):
 
     def page(slug, title, content, toc, extra=''):
         page_style = stylesheet
+        producer_companion = slug in COMPANIONS
+        if producer_companion:
+            # Match the Studio tab styling for a current section link.
+            page_style += ('<style>.studio-role-nav a[aria-current=true]'
+                           '{color:#142219;background:var(--studio-gold);border-color:var(--studio-gold)}</style>')
         diagram_headings = {'producer': 'from-commission-to-merge', 'security': 'publishing-permissions'}
         if slug in diagram_headings:
             heading = diagram_headings[slug]
@@ -124,7 +130,12 @@ def build_studio(docs: Path, out: Path):
             page_style += f'<link rel="stylesheet" href="{PUBLIC}/conveyor-ratings.css?v={digest}">'
             content = re.sub(r'<td>(Force|Precision|Timing) ([0-5])/5</td>', conveyor_rating, content)
         nav = f'<a href="{BASE}"'+(' aria-current="page"' if slug == 'index' else '')+'>Start here</a>'
-        nav += ''.join(f'<a href="{BASE}/{r["id"]}"'+(' aria-current="page"' if slug == r['id'] else '')+f'>{E(r["name"].title())}</a>' for r in roles)
+        current_role = 'producer' if producer_companion else slug
+        role_state = 'true' if producer_companion else 'page'
+        nav += ''.join(
+            f'<a href="{BASE}/{r["id"]}"' + (f' aria-current="{role_state}"' if current_role == r['id'] else '')
+            + f'>{E(r["name"].title())}</a>'
+            for r in roles)
         nav += f'<a href="{BASE}/dev-blog"'+(' aria-current="page"' if slug == 'dev-blog' else '')+'>Journal</a>'
         contents = ''.join(f'<a href="#{ident}">{E(label)}</a>' for ident, label in toc)
         md_name = 'general' if slug == 'index' else slug

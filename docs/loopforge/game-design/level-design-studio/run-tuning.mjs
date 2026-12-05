@@ -1,0 +1,32 @@
+export const HZ = 20;
+export const ticks = seconds => Math.ceil(seconds * HZ - 1e-8);
+
+export const tuning = {
+  speed: .85,
+  speeds: [.44,.65,.85,1.15,1.45,1.80],
+  walk: 1.85,
+  carry: 1.15,
+  stairs: .85,
+  lift: 1.10,
+  place: .90,
+  board: .65,
+  dock: 2.35,
+  depart: 3.20,
+  prep: 11,
+  wash: 17,
+  press: 2.8,
+  conditioning: 18,
+  receiver: 1.35,
+  discardWork: 2.40,
+  idlePause: 3.6,
+  drive: .45,
+  stoppedInspection: 8,
+  spacing: 1.02,
+  sight: 6.5,
+  hearing: 5.4,
+  reach: 1.55,
+  strengths: {sam:1.18,ben:1.25,mae:1.04,jo:.95,bob:1.05,kit:1.16,max:1.27,lou:1.12,ed:1.02,theatre:1.05,STILETTO:1.50},
+  stock: {badEvery:7,badDetectedResidue:3,escapeEvery:14,escapeResidue:10,prepErrorEvery:6},
+  washPolicy: 'Intercept an attainable dirty tray first when free hands and a wash place coincide. Finish a committed carry.',
+  risk: {liftBase:.014, loadedMetreBase:.0022},
+};

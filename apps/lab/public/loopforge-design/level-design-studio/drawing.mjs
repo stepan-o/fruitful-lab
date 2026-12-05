@@ -1,3 +1,4 @@
+import {intakeStacks, workingFaces} from './run-geometry.mjs';
 import {BELT_WIDTH, CARRIER_LENGTH, beltPose, controls, distance, frameAt, length, lineFrame, objects, plus, rect, rooms, sample} from './model.mjs';
 
 const fmt = n => Number(n.toFixed(3));
@@ -17,7 +18,7 @@ function repeated(count, draw) {
   return Array.from({length: count}, (_, i) => draw(i)).join('');
 }
 
-function art(id, o) {
+function art(id, o, live = false) {
   const {w, h} = o;
   const scale = (x, y) => [x * w, y * h];
   const panel = centered(w, h, 'machine', 'rx=".16"');
@@ -27,9 +28,23 @@ function art(id, o) {
       line(scale(-0.43, -.34), scale(-0.43, .34), 'glass') +
       line(scale(-.12, -.38), scale(.5, -.38), 'brass') + line(scale(-.12, .38), scale(.5, .38), 'brass') +
       [-.36, .31].map(x => [-.52, .52].map(y => box(rect(scale(x,y), .67, .24), 'tire')).join('')).join('') +
-      [-.05, .11, .27, .42].map((x,i) => cargo(scale(x, i % 2 ? -.08 : .08), 'raw')).join('');
+      (live ? '' : [-.05, .11, .27, .42].map((x,i) => cargo(scale(x, i % 2 ? -.08 : .08), 'raw')).join(''));
+  }
+  if (id === 'prepA' || id === 'prepB') {
+    return panel + centered(w*.76,h*.73,'inset','rx=".10"') +
+      line(scale(-.38,.29),scale(.38,.29),'brass') + dot(scale(-.35,-.18),.10,'bolt');
+  }
+  if (id === 'ready' || id === 'discard') {
+    const tray = panel + centered(w*.92,h*.85,id==='ready' ? 'inset' : 'discard-bin','rx=".08"');
+    return id==='ready' ? tray : tray +
+      line(scale(-.43,.34),scale(.43,.34),'brass') +
+      [-.34,-.17,0,.17,.34].map(x => line(scale(x-.045,-.27),scale(x+.045,-.36),'ink')).join('');
   }
   if (id === 'intake') {
+    if (live) return panel + intakeStacks(o).map(({p}) =>
+      box(rect(plus(p,-o.x,-o.y),w*.44,h*.43),'stack-seat','rx=".08"')).join('') +
+      line(scale(-.49,0),scale(.49,0),'brass') + line(scale(0,-.48),scale(0,.48),'brass') +
+      [-.45,.45].flatMap(x => [-.44,.44].map(y => dot(scale(x,y),.088,'bolt'))).join('');
     return panel + centered(w * .96, h * .62, 'inset') +
       [-.37,.37].map(y => line(scale(-.5,y),scale(.5,y),'brass')).join('') +
       [-.39,.38].map(x => [-.34,.34].map(y => dot(scale(x,y), .19, 'bolt')).join('')).join('');
@@ -37,7 +52,7 @@ function art(id, o) {
   if (id === 'wash') {
     return panel + centered(w * .85, h * .65, 'basin', 'rx=".3"') +
       line(scale(-.37,-.28),scale(.37,-.28),'pipe') +
-      [-.26,0,.26].map(x => rail(x,-.29,-.04,'pipe') + rail(x, -.035, .25,'spray')).join('') +
+      [-.26,0,.26].map(x => rail(x,-.29,-.04,'pipe') + (live ? '' : rail(x, -.035, .25,'spray'))).join('') +
       dot(scale(.42,-.25),.19,'bolt') + line(scale(.38,-.31),scale(.45,-.18),'ink');
   }
   if (id === 'drive') {
@@ -52,7 +67,7 @@ function art(id, o) {
       [-.38,.38].map(x => box(rect(scale(x,0), w * .24,h * .98), 'column', 'rx=".17"') +
         rail(x, -.36, .37) + dot(scale(x,-.35), .095,'bolt')).join('') +
       box(rect(scale(0,-.28),w * .78,h * .22),'column','rx=".14"') +
-      box(rect(scale(0,-.03),w * .25,h * .37),'ram','rx=".08"') +
+      (live ? '' : box(rect(scale(0,-.03),w * .25,h * .37),'ram','rx=".08"')) +
       box(rect(scale(0,.13),w * .50,h * .11),'bolt','rx=".08"');
   }
   if (id === 'rack') {
@@ -113,7 +128,7 @@ function cargo(p, state, id = '', scale = 1) {
 }
 
 function robot(id, p, {heading = [0, 1], t = 0, move = false, elevation = 0, carry = false, poseCarry = carry,
-  label = true, toolContact = null, trayGrip = null, manual = false, lean = 0} = {}) {
+  label = true, toolContact = null, trayGrip = null, manual = false, lean = 0, exactTool = false, displayName = id} = {}) {
   const profile = silhouettes[id];
   const {body, head, top} = profile;
   const bias = heading[0] * .11 + lean;
@@ -122,7 +137,8 @@ function robot(id, p, {heading = [0, 1], t = 0, move = false, elevation = 0, car
   const torso = -top * .61;
   const hand = trayGrip ?? [heading[0] * .53, torso + .38 + heading[1] * .16];
   const reach = toolContact ? Math.min(1, .35 + (1 + Math.sin(t * 5)) * .4) : 0;
-  const arm = toolContact ? [toolContact[0] * reach, torso + .2 + toolContact[1] * reach] : [body*.95,torso+.32];
+  const arm = exactTool && toolContact ? toolContact : toolContact ?
+    [toolContact[0] * reach, torso + .2 + toolContact[1] * reach] : [body*.95,torso+.32];
   return translate(p, '<ellipse class="shadow" rx=".47" ry=".18"/>' +
     translate([0, -elevation * .4],
       group(
@@ -141,7 +157,7 @@ function robot(id, p, {heading = [0, 1], t = 0, move = false, elevation = 0, car
            line([-.57,torso+.33],[-.8,torso+.62],'blade') + line([.57,torso+.33],[.8,torso+.62],'blade') : '')
         , `class="robot ${profile.supervisor ? 'supervisor' : ''}" transform="translate(0,${fmt(bob)})"`) +
       (carry ? cargo(hand,'pressed','C–01',.64) : '') +
-      (label ? text(manual ? [.52,.15] : [0,.61],id,'actor-label',manual ? 'start' : 'middle') : '')));
+      (label ? text(manual ? [.52,.15] : [0,.61],displayName,'actor-label',manual ? 'start' : 'middle') : '')));
 }
 
 const labelPositions = {
@@ -185,7 +201,7 @@ function poweredArt(belt) {
 }
 
 export function svgGround(plan, data, view, {play = false, selected = '', route = [], campus = false,
-  showRoutes = true, pixelsPerMetre = 10, activeActor = ''} = {}) {
+  showRoutes = true, pixelsPerMetre = 10, activeActor = '', truckTrial = false} = {}) {
   const {x, y, w, h} = view;
   const grid = play ? 1 : campus ? 5 : 2;
   const bounds = {x, y, w, h};
@@ -241,14 +257,14 @@ export function svgGround(plan, data, view, {play = false, selected = '', route 
     const color = ['unload','theatreDoor','logisticsDoor','southDoor','quotaDoor'].includes(d.id) ? 'freight-door' : 'staff-door';
     return action('doors.'+d.id,line(first,last,color) + dot(first,.15,color) + dot(last,.15,color) + (!play ? line(first,last,'wall-hit') : ''));
   }).join('');
-  const {deck, firstRoller, washEntry} = data.infeed;
+  const {deck, firstRoller, deckEnd} = data.infeed;
   const linework = poweredArt(data.belt) +
-    action('infeed',box(deck,'roller-deck') + line(firstRoller,washEntry,'belt-treads',
+    action('infeed',box(deck,'roller-deck') + line(firstRoller,deckEnd,'belt-treads',
       `style="stroke-width:${deck.h * .78}"`) +
       line([deck.x,deck.y],[deck.x,deck.y+deck.h],'roller-edge')) +
     (!play && data.belt.fits ? directions(null,'belt',pixelsPerMetre,data.belt) : '');
-  const fixtures = Object.entries(data.obj).filter(([id]) => id !== 'supervisor').map(([id,o]) =>
-    action('objects.'+id,translate([o.x,o.y],id === 'bridge' ? bridge(o) : art(id,o)))).join('');
+  const fixtures = Object.entries(data.obj).filter(([id]) => id !== 'supervisor' && (!truckTrial || !play || id !== 'truck')).map(([id,o]) =>
+    action('objects.'+id,translate([o.x,o.y],id === 'bridge' ? bridge(o) : art(id,o,truckTrial)))).join('');
   const machineKeys = ['intake','wash','drive','press','rack','theatreReceive','logisticsReceive'];
   const symbols = schematic && !campus ? machineKeys.map(id => {
     const o = data.obj[id];
@@ -258,11 +274,11 @@ export function svgGround(plan, data, view, {play = false, selected = '', route 
       group(art(id,o),`transform="translate(${offset},0) scale(${ratio})"`)));
   }).join('') : '';
   const panels = Object.entries(data.cp).map(([id,c]) =>
-    action('controls.'+id,box(c.approach,'approach') +
+    action('controls.'+id,(!play ? box(c.approach,'approach') : '') +
       box(rect(c.p,c.w,c.h),'control','rx=".11"') + dot(c.working,.105,'contact') + dot(c.foot,.11,'footmark'))).join('');
   const visibleRoutes = showRoutes ? route.map(({line: points, color}) =>
     polyline(points,'route '+color) + directions(points,color,pixelsPerMetre)).join('') : '';
-  const names = Object.entries(labelPositions).filter(([id]) =>
+  const names = Object.entries(labelPositions).filter(([id]) => !truckTrial || id!=='intake').filter(([id]) =>
     campus ? ['intake','press','muster'].includes(id) :
       smallMap ? ['truck','intake','wash','drive','press','rack'].includes(id) : true)
     .map(([id,[dx,dy]]) => plotLabel(plus([data.obj[id].x,data.obj[id].y],dx,
@@ -278,21 +294,35 @@ export function svgGround(plan, data, view, {play = false, selected = '', route 
   const southDoorLabel = campus || smallMap ? '' : plotLabel(plus(southDoor,0,-.9),'South door ↓','start');
   const aisle = south > southAisle ? box({x:west,y:southAisle,w:east-west,h:south-southAisle},'service-floor') +
     line([west,southAisle],[east,southAisle],'aisle-edge') : '';
-  const handRoute = !play && !campus && showRoutes ?
+  const handRoute = !play && !campus && showRoutes && !truckTrial ?
     polyline(data.infeed.carry,'route hand-carry') + directions(data.infeed.carry,'hand-carry',pixelsPerMetre) +
     dot(data.infeed.pickup,Math.max(.19,2.5/pixelsPerMetre),'hand-mark') +
     dot(data.infeed.load,Math.max(.19,2.5/pixelsPerMetre),'hand-mark') +
     plotLabel(plus(data.infeed.pickup,smallMap ? 1.1 : -.55,(data.infeed.load[1]-data.infeed.pickup[1])*.66),
       'Hand carry',smallMap ? 'start' : 'end') +
     plotLabel(plus(firstRoller,-.25,1.45),'First rollers','end') : '';
-  const crew = !play && !campus ? Object.entries(controls).filter(([,c]) => c[2] !== activeActor).map(([id,c]) =>
+  const workingMarks = !play && !campus && truckTrial ? [
+    [data.infeed.dirty,'Dirty pickup','dirty-mark'],
+    [data.infeed.clean,'Clean return','clean-mark'],
+  ].map(([x,label,cls]) => action('infeed',dot([x,data.belt.start[1]],.31,cls)) +
+    plotLabel([x,data.belt.start[1]+(cls==='dirty-mark' ? 1.34 : 1.98)],label,'middle')).join('') : '';
+  const faces = !play && !campus && truckTrial ? (() => {
+    const {prep,washPlaces,discardFace} = workingFaces(data.obj);
+    return [...intakeStacks(data.obj.intake),...prep,...washPlaces,discardFace].map(({p,foot}) =>
+      line(foot,p,'working-face')+dot(foot,.12,'footmark')).join('');
+  })() : '';
+  const workNames = !play && !campus && truckTrial ? [
+    ['intake','Stack bank',-1.31],['prepA','Prep A',-.59],['prepB','Prep B',.95],
+    ['ready','Ready rack',-.84],['discard','Discard',.96],
+  ].map(([id,label,offset]) => plotLabel(plus([data.obj[id].x,data.obj[id].y],0,offset),label,'middle')).join('') : '';
+  const crew = !play && !campus && !truckTrial ? Object.entries(controls).filter(([,c]) => c[2] !== activeActor).map(([id,c]) =>
     action('controls.'+id, robot(c[2],data.cp[id].foot,{label:w<58}))).join('') +
     action('objects.theatreReceive',robot('jo',plus([data.obj.theatreReceive.x,data.obj.theatreReceive.y],.29,1.28),{label:w<58})) +
     action('objects.logisticsReceive',robot('ben',plus([data.obj.logisticsReceive.x,data.obj.logisticsReceive.y],.3,-1.28),{label:w<58})) : '';
   const supervisors = !play && !campus ? action('objects.supervisor',robot('STILETTO',
     [data.obj.supervisor.x,data.obj.supervisor.y],{label:!schematic})) : '';
   return defs + box(bounds,'ground') + roomFloors + aisle + gridBox + wallwork + ports +
-    linework + visibleRoutes + fixtures + symbols + panels + crew + supervisors + handRoute +
+    linework + visibleRoutes + fixtures + symbols + panels + crew + supervisors + handRoute + workingMarks + faces + workNames +
     (play ? '' : roomNames + names + landmarks + southDoorLabel);
 
 }
@@ -399,3 +429,7 @@ export function sectionArt(d, plan) {
     m([2.0, -Math.max(underside,beltTop+loadedCarrier)+.19],d.headroom.toFixed(2)+' m clear','start') +
     m([0,.65],'BELT CENTRE','middle')};
 }
+
+// The live rehearsal uses the same scale and silhouettes as the plan and historical studies.
+export const truckArt = object => art('truck',object,true);
+export {box, cargo, dot, line, polyline, robot, text, translate, bridge as bridgeArt};

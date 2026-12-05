@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101a1e">
+<title>Level design studio</title>
+<link rel="stylesheet" href="./studio.css">
+<script type="module" src="./studio.mjs"></script>
+</head>
+<body>
+<main class="studio">
+  <header class="top">
+    <div>
+      <a class="back" href="/stepanoskin/loopforge/design#floor-layout" target="_top">← Loopforge design board</a>
+      <h1>Level design studio</h1>
+      <p>Edit the Forge floor and rehearse the hand-load, bridge walk and cortex deliveries.</p>
+    </div>
+    <div class="stamp"><span>REVISED FLOOR</span><strong>Lattice Forge</strong><small id="envelope">20 × 18 m · North up</small></div>
+  </header>
+
+  <div class="station-grid">
+    <section class="card plan-card" aria-labelledby="plan-heading">
+      <header class="card-head">
+        <div><span class="eyebrow">FLOOR PLAN</span><h2 id="plan-heading">The operating U</h2></div>
+        <div class="tools" aria-label="Plan framing">
+          <button type="button" data-view="campus">Campus</button>
+          <button type="button" data-view="fit" aria-pressed="true">Full floor</button>
+          <button type="button" data-view="detail">Selected detail</button>
+          <button type="button" data-view="east">East handoff</button>
+        </div>
+      </header>
+      <div class="plot">
+        <svg id="plan" tabindex="0" aria-label="Editable North-up metric floor plan. Use arrow keys to nudge the selected object, or Shift and arrow keys to pan."></svg>
+        <svg class="compass" viewBox="0 0 32 53" aria-hidden="true"><text x="16" y="11" text-anchor="middle">N</text><path d="M16 16 22 41 16 35 10 41Z"/></svg>
+      </div>
+      <div class="map-tools">
+        <div class="scale" aria-hidden="true"><div id="scale-rule"></div><span id="scale-text">10 m</span></div>
+        <div class="zoom" aria-label="Zoom and pan">
+          <button type="button" data-zoom="1.3" aria-label="Zoom out">−</button>
+          <button type="button" data-zoom=".77" aria-label="Zoom in">+</button>
+          <button type="button" id="pan" aria-pressed="false">Pan</button>
+        </div>
+      </div>
+      <footer class="legend">
+        <span><i class="legend-belt"></i>Powered rollers</span><span><i class="legend-hand"></i>Raw tray carry</span><span><i class="legend-staff"></i>Checked staff</span>
+        <span><i class="legend-carry"></i>Cortex route</span><span><i class="legend-walk"></i>Bridge walk</span><span><i class="legend-clear"></i>Working approach</span>
+        <label class="route-toggle"><input id="routes" type="checkbox" checked> Route traces</label>
+      </footer>
+      <p id="view-note"></p>
+    </section>
+
+    <aside class="card inspector" aria-labelledby="inspector-title">
+      <div class="card-head"><div><span class="eyebrow">METRIC EDITOR</span><h2 id="inspector-title">Inspector</h2></div></div>
+      <div class="inspector-body">
+        <label class="select-label" for="object">Selected item</label>
+        <select id="object"></select>
+        <p class="coordinate" id="coordinates"></p>
+        <form id="fields"></form>
+        <p id="edit-status" role="status">Edits save in this browser.</p>
+        <div class="tool-row">
+          <button type="button" id="undo" disabled>Undo</button>
+          <button type="button" id="preset">Load new proposal</button>
+        </div>
+        <div class="tool-row files">
+          <button type="button" id="export">Export JSON</button>
+          <button type="button" id="import">Import JSON</button>
+          <input id="file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="validation" id="validation">
+          <strong id="conflict-summary" role="status">Checking proposed routes…</strong>
+          <ul id="conflicts"></ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="station-grid lower">
+    <section class="card rehearsal" aria-labelledby="rehearsal-title">
+      <header class="card-head">
+        <div><span class="eyebrow">WALKTHROUGH · 1×</span><h2 id="rehearsal-title">Rehearsal</h2></div>
+        <label class="scenario"><span class="sr">Rehearsal</span><select id="scenario"></select></label>
+      </header>
+      <div id="compare" hidden>
+        <p><strong>LEVEL staging proposal.</strong> SYSTEMS and ENGINE own behavior. Both takes start with max at the Press, STILETTO on the order mark, the same warned restart with the guard open, the known interlock rule, the same incoming washed load and two occupied rack slots. Crew marks, available paths and camera match.</p>
+        <p id="goodwill"></p>
+        <div class="tool-row"><button id="take-a" type="button">Take A</button><button id="take-b" type="button">Take B</button></div>
+      </div>
+      <div class="play-frame">
+        <svg id="camera" aria-label="North-up approximation of the Day 1 output-follow camera"></svg>
+        <div class="camera-tag">PLAY-SCALE STUDY <span id="camera-width"></span></div>
+      </div>
+      <div class="play-body">
+        <div class="playback">
+          <button type="button" id="play" class="primary">Play</button>
+          <button type="button" id="replay">Replay</button>
+          <output id="clock"></output>
+          <input type="range" id="time" min="0" max="1" step=".05" value="0" aria-label="Rehearsal time">
+        </div>
+        <div class="caption">
+          <p id="beat"></p>
+          <label id="destination-wrap" hidden>Allocate to <select id="destination"><option value="quota">Quota dock</option><option value="muster">Retained muster</option></select></label>
+        </div>
+        <div class="markers" id="markers" aria-label="Sample moments"></div>
+      </div>
+    </section>
+
+    <aside class="card measurements" aria-labelledby="measure-title">
+      <div class="card-head"><div><span class="eyebrow">VERTICAL SECTION</span><h2 id="measure-title">Bridge clearance</h2></div></div>
+      <div class="measurement-body">
+        <svg id="section" aria-label="Bridge section looking east, with north on the left"></svg>
+        <dl id="measures"></dl>
+        <button id="section-edit" type="button">Edit carrier clearance</button>
+        <h3>Working faces</h3>
+        <div id="work-faces"></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="checkpoint" aria-labelledby="review-title">
+    <h2 id="review-title">Owner review checkpoint</h2>
+    <dl id="tradeoffs"></dl>
+    <div class="review-grid">
+      <div><h3>Floor and staffing</h3><p>The ribbed drive connects to the south rail through a short guarded shaft. Kit works from the south face. In Bridge out and back, use Turn entry, Mid-turn and Turn exit to inspect the loaded carrier. Theatre receives with jo, Logistics with ben, and mae carries. Station staffing, receiving placements and body fitting remain open for review.</p></div>
+      <div><h3>Read the handoff at play scale</h3><p>At the receiving marks, locate mae, C–01 and the receiver together. Keep the floor behind the grip quiet. Compare both goodwill takes before the rack count diverges. See Tynan Sylvester, <cite>Designing Games</cite>, ch. 9, “Visual Hierarchy,” pp. 227–228. <a href="/stepanoskin/loopforge/design#floor-scale" target="_top">Factory scale and sprite framing ↗</a></p></div>
+      <div><h3>Travel and camera assumptions</h3><p>Staff walk at 1.55 m/s, slow to 0.85 m/s on stairs and bridge, and carry at 1.25 m/s. The bridge walk includes the south aisle and a 2 s stop with kit. Sam lifts and sets down the raw tray by hand. The powered rollers move it east at 0.92 m/s after release. The conditioning hold is provisional. The overhead camera uses the game’s Day 1 sprite scale. Both comparison takes have identical framing.</p></div>
+      <div><h3>Day 1 and later studies</h3><p>The truck unloads through the west shutter onto open Intake rails. Staff follow the checked route from the yard through Lobby, Dispatch and Security. All three counted cortexes stay in the rack through lou’s Day 1 count. The east deliveries rehearse later shifts. <a href="/loopforge-design/factory-layout-proposal.html" target="_top">Factory layout ↗</a> · <a href="/loopforge-design/day-one-rehearsal.html" target="_top">Day 1 rehearsal ↗</a> · <a href="/stepanoskin/loopforge/design#narrative-cast" target="_top">Cast references ↗</a></p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -2,6 +2,7 @@ from day_one_gallery import build_gallery
 from studio_briefs import build_studio
 from music_engine import build_music
 from forge_study_entry import FORGE_PANEL
+from level_design_studio import add_entry, publish_studio, root_board_links
 from ai_lab_entry import AI_LAB_PANEL
 from rehearsal_page import build_rehearsal
 from conveyor_proposal import render_conveyor, conveyor_markdown
@@ -482,7 +483,9 @@ for ext in ('css', 'js'):
         gallery_css += f'<link rel="stylesheet" href="{asset_url}">'
     else:
         page = page.replace('</body>', f'<script src="{asset_url}"></script></body>')
-(OUT/'index.html').write_text(page.replace('</head>', intro_css+cast_css+gallery_css+studio_css+'</head>'))
+publish_studio(OUT)
+page = page.replace('</head>', intro_css+cast_css+gallery_css+studio_css+'</head>')
+(OUT/'index.html').write_text(root_board_links(add_entry(page)))
 
 # A complete, static copy has every path and character, including text that the board reveals on selection.
 full=head+'<main class="record"><a href="index.html">← Interactive design board</a><header class="hero" style="display:block"><span class="kicker">Author reference · contains story spoilers</span><h1>'+e(d['title'])+'</h1>'+p(d['version'])+p(d['purpose'])+p(d['statusNote'])+'</header>'

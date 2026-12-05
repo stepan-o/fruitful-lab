@@ -1,0 +1,69 @@
+"""Refresh the Level design studio and its entry without rebuilding other board pages."""
+import hashlib
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT.parents[2] / "apps/lab/public/loopforge-design"
+STUDIO = "level-design-studio"
+URL = f"/loopforge-design/{STUDIO}/index.html"
+
+
+def marked(name, html):
+    return f"<!-- {STUDIO}:{name} -->{html}<!-- /{STUDIO}:{name} -->"
+
+
+def add_entry(page):
+    """Use the board's existing panel and navigation conventions."""
+    page = re.sub(r"<!-- level-design-studio:(nav|panel) -->.*?<!-- /level-design-studio:\1 -->",
+                  "", page, flags=re.S)
+    nav = '<button data-panel="level-design-studio" aria-current="false">Level design studio</button>'
+    panel = (
+        '<section class="panel" id="level-design-studio" aria-label="Level design studio" hidden>'
+        '<header class="section-head"><h2>Level design studio</h2>'
+        '<p>Edit the proposed Forge floor and rehearse its routes at 1×.</p></header>'
+        f'<p><a class="link-button" href="{URL}">Open the studio full screen ↗</a></p>'
+        f'<iframe id="level-design-frame" title="Level design studio editor" data-src="{URL}" '
+        'style="width:100%;height:780px;border:0;display:block"></iframe></section>'
+    )
+    anchors = (
+        (r'<button data-panel="floor-layout"[^>]*>[^<]+</button>', "nav", nav),
+        (r'<section class="panel" id="floor-layout"[^>]*>', "panel", panel),
+    )
+    for pattern, name, fragment in anchors:
+        page, count = re.subn(pattern, lambda match: marked(name, fragment) + match[0], page,
+                              count=1, flags=re.S)
+        if count != 1:
+            raise ValueError(f"Missing floor-layout {name} anchor")
+    return page
+
+
+def root_board_links(page):
+    """Resolve local assets the same way on the static and rewritten board URLs."""
+    return re.sub(r'(\s(?:href|src)=")(?![a-z]+:|[/#?])([^"]+)"',
+                  r'\1/loopforge-design/\2"', page, flags=re.I)
+
+
+def publish_studio(out):
+    destination = out / STUDIO
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json", "legacy-plan.mjs"):
+        shutil.copyfile(ROOT / STUDIO / name, destination / name)
+
+
+def main():
+    page_path = OUT / "index.html"
+    page = add_entry(page_path.read_text())
+    fingerprint = hashlib.sha256((ROOT / "board.js").read_bytes()).hexdigest()[:12]
+    page, count = re.subn(r'src="((?:/loopforge-design/)?board\.js)(?:\?v=[a-f0-9]+)?"',
+                          lambda match: f'src="{match[1]}?v={fingerprint}"', page, count=1)
+    if count != 1:
+        raise ValueError("Missing board.js entry")
+    publish_studio(OUT)
+    shutil.copyfile(ROOT / "board.js", OUT / "board.js")
+    page_path.write_text(page)
+
+
+if __name__ == "__main__":
+    main()

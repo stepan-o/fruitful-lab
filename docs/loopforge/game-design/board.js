@@ -212,6 +212,19 @@
     observeAiLab();
   });
 
+  const levelDesignFrame = document.getElementById('level-design-frame');
+  let levelDesignObserver;
+  levelDesignFrame?.addEventListener('load', () => {
+    const main = levelDesignFrame.contentDocument?.querySelector('main');
+    if (!main) return;
+    levelDesignObserver?.disconnect();
+    levelDesignObserver = new ResizeObserver(() => {
+      const height = Math.ceil(main.getBoundingClientRect().height);
+      if (height) levelDesignFrame.style.height = height + 'px';
+    });
+    levelDesignObserver.observe(main);
+  });
+
   function openPanel(id,updateHash=true){
     const panel=document.getElementById(id);if(!panel||!panel.classList.contains('panel'))return;
     document.querySelectorAll('.panel').forEach(el=>el.hidden=el.id!==id);
@@ -227,6 +240,11 @@
       // Keep the current checkpoint while the player reads another board tab.
       const playButton = shiftsFrame.contentDocument?.getElementById('play');
       if (playButton?.textContent === 'Pause') playButton.click();
+    }
+    if (id === 'level-design-studio' && levelDesignFrame) {
+      if (!levelDesignFrame.hasAttribute('src')) levelDesignFrame.src = levelDesignFrame.dataset.src;
+    } else if (levelDesignFrame?.hasAttribute('src')) {
+      levelDesignFrame.contentWindow.postMessage('level-design:pause', location.origin);
     }
     if (id === 'floor-layout') {
       const selected = floorViews.find(view => !updateHash && '#' + view.id === location.hash);
@@ -268,7 +286,7 @@
     if (!panel) return;
     const revealTarget = panel.hidden && target !== panel;
     openPanel(panel.id, false);
-    if (revealTarget) target.scrollIntoView({block: 'start'});
+    if (revealTarget || location.hash === '#level-design-studio') target.scrollIntoView({block: 'start'});
   }
   window.addEventListener('hashchange',openFromHash);
   renderStage('line',false);renderRoute('order',false);renderPerson('limen',false);renderRumor('accident',false);renderBDI('blame',false);renderBeat('mandate',false);renderHorizon('minute',false);renderMechanic('flow',false);renderScreen('factory',false);renderAdviser('limen',false);

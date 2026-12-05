@@ -13,14 +13,14 @@
 <main class="studio">
   <header class="top">
     <div>
-      <a class="back" href="/stepanoskin/loopforge/design#floor-layout" target="_top">← Loopforge design board</a>
+      <a class="back" href="/stepanoskin/loopforge/design#level-design-studio" target="_top">← Loopforge design board</a>
       <h1>Level design studio</h1>
-      <p>Edit the Forge floor and rehearse the hand-load, bridge walk and cortex deliveries.</p>
+      <p>Edit the measured floor and rehearse the line.</p>
     </div>
     <div class="stamp"><span>REVISED FLOOR</span><strong>Lattice Forge</strong><small id="envelope">20 × 18 m · North up</small></div>
   </header>
 
-  <div class="station-grid">
+  <div class="station-grid" id="editor" hidden>
     <section class="card plan-card" aria-labelledby="plan-heading">
       <header class="card-head">
         <div><span class="eyebrow">FLOOR PLAN</span><h2 id="plan-heading">The operating U</h2></div>
@@ -58,8 +58,9 @@
         <select id="object"></select>
         <p class="coordinate" id="coordinates"></p>
         <form id="fields"></form>
-        <p id="edit-status" role="status">Edits save in this browser.</p>
+        <p id="edit-status" role="status">Save floor to keep this draft in the browser.</p>
         <div class="tool-row">
+          <button type="button" id="save-floor" disabled>Save floor</button>
           <button type="button" id="undo" disabled>Undo</button>
           <button type="button" id="preset">Load new proposal</button>
         </div>
@@ -68,30 +69,71 @@
           <button type="button" id="import">Import JSON</button>
           <input id="file" type="file" accept=".json,application/json" hidden>
         </div>
-        <div class="validation" id="validation">
+        <div class="validation" id="validation" tabindex="-1">
           <strong id="conflict-summary" role="status">Checking proposed routes…</strong>
           <ul id="conflicts"></ul>
         </div>
+        <details id="draft-measurements" hidden><summary>Floor measurements</summary></details>
       </div>
     </aside>
   </div>
 
-  <div class="station-grid lower">
+  <div class="station-grid lower" id="rehearsals">
     <section class="card rehearsal" aria-labelledby="rehearsal-title">
       <header class="card-head">
-        <div><span class="eyebrow">WALKTHROUGH · 1×</span><h2 id="rehearsal-title">Rehearsal</h2></div>
+        <h2 id="rehearsal-title">Lattice Forge</h2>
         <label class="scenario"><span class="sr">Rehearsal</span><select id="scenario"></select></label>
+        <button type="button" id="editor-toggle" aria-controls="editor" aria-expanded="false">Edit floor</button>
       </header>
       <div id="compare" hidden>
         <p><strong>LEVEL staging proposal.</strong> SYSTEMS and ENGINE own behavior. Both takes start with max at the Press, STILETTO on the order mark, the same warned restart with the guard open, the known interlock rule, the same incoming washed load and two occupied rack slots. Crew marks, available paths and camera match.</p>
         <p id="goodwill"></p>
         <div class="tool-row"><button id="take-a" type="button">Take A</button><button id="take-b" type="button">Take B</button></div>
       </div>
+      <div class="truck-toolbar" id="truck-toolbar" hidden>
+        <output id="truck-clock" aria-label="Elapsed rehearsal time at one times speed">0.00 s</output>
+        <output id="truck-drive" aria-label="Drive state">Drive · Ready</output>
+        <output id="truck-count" aria-label="Rack occupancy and receipts">Rack 0/3 · 0 received</output>
+      </div>
+      <div id="truck-floor-notice" hidden>
+        <p id="truck-floor-status" role="status"></p>
+        <button type="button" id="truck-floor-inspect" aria-controls="editor">Inspect your floor</button>
+      </div>
       <div class="play-frame">
         <svg id="camera" aria-label="North-up approximation of the Day 1 output-follow camera"></svg>
         <div class="camera-tag">PLAY-SCALE STUDY <span id="camera-width"></span></div>
       </div>
-      <div class="play-body">
+      <div class="truck-controls" id="truck-controls" hidden>
+        <div class="truck-actions" aria-label="Player controls">
+          <button id="truck-call" class="primary" type="button">Call truck</button>
+          <label for="truck-speed">Belt speed</label><select id="truck-speed"></select>
+          <span id="truck-gate"></span>
+        </div>
+        <p class="truck-beat" id="truck-beat"></p>
+        <details id="truck-review">
+          <summary>Review controls</summary>
+          <div class="truck-actions">
+            <label for="truck-take">Checkpoint</label><select id="truck-take"></select>
+            <button id="truck-play" type="button">Play at 1×</button>
+            <button id="truck-reset" type="button">Reset checkpoint</button>
+            <button id="truck-inspect" type="button" aria-controls="truck-inspector" aria-expanded="false">Inspect</button>
+          </div>
+          <p class="truck-beat" id="truck-window"></p>
+          <div id="truck-inspector" hidden>
+            <div class="truck-actions">
+              <label>Brain <select id="truck-carrier"><option value="">All events</option></select></label>
+              <button id="truck-follow" type="button" aria-pressed="false" disabled>Follow brain</button>
+              <button id="truck-routes" type="button" aria-pressed="false">Show walks</button>
+              <button id="truck-readable" type="button">Download readable trace</button>
+              <button id="truck-download" type="button">Download JSON measurements</button>
+            </div>
+            <p id="truck-detail"></p>
+            <p id="truck-walks"></p>
+            <ol id="truck-events" aria-label="Recent events"></ol>
+          </div>
+        </details>
+      </div>
+      <div class="play-body" id="legacy-controls">
         <div class="playback">
           <button type="button" id="play" class="primary">Play</button>
           <button type="button" id="replay">Replay</button>
@@ -106,7 +148,7 @@
       </div>
     </section>
 
-    <aside class="card measurements" aria-labelledby="measure-title">
+    <aside id="measurements" class="card measurements" aria-labelledby="measure-title">
       <div class="card-head"><div><span class="eyebrow">VERTICAL SECTION</span><h2 id="measure-title">Bridge clearance</h2></div></div>
       <div class="measurement-body">
         <svg id="section" aria-label="Bridge section looking east, with north on the left"></svg>
@@ -118,7 +160,7 @@
     </aside>
   </div>
 
-  <section class="checkpoint" aria-labelledby="review-title">
+  <section id="checkpoint" class="checkpoint" aria-labelledby="review-title">
     <h2 id="review-title">Owner review checkpoint</h2>
     <dl id="tradeoffs"></dl>
     <div class="review-grid">

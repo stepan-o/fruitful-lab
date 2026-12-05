@@ -94,3 +94,17 @@ export const squareStock = {
   "vertical": {"beltTop": 0.95, "loadedCarrier": 1.3, "minimumGap": 0.15},
   "infeed": {"mode": "hand-load", "pickupOffsetX": 0.7, "deckLength": 1.55, "deckWidth": 1.4, "loadFromWest": 0.55, "stanceClearance": 0.7}
 };
+
+// The reviewed conveyor floor before the four-stack and north-valve revision.
+export function previousConveyorFloor(baseline) {
+  const previous = structuredClone(baseline);
+  Object.assign(previous.objects, {
+    intake:{x:2.15,y:4.75,w:2.7,h:1.05,height:1.5},
+    wash:{x:3.15,y:13.25,w:4.4,h:1.65,height:2.25},
+    prepA:{x:3.45,y:7.38,w:1.45,h:.82,height:.95},
+    prepB:{x:5.50,y:4.24,w:1.6,h:.85,height:.95},
+    ready:{x:5.62,y:7.85,w:1.8,h:.82,height:.9},
+  });
+  previous.controls.washControl = {x:-.55,y:1.09,w:.85,h:.46,depth:1.45,facing:2};
+  return previous;
+}

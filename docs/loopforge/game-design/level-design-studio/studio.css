@@ -90,6 +90,8 @@ input[type=checkbox], input[type=range] { accent-color: var(--mint); }
 .validation.bad { color: var(--red); }
 #conflicts { margin: 7px 0 0; padding-left: 17px; }
 #conflicts li { margin-bottom: 4px; }
+#draft-measurements { margin-top: 8px; font-size: .82rem; }
+#draft-measurements summary { padding-block: 8px; }
 .play-frame { height: clamp(245px, 32vw, 440px); position: relative; overflow: hidden; background: var(--well); border-block: 1px solid var(--border); }
 .camera-tag { background: #18282bed; position: absolute; top: 9px; left: 9px; padding: 6px 8px; border-radius: 4px; color: var(--mint); font: 650 .63rem ui-monospace, monospace; letter-spacing: .04em; pointer-events: none; }
 .camera-tag span { color: var(--quiet); margin-left: 5px; }
@@ -117,6 +119,7 @@ input[type=checkbox], input[type=range] { accent-color: var(--mint); }
 .checkpoint { margin-top: 26px; padding-top: 17px; border-top: 1px solid var(--border); }
 #tradeoffs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; max-width: 520px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; color: var(--quiet); font-size: .82rem; }
 #tradeoffs dd { margin: 0; color: var(--text); font-family: ui-monospace, monospace; text-align: right; }
+#draft-measurements #tradeoffs { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
 .review-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 25px; margin-top: 14px; }
 .review-grid p { color: var(--quiet); font-size: .83rem; margin-top: 5px; }
 a { color: var(--mint); }
@@ -263,3 +266,87 @@ b, strong { font-weight: 680; }
   padding: 5px 8px;
 }
 .embedded .stamp strong { margin: 0; }
+
+/* The live rehearsal starts at the floor. The measured editor opens in place below it. */
+.studio.live { display: flex; flex-direction: column; }
+.live #rehearsals { order: -1; display: block; margin: 0; }
+.live .top { order: 1; padding: 11px 0 0; }
+.live .top h1, .live .top p, .live .stamp { display: none; }
+.live .back { margin: 0; }
+.live #editor { margin-top: 14px; }
+.live .rehearsal .card-head { padding: 8px 12px; gap: 6px; justify-content: start; align-items: center; }
+.live .rehearsal .card-head h2 { margin-right: auto; }
+.live button, .live select { min-height: 44px; }
+.live .play-frame { height: clamp(386px, 55vh, 610px); }
+.live .camera-tag { inset: auto 8px 6px auto; padding: 4px 6px; }
+.truck-toolbar, .truck-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px;
+}
+.truck-toolbar output { padding: 3px 6px; font: 650 .78rem ui-monospace, monospace; }
+#truck-clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+#truck-drive[data-state="pending"] { color: var(--amber); }
+#truck-drive[data-state="stopped"] { color: var(--red); }
+#truck-drive[data-state="run"] { color: var(--mint); }
+#truck-order { border-color: #c58d68; color: #ffd8b4; }
+#truck-floor-notice {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 4px 12px;
+  color: var(--amber); font-size: .82rem;
+}
+#truck-floor-notice p { margin: 0; flex: 1 1 240px; }
+.truck-beat, #truck-inspector p { margin: 0; padding: 0 12px 8px; color: var(--quiet); font-size: .85rem; }
+#truck-inspector { border-top: 1px solid var(--border); }
+#truck-events { margin: 0; padding: 0 12px 10px 34px; font: .8rem/1.5 ui-monospace, monospace; }
+.truck-floor-label { fill: #e2dbb9; stroke: #17201e; stroke-width: .17; paint-order: stroke;
+  font: 700 var(--truck-label, .5px) ui-monospace, monospace; pointer-events: none; }
+.truck-live-mark { fill: #fceab0; stroke: #111d1f; stroke-width: .09; }
+.truck-ring, .truck-wait, .truck-absent, .truck-pending, .truck-contact {
+  fill: none; stroke-width: 1.7px; vector-effect: non-scaling-stroke;
+}
+.truck-wait, .truck-pending { stroke: var(--amber); stroke-dasharray: 3 2; }
+.truck-absent { stroke: #f3abd5; stroke-dasharray: 2 2; }
+.truck-ring, .truck-contact { stroke: #c7fff2; }
+.truck-stop { fill: #ff9386; }
+.truck-rail { stroke: #dfc089; stroke-width: .07; fill: #202a2c; }
+.truck-role-kit .robot-body { fill: #83d9be; }
+.truck-role-max .robot-body { fill: #dba375; }
+.truck-role-lou .robot-body { fill: #d4b7ea; }
+.truck-role-receiver .robot { opacity: .72; }
+.truck-bright { stroke: #bafcf5; stroke-width: .10; stroke-dasharray: .12 .09; }
+.truck-closed { stroke: #f3b26e; stroke-width: .18; }
+@media (max-width: 760px) {
+  .studio.live { padding: 6px; }
+  .live .rehearsal .card-head, .truck-toolbar, .truck-actions { padding: 5px 7px; }
+  .live .rehearsal .card-head h2 { display: none; }
+  .live .scenario { flex: 1; min-width: 0; }
+  .live .scenario select { width: 100%; }
+  .live .play-frame { height: auto; aspect-ratio: 1.39; }
+}
+@media (max-width: 360px) {
+  .truck-toolbar output { font-size: .68rem; padding: 2px; }
+}
+
+#truck-review { border-top: 1px solid var(--border); }
+#truck-review > summary { padding: 10px 12px; cursor: pointer; color: var(--mint); }
+#truck-gate { color: var(--amber); font-size: .80rem; margin-left: auto; }
+#truck-speed, #truck-take { max-width: 100%; }
+.truck-toolbar output { white-space: nowrap; }
+.wash-place { fill: #194547; stroke: #68b4bd; stroke-width: .09; }
+.wash-ready { fill: #206957; stroke: #a4ffe6; stroke-width: .14; }
+.wash-timer { fill: none; stroke: #77e0e7; stroke-width: .13; }
+.dirty-mark { fill: #ffc17b; stroke: #4a2c14; stroke-width: .09; }
+.clean-mark { fill: #a4fff0; stroke: #246259; stroke-width: .09; }
+.load-mark { fill: #ffe5b7; }
+.loaded-rollers { fill: #664a32; stroke: #a08557; stroke-width: .06; }
+.discard-bin { fill: #633e39; stroke: #ab7b62; stroke-width: .12; }
+.cortex.lost { fill: #ff6663; stroke: #3d1717; }
+.loss-stroke, .blade-flash { stroke: #fff4db; stroke-width: .16; fill: none; }
+.truck-role-ed .robot-body, .truck-role-theatre .robot-body { fill: #84c9f6; }
+@media (max-width: 760px) {
+  .live .play-frame { aspect-ratio: 1.70; }
+  .live .camera-tag { font-size: .54rem; bottom: 3px; }
+}
+.stack-seat { fill: #323933; stroke: #817251; stroke-width: .075; }
+.stack-count-bg { fill: #181e1c; stroke: #c7ad73; stroke-width: .055; }
+.stack-count { fill: #fff0bc; font-size: .56px; font-weight: 800; }
+.working-face { stroke: #a2b999; stroke-width: .055; stroke-dasharray: .15 .12; pointer-events: none; }
+.waste-work { fill: none; stroke: #ffb675; stroke-width: .11; }

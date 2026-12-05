@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeSequence, samplePath} from '../day-one-sequence.mjs';
-import legacySeed, {squareStock} from './legacy-plan.mjs';
+import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 import {BELT, CARRY, LOAD_RADIUS, ORIGIN, beltPose, carrierFootprint, conflicts, crossingTime, derive, distance,
   frameAt, isStockProposal, length, lineFrame, playScale, readPlan, rehearsal, scenarios, setRoomEdge, turnTimes,
   validate} from './model.mjs';
 
 const read = path => readFileSync(new URL(path,import.meta.url),'utf8');
 const json = path => JSON.parse(read(path));
-const baseline = json('./plan.json');
+const revised = json('./plan.json');
+const baseline = previousConveyorFloor(revised);
+assert.deepEqual(conflicts(revised,derive(revised,{truckRun:true})),[]);
+assert(isStockProposal(baseline,revised));
 const canonical = json('../../../../apps/lab/lib/loopforge/spatial/approved-factory.json');
 const d = derive(validate(baseline,baseline));
 const forge = baseline.rooms.forge;
@@ -21,9 +24,11 @@ assert.deepEqual(canonical.zones.find(z => z.id === 'conveyor').polygon,
 assert.deepEqual(forge,{west:0,north:0,east:20,south:18});
 assert.deepEqual(conflicts(baseline),[]);
 assert.deepEqual(d.truckEnd,d.aperture.unload.p);
-assert.deepEqual(d.intakeEnd,d.aperture.unload.p);
+assert(d.intakeEnd[0]>d.aperture.unload.p[0]);
+assert.deepEqual(conflicts(baseline,d,{handload:true}),[]);
 near(d.headroom,.20);
-near(d.obj.wash.x - d.obj.wash.w / 2 - forge.west,3);
+near(d.obj.wash.x - d.obj.wash.w / 2 - forge.west,.95);
+assert(d.obj.wash.y-d.obj.wash.h/2>d.belt.entry[1]+d.belt.width/2);
 near(d.eastClearance,2.40);
 near(d.southClearance,1.20);
 near(d.belt.total,20.06659265358979);
@@ -37,7 +42,9 @@ assert(isStockProposal(squareStock));
 const personalCompact = structuredClone(squareStock);
 personalCompact.objects.intake.y += .01;
 assert(!isStockProposal(personalCompact));
-assert.deepEqual(readPlan(personalCompact,baseline),personalCompact);
+const recovered = readPlan(personalCompact,baseline);
+assert.deepEqual(recovered.objects.intake,personalCompact.objects.intake);
+assert.deepEqual(recovered.rooms,personalCompact.rooms);
 assert(conflicts(personalCompact).some(message => message.includes('intersects Exposed Belt drive')));
 const legacy = structuredClone(legacySeed);
 Object.assign(legacy.objects, {
@@ -52,7 +59,7 @@ assert(!isStockProposal(legacy));
 const upgraded = readPlan(legacy,baseline);
 assert.equal(upgraded.schema,baseline.schema);
 assert.deepEqual(upgraded.rooms,legacy.rooms);
-assert.deepEqual(upgraded.objects,legacy.objects);
+for (const [id,object] of Object.entries(legacy.objects)) assert.deepEqual(upgraded.objects[id],object);
 assert.deepEqual(upgraded.infeed,baseline.infeed);
 assert.deepEqual(readPlan(JSON.parse(JSON.stringify(baseline)),baseline),baseline);
 assert.throws(() => readPlan({...baseline,infeed:{...baseline.infeed,mode:'powered'}},baseline));
@@ -60,10 +67,11 @@ assert.throws(() => readPlan({...baseline,infeed:{...baseline.infeed,mode:'power
 const {infeed} = d;
 assert.deepEqual(infeed.firstRoller,[1.45,10.25]);
 assert.deepEqual(d.belt.start,infeed.firstRoller);
-assert.deepEqual(infeed.washEntry,[3,10.25]);
+assert.deepEqual(infeed.deckEnd,[3,10.25]);
 const {belt} = d;
 const {bend,coupling} = belt;
-assert.deepEqual(belt.washFace,[6,10.25]);
+assert.deepEqual(belt.straightStart,infeed.deckEnd);
+assert(infeed.dirty<infeed.clean && infeed.clean<d.obj.bridge.x);
 assert.deepEqual(belt.entry,[12.4,10.25]);
 assert.deepEqual(belt.exit,[14.4,8.25]);
 assert.deepEqual(bend.center,[12.4,8.25]);
@@ -101,25 +109,25 @@ for (const obstacle of [{p:[d.obj.drive.x,d.obj.drive.y],...d.obj.drive},d.cp.dr
   }
 }
 near(infeed.deck.y,9.55);
-near(infeed.pickup[0],2);
-near(infeed.pickup[1],6.60);
+near(infeed.pickup[0],1.91);
+near(infeed.pickup[1],5.975);
 near(infeed.load[0],2);
 near(infeed.load[1],8.85);
-near(infeed.faceGap,3.65);
-near(length(infeed.carry),2.25);
+near(infeed.faceGap,4.275);
+near(length(infeed.carry),Math.hypot(.09,2.875));
 assert(baseline.infeed.stanceClearance >= LOAD_RADIUS);
 const manual = rehearsal(d,'handload');
 assert.equal(manual.actor,'sam');
 assert.deepEqual(manual.steps.map(s=>s.manual),['lift','carry','place','advance']);
 const [lift,carry,place,advance] = manual.steps;
 assert(lift.end-lift.start > 1 && place.end-place.start > 1);
-near(carry.end-carry.start,1.80);
+near(carry.end-carry.start,length(infeed.carry)/CARRY);
 assert.deepEqual(frameAt(manual,0,d).tray,infeed.trayPickup);
 assert.deepEqual(frameAt(manual,advance.start-.01,d).tray,infeed.trayDeposit);
 assert.deepEqual(frameAt(manual,advance.start,d).tray,infeed.trayDeposit);
 near(frameAt(manual,advance.start+.15,d).tray[1],infeed.trayDeposit[1]+BELT*.15);
 near(frameAt(manual,advance.start+.7,d).tray[0],infeed.trayDeposit[0]+BELT*.7-.47);
-assert.deepEqual(frameAt(manual,manual.duration,d).tray,[4.5,10.25]);
+assert.deepEqual(frameAt(manual,manual.duration,d).tray,[3,10.25]);
 
 for (const id of Object.keys(scenarios)) {
   for (const target of ['quota','muster']) {
@@ -181,8 +189,8 @@ const shifted = derive(validate(edited,baseline));
 near(shifted.cp.pressControl.p[0]-d.cp.pressControl.p[0],.4);
 near(shifted.aperture.theatreDoor.fixed-d.aperture.theatreDoor.fixed,.4);
 assert.deepEqual(shifted.rackSlots,d.rackSlots);
-near(shifted.infeed.firstRoller[0]-d.infeed.firstRoller[0],.03);
-near(shifted.infeed.load[0]-d.infeed.load[0],.05);
+near(shifted.infeed.firstRoller[0]-d.infeed.firstRoller[0],0);
+near(shifted.infeed.load[0]-d.infeed.load[0],.02);
 near(shifted.cp.washControl.p[0]-d.cp.washControl.p[0],.03);
 assert.deepEqual(rehearsal(shifted,'handload').steps[1].path,shifted.infeed.carry);
 const shiftedBridge = rehearsal(shifted,'bridge');
@@ -209,7 +217,7 @@ tight.objects.fit.y = 10;
 assert(conflicts(tight).some(message=>message.includes('Direct shipment is obstructed by Body fitting study mark')));
 tight.objects.fit.x = 2;
 tight.objects.fit.y = 7.7;
-assert(conflicts(tight).some(message=>message.includes('Hand-carry route is obstructed by Body fitting study mark')));
+assert(conflicts(tight,derive(tight),{handload:true}).some(message=>message.includes('Hand-carry route is obstructed by Body fitting study mark')));
 tight.objects.fit.x = 2;
 tight.objects.fit.y = 10.3;
 assert(conflicts(tight).some(message=>message.includes('First roller deck intersects Body fitting study mark')));
@@ -217,7 +225,7 @@ tight.objects.rack.x += 1.1;
 tight.objects.bridge.southLanding += .01;
 tight.infeed.loadFromWest = .2;
 tight.infeed.stanceClearance = .6;
-const narrowWarnings = conflicts(tight);
+const narrowWarnings = conflicts(tight,derive(tight),{handload:true});
 assert(narrowWarnings.some(message=>message.includes('East rack aisle is too narrow')));
 assert(narrowWarnings.some(message=>message.includes('South service aisle needs 1.20 m clear')));
 assert(narrowWarnings.some(message=>message.includes('full roller deck')));

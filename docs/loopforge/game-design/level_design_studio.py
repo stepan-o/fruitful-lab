@@ -48,7 +48,8 @@ def root_board_links(page):
 def publish_studio(out):
     destination = out / STUDIO
     destination.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json", "legacy-plan.mjs"):
+    for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json",
+                 "legacy-plan.mjs", "truck-run.mjs", "truck-run-view.mjs", "run-geometry.mjs", "run-tuning.mjs"):
         shutil.copyfile(ROOT / STUDIO / name, destination / name)
 
 

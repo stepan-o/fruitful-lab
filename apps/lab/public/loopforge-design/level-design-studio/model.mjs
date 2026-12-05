@@ -1,4 +1,4 @@
-import legacySeed, {squareStock} from './legacy-plan.mjs';
+import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 
 export const ORIGIN = [74.75, 138.25];
 export const WALK = 1.55;
@@ -55,6 +55,7 @@ export const objects = {
   theatreReceive: 'Theatre receiving', cradle: 'Conditioning cradle', waiting: 'Occupied-cradle wait',
   logisticsReceive: 'Logistics receiving', muster: 'Retained muster', fit: 'Body fitting study mark',
   supervisor: 'STILETTO order mark',
+  prepA: 'Prep west bench', prepB: 'Prep east bench', ready: 'Two-place ready rack', discard: 'Discard pile',
 };
 export const controls = {
   intakeControl: ['Intake control', 'intake', 'sam'],
@@ -94,7 +95,7 @@ export function setRoomEdge(plan, id, edge, value) {
 
 export function fieldBounds(field) {
   if (field === 'facing') return {min: 0, max: 3};
-  if (['x','y','at','west','north','east','south'].includes(field)) return {min: -300, max: 300};
+  if (['x','y','at','west','north','east','south','rollerX','rollerY','dirtyX','returnX'].includes(field)) return {min: -300, max: 300};
   if (field === 'pickupOffsetX') return {min: -15, max: 15};
   const mayBeZero = ['height','minimumGap','beltTop','loadFromWest'].includes(field);
   return {min: mayBeZero ? 0 : .10, max: 30};
@@ -139,7 +140,8 @@ function samePlan(a, b) {
 }
 
 // Recognize shipped presets independently of JSON key order.
-export function isStockProposal(plan) {
+export function isStockProposal(plan, baseline) {
+  if (baseline && samePlan(plan,previousConveyorFloor(baseline))) return true;
   if (samePlan(plan, squareStock) || samePlan(plan, legacySeed)) return true;
   const firstCentres = {wash:[1.5,29],drive:[25.5,29],press:[25.5,13],rack:[29,10.25],
     bridge:[11.5,29],supervisor:[18.6,14.1],fit:[32.6,16.5]};
@@ -149,11 +151,33 @@ export function isStockProposal(plan) {
 }
 
 export function readPlan(plan, baseline) {
-  if (plan?.schema !== legacySeed.schema) return validate(plan, baseline);
-  const legacy = validate(plan, legacySeed);
-  const {intake} = legacy.objects;
-  const pickupOffsetX = Math.min(baseline.infeed.pickupOffsetX, Math.max(0, intake.w / 2 - TRAY_HALF_LENGTH));
-  return validate({...legacy, schema: baseline.schema, infeed: {...baseline.infeed, pickupOffsetX}}, baseline);
+  if (plan?.schema === baseline.schema) return validate(plan, baseline);
+  const fromV1 = plan?.schema === legacySeed.schema;
+  if (!fromV1 && plan?.schema !== 'loopforge.level-design-studio/2') throw Error('Unsupported plan schema');
+  const template = structuredClone(fromV1 ? legacySeed : baseline);
+  const added = ['prepA','prepB','ready','discard'];
+  for (const id of added) delete template.objects[id];
+  for (const field of ['rollerX','rollerY','dirtyX','returnX']) if (template.infeed) delete template.infeed[field];
+  if (!fromV1) template.schema = plan.schema;
+  const previous = validate(plan,template);
+  const revised = structuredClone(previous);
+  revised.schema = baseline.schema;
+  revised.infeed = {...baseline.infeed,...previous.infeed};
+  for (const id of added) revised.objects[id] = structuredClone(baseline.objects[id]);
+  // Translate only untouched first-demo defaults. The saved JSON is left in storage.
+  if (!fromV1) {
+    const stock = {
+      intake:{x:1.3,y:4.7,w:2.6,h:2.4,height:1.5},
+      wash:{x:4.5,y:10.25,w:3,h:1.8,height:2.25},
+      fit:{x:5.2,y:14.6,w:1.8,h:1.4,height:.8},
+      intakeControl:{x:1.85,y:0,w:.8,h:.42,depth:1.35,facing:1},
+      washControl:{x:1.25,y:-1.17,w:.85,h:.46,depth:1.45,facing:0},
+    };
+    for (const [category,ids] of [['objects',['intake','wash','fit']],['controls',['intakeControl','washControl']]]) {
+      for (const id of ids) if (samePlan(previous[category][id],stock[id])) revised[category][id] = structuredClone(baseline[category][id]);
+    }
+  }
+  return validate(revised,baseline);
 }
 
 function getDoor(plan, id) {
@@ -239,17 +263,20 @@ export function sample(path, metres) {
 function handInfeed(plan, intake, wash) {
   const {pickupOffsetX, deckLength, deckWidth, loadFromWest, stanceClearance} = plan.infeed;
   const intakeFace = intake.y + intake.h / 2;
-  const washWest = wash.x - wash.w / 2;
-  const deck = {x: washWest - deckLength, y: wash.y - deckWidth / 2, w: deckLength, h: deckWidth};
+  const y = plan.infeed.rollerY ?? wash.y;
+  const x = plan.infeed.rollerX ?? wash.x - wash.w / 2 - deckLength;
+  const deck = {x, y: y - deckWidth / 2, w: deckLength, h: deckWidth};
+  const edge = deck.x + deckLength;
   const pickupX = intake.x + pickupOffsetX;
   const loadX = deck.x + loadFromWest;
   const pickup = [pickupX, intakeFace + stanceClearance];
   const load = [loadX, deck.y - stanceClearance];
   const trayPickup = [pickupX, intakeFace - Math.min(TRAY_LIP_INSET, intake.h / 2)];
   const trayDeposit = [loadX, deck.y + Math.min(TRAY_LIP_INSET, deckWidth / 2)];
-  const advance = [trayDeposit, [loadX, wash.y], [washWest, wash.y], [wash.x, wash.y]];
+  const advance = [trayDeposit, [loadX,y], [edge,y]];
   return {deck, intakeFace, pickup, load, trayPickup, trayDeposit, advance, carry: [pickup, load],
-    firstRoller: [deck.x, wash.y], washEntry: [washWest, wash.y], faceGap: deck.y - intakeFace};
+    firstRoller: [deck.x,y], deckEnd: [edge,y], faceGap: deck.y - intakeFace,
+    stanceClearance, dirty: plan.infeed.dirtyX ?? wash.x, clean: plan.infeed.returnX ?? wash.x};
 }
 
 function straight(from, to) {
@@ -269,52 +296,51 @@ export function beltPose(belt, metres) {
   return last ? last.pose(last.metres) : {p: belt.start, heading: [1,0]};
 }
 
-function conveyor(infeed, wash, press, rack, drive) {
+function conveyor(infeed, press, rack, drive) {
   const radius = TURN_RADIUS;
-  const entry = [press.x - radius, wash.y];
-  const exit = [press.x, wash.y - radius];
+  const y = infeed.firstRoller[1];
+  const entry = [press.x - radius,y];
+  const exit = [press.x,y - radius];
   const center = [entry[0], exit[1]];
-  const washFace = [wash.x + wash.w / 2, wash.y];
+  const straightStart = infeed.deckEnd;
   const pressFace = [press.x, press.y + press.h / 2];
   const pressCenter = [press.x, press.y];
   const pressLead = exit[1] - pressFace[1];
-  const straightLength = entry[0] - washFace[0];
+  const straightLength = entry[0] - straightStart[0];
   const fits = straightLength >= -GEOMETRY_TOLERANCE && pressLead >= -GEOMETRY_TOLERANCE;
   const bend = {from: entry, to: exit, center, radius, metres: Math.PI * radius / 2, pose(m) {
     const a = m / radius;
     return {p: plus(center, radius * Math.sin(a), radius * Math.cos(a)), heading: [Math.cos(a), -Math.sin(a)]};
   }};
-  const approach = [...straight(washFace,entry), bend, ...straight(exit,pressFace)];
+  const approach = [...straight(straightStart,entry), bend, ...straight(exit,pressFace)];
   const groups = [
-    {parts: straight(infeed.washEntry,washFace), hosts: ['wash']},
-    {parts: fits ? approach : [], hosts: ['wash','press']},
+    {parts: fits ? approach : [], hosts: ['press']},
     {parts: [...straight(pressFace,pressCenter), ...straight(pressCenter,[press.x,rack.y]),
       ...straight([press.x,rack.y],[rack.x,rack.y])], hosts: ['press','rack']},
   ];
-  const parts = [...straight(infeed.firstRoller,infeed.washEntry), ...groups.flatMap(group => group.parts)];
+  const parts = [...straight(infeed.firstRoller,infeed.deckEnd), ...groups.flatMap(group => group.parts)];
   const couplingX = drive.x;
-  const beltEdge = wash.y + BELT_HALF_WIDTH;
+  const beltEdge = y + BELT_HALF_WIDTH;
   const driveFace = drive.y - drive.h / 2;
   const gap = driveFace - beltEdge;
   const beforeTurn = entry[0] - couplingX;
-  const onStraight = couplingX - GUARD_WIDTH / 2 >= washFace[0] - GEOMETRY_TOLERANCE &&
+  const onStraight = couplingX - GUARD_WIDTH / 2 >= straightStart[0] - GEOMETRY_TOLERANCE &&
     beforeTurn >= GUARD_WIDTH / 2 - GEOMETRY_TOLERANCE;
   const attached = fits && onStraight && gap >= MIN_SHAFT_GAP - GEOMETRY_TOLERANCE &&
     gap <= MAX_SHAFT_GAP + GEOMETRY_TOLERANCE && drive.w >= GUARD_WIDTH;
   const coupling = {x: couplingX, beltEdge, driveFace, gap, beforeTurn, onStraight, attached,
     guard: attached ? rect([couplingX,(beltEdge + driveFace) / 2], GUARD_WIDTH, gap) : null};
-  const washDistance = wash.x - infeed.firstRoller[0];
   const turnStart = entry[0] - infeed.firstRoller[0];
   return {start: infeed.firstRoller, width: BELT_WIDTH, entry, exit, bend, fits, pressLead, coupling,
-    washFace, pressFace, groups, parts, turnStart, turnEnd: turnStart + bend.metres,
-    total: parts.reduce((sum, part) => sum + part.metres, 0), wash: washDistance,
+    straightStart, pressFace, groups, parts, turnStart, turnEnd: turnStart + bend.metres,
+    total: parts.reduce((sum, part) => sum + part.metres, 0),
     press: turnStart + bend.metres + pressLead + (pressFace[1] - press.y)};
 }
 
-export function derive(plan) {
+export function derive(plan, {truckRun = false} = {}) {
   const aperture = Object.fromEntries(Object.keys(doors).map(id => [id, getDoor(plan, id)]));
-  const cp = Object.fromEntries(Object.keys(controls).map(id => [id, getControl(plan, id)]));
-  const obj = Object.fromEntries(Object.keys(objects).map(id => [id, getObject(plan, id)]));
+  const cp = Object.fromEntries(Object.keys(controls).filter(id => !truckRun || id !== 'intakeControl').map(id => [id, getControl(plan, id)]));
+  const obj = Object.fromEntries(Object.keys(plan.objects).map(id => [id, getObject(plan,id)]));
   const at = id => [obj[id].x, obj[id].y];
   const {intake, wash, drive, press, rack, truck, bridge} = obj;
   const forge = plan.rooms.forge;
@@ -332,7 +358,7 @@ export function derive(plan) {
   const intakeEnd = [intake.x - intake.w / 2, intake.y];
   const pickup = [rackEast + 0.85, rack.y - rack.h / 3];
   const infeed = handInfeed(plan, intake, wash);
-  const belt = conveyor(infeed, wash, press, rack, drive);
+  const belt = conveyor(infeed, press, rack, drive);
   belt.bridge = bridge.x - belt.start[0];
   const staffEntry = aperture.staffEntrance.p;
   const ld = aperture.lobbyDispatch.p;
@@ -383,7 +409,7 @@ export function derive(plan) {
   const toMuster = [...allocation, [at('muster')[0], allocation[1][1]], at('muster')];
   const headroom = bridge.underside - plan.vertical.beltTop - plan.vertical.loadedCarrier;
   return {
-    aperture, cp, obj, walls: wallPieces(plan, aperture), infeed, belt,
+    truckRun, aperture, cp, obj, walls: wallPieces(plan, aperture), infeed, belt,
     rackSlots, bridgeWalk, pickup,
     headroom, truckEnd, intakeEnd, staff, bridgeOut, challenge, southLandingEdge, eastClearance, southClearance,
     toTheatre, toLogistics, toCradle, toWait, conditioned, toQuota, toMuster,
@@ -411,8 +437,8 @@ export function rehearsal(d, id, destination) {
       {manual: 'carry', marker: 'Carry'});
     hold('sam sets R–01 on the near lip and lets go', load, PLACE_SECONDS,
       {manual: 'place', marker: 'Load', heading: [0,1], focus: trayDeposit});
-    hold('The powered rollers take R–01 east into Brain Wash', load, length(advance) / BELT + .35,
-      {manual: 'advance', marker: 'Enters Wash', heading: [0,1]});
+    hold('The powered rollers take R–01 east past the loading deck', load, length(advance) / BELT + .35,
+      {manual: 'advance', marker: 'Clears first rollers', heading: [0,1]});
   } else if (id === 'staff') {
     actor = 'ed';
     add('Yard → Lobby → Dispatch → Security → Forge', d.staff, WALK);
@@ -560,7 +586,7 @@ export function lineFrame(d, show, t) {
     starts.flatMap(initial => {
       const metres = initial + BELT*t;
       if (metres < 0 || metres >= endpoint) return [];
-      return [{...beltPose(belt,metres), metres, state: metres < belt.wash+.5 ? 'raw' : metres < belt.press ? 'washed' : 'pressed'}];
+      return [{...beltPose(belt,metres), metres, state: metres < belt.press ? 'washed' : 'pressed'}];
     });
   return {loads, remaining: matched || (bridgeTake && !complete) ? 2 : 3};
 }
@@ -677,7 +703,33 @@ function samples(path, visit) {
   }
 }
 
-export function conflicts(plan, d = derive(plan)) {
+// Floor-level walking clearance. The raised bridge is entered only at its two approaches.
+export function floorClearance(d, {vision = false} = {}) {
+  const walls = d.walls.map(({a,b}) => rect([(a[0]+b[0])/2,(a[1]+b[1])/2],
+    Math.abs(a[0]-b[0])+2*WALL_HALF_WIDTH, Math.abs(a[1]-b[1])+2*WALL_HALF_WIDTH));
+  const solids = Object.entries(d.obj)
+    .filter(([id]) => !['bridge','waiting','muster','supervisor'].includes(id))
+    .map(([,o]) => rect([o.x,o.y],o.w,o.h));
+  const panels = Object.values(d.cp).map(c => rect(c.p,c.w,c.h));
+  const {bridge} = d.obj;
+  const north = d.bridgeWalk[1][1]-bridge.northLanding;
+  const south = d.southLandingEdge;
+  const runway = rect([bridge.x,(north+south)/2],bridge.w,south-north);
+  const boxes = [...walls,...solids,...panels,d.infeed.deck,runway];
+  if (d.belt.coupling.guard) boxes.push(d.belt.coupling.guard);
+  if (vision) {
+    const occluders = vision==='elevated' ? [...walls,...solids] : [...walls,...solids,rect([bridge.x,bridge.y],bridge.w,bridge.h)];
+    return p => Math.min(...occluders.map(box => rectDistance(p,box)));
+  }
+  return p => Math.min(...boxes.map(box => rectDistance(p,box)),
+    ...d.belt.parts.map(part => surfaceDistance(part,p)));
+}
+
+export function walkingClearance(d,p) {
+  return floorClearance(d)(p);
+}
+
+export function conflicts(plan, d = derive(plan), {handload=false} = {}) {
   const found = new Set();
   const issues = message => found.add(message);
   const wallRects = d.walls.map(w => ({
@@ -698,7 +750,7 @@ export function conflicts(plan, d = derive(plan)) {
     rollerParts.some(part => surfaceDistance(part,p) + GEOMETRY_TOLERANCE < margin) ||
     swept.some(({envelope}) => nearSweep(envelope,p,margin));
   if (!belt.fits || belt.pressLead < TRAY_HALF_LENGTH - GEOMETRY_TOLERANCE)
-    issues('Wash and Press need room for the tangent 2 m turn and a straight carrier lead into the Press');
+    issues('Rollers and Press need room for the tangent 2 m turn and a straight carrier lead into the Press');
   if (!coupling.onStraight)
     issues('Belt drive shaft must meet the south rail on the straight, west of the bend');
   if (!coupling.attached && coupling.onStraight && belt.fits)
@@ -714,11 +766,22 @@ export function conflicts(plan, d = derive(plan)) {
   if (driveControl.facing !== 2 || controlGap < -GEOMETRY_TOLERANCE || controlGap > .20 ||
       Math.abs(driveControl.p[0]-drive.x) + driveControl.w/2 > drive.w/2 + GEOMETRY_TOLERANCE)
     issues('Put the Belt control and kit on the housing’s south working face');
+  if (d.truckRun) {
+    const {intake,wash,prepA,prepB} = d.obj;
+    const valve = d.cp.washControl;
+    if (intake.w<1.76 || intake.h<1.58) issues('Allow space for four shelf footprints with two tiers each');
+    if ([prepA,prepB].some(bench => bench.w<.95 || bench.h<.70))
+      issues('Both prep benches need a full working surface');
+    if (wash.w<4.04 || wash.h<.92) issues('Allow space for three independent Wash bays');
+    const gap = wash.y-wash.h/2-(valve.p[1]+valve.h/2);
+    if (valve.facing !== 0 || gap < -GEOMETRY_TOLERANCE || gap > .20 ||
+        Math.abs(valve.p[0]-wash.x)+valve.w/2 > wash.w/2+GEOMETRY_TOLERANCE)
+      issues('Put the Wash valve on the north rim, facing the operating apron');
+  }
   for (const door of Object.values(d.aperture)) {
     if (door.at - door.width / 2 < door.min || door.at + door.width / 2 > door.max) issues(doors[door.id][0] + ' extends past its wall');
   }
-  if (distance(d.truckEnd, d.aperture.unload.p) > 0.05 ||
-      distance(d.intakeEnd, d.aperture.unload.p) > 0.05) issues('Truck bed, shutter and Intake rails are out of alignment');
+  if (distance(d.truckEnd, d.aperture.unload.p) > 0.05) issues('Truck bed and shutter are out of alignment');
   const home = {theatreReceive: 'theatre', cradle: 'theatre', waiting: 'theatre',
     logisticsReceive: 'logistics', muster: 'logistics'};
   for (const [id, o] of Object.entries(d.obj)) {
@@ -752,7 +815,7 @@ export function conflicts(plan, d = derive(plan)) {
       plan.rooms.theatre.north >= plan.rooms.security.south) issues('Theatre north wall no longer aligns with the Security wing');
   const bridgeWest = bridge.x - bridge.w / 2;
   const bridgeEast = bridge.x + bridge.w / 2;
-  if (bridgeWest < belt.washFace[0] - GEOMETRY_TOLERANCE || bridgeEast > belt.entry[0] + GEOMETRY_TOLERANCE ||
+  if (bridgeWest < belt.straightStart[0] - GEOMETRY_TOLERANCE || bridgeEast > belt.entry[0] + GEOMETRY_TOLERANCE ||
       Math.abs(belt.entry[1] - bridge.y) + BELT_HALF_WIDTH > bridge.h / 2 + GEOMETRY_TOLERANCE) {
     issues('Belt crossing misses the bridge deck or overlaps a stair');
   }
@@ -763,7 +826,7 @@ export function conflicts(plan, d = derive(plan)) {
   if (stairsAndLandings.some(area => rollerParts.some(part => surfaceHits(part,area)) ||
       swept.some(({envelope}) => sweepHits(envelope,area))))
     issues('Powered belt or loaded carrier obstructs a bridge stair or landing');
-  const deckHit = blockers.find(r => r.name !== objects.wash && overlap(deck,r));
+  const deckHit = blockers.find(r => overlap(deck,r));
   if (deckHit) issues('First roller deck intersects ' + deckHit.name);
   const crew = [...Object.entries(d.cp).map(([id,c]) => [controls[id][2],c.foot]),
     ['STILETTO',[d.obj.supervisor.x,d.obj.supervisor.y]],
@@ -781,28 +844,36 @@ export function conflicts(plan, d = derive(plan)) {
     if (coupling.guard && rectDistance(p,coupling.guard) + GEOMETRY_TOLERANCE < HUMAN_RADIUS)
       issues(name + ' stands too close to the Belt drive shaft');
   }
+  if (d.infeed.dirty <= d.belt.start[0]+TRAY_HALF_LENGTH || d.infeed.clean <= d.infeed.dirty+.96 ||
+      d.infeed.clean >= d.obj.bridge.x-d.obj.bridge.w/2-.5) issues('Set dirty pickup then clean re-entry on the first straight before the bridge');
+  for (const [i,a] of fixtures.entries()) {
+    const hit = fixtures.slice(i+1).find(b => overlap(a,b));
+    if (hit && ['prepA','prepB','ready','discard','wash'].some(id => [a.name,hit.name].includes(objects[id]))) {
+      issues(a.name + ' overlaps ' + hit.name);
+    }
+  }
   const {intake} = d.obj;
   const {pickupOffsetX, deckWidth, deckLength, loadFromWest, stanceClearance} = plan.infeed;
   const {carry, trayPickup, trayDeposit, faceGap, advance} = d.infeed;
-  if (Math.abs(pickupOffsetX) + TRAY_HALF_LENGTH > intake.w / 2 || intake.h < 2 * TRAY_LIP_INSET)
+  if (handload && (Math.abs(pickupOffsetX) + TRAY_HALF_LENGTH > intake.w / 2 || intake.h < 2 * TRAY_LIP_INSET))
     issues('Raw tray needs a full pickup surface on the Intake rails');
   if (loadFromWest < TRAY_HALF_LENGTH || loadFromWest + TRAY_HALF_LENGTH > deckLength ||
       deckWidth < 2 * BELT_HALF_WIDTH)
     issues('Raw tray needs a full roller deck surface at the load mark');
-  if (stanceClearance < LOAD_RADIUS || faceGap < 2 * stanceClearance ||
-      distance(carry[0],trayPickup) > HAND_REACH || distance(carry[1],trayDeposit) > HAND_REACH)
+  if (handload && (stanceClearance < LOAD_RADIUS || faceGap < 2 * stanceClearance ||
+      distance(carry[0],trayPickup) > HAND_REACH || distance(carry[1],trayDeposit) > HAND_REACH))
     issues('Hand-load needs clear floor and both tray surfaces within reach');
   const stairFootprint = rect([bridge.x, (d.bridgeWalk[1][1] + d.bridgeWalk.at(-2)[1]) / 2],
     bridge.w, d.bridgeWalk.at(-2)[1] - d.bridgeWalk[1][1]);
-  samples(carry, p => {
+  if (handload) samples(carry, p => {
     const hit = blockers.find(r => rectDistance(p,r) + GEOMETRY_TOLERANCE < LOAD_RADIUS);
     if (hit) issues('Hand-carry route is obstructed by ' + hit.name);
     if (rectDistance(p,stairFootprint) < LOAD_RADIUS) issues('Hand-carry route intersects the bridge stairs');
     if (nearBelt(p,LOAD_RADIUS)) issues('Hand-carry route crosses the moving belt');
   });
-  // The deposit and first powered motion deliberately contact the deck and Wash.
+  // The deposit and first powered motion deliberately contact the deck.
   samples(advance, p => {
-    const hit = blockers.find(r => r.name !== objects.wash && rectDistance(p,r) < TRAY_HALF_LENGTH);
+    const hit = blockers.find(r => rectDistance(p,r) < TRAY_HALF_LENGTH);
     if (hit) issues('Raw tray advance is obstructed by ' + hit.name);
   });
   const routes = {

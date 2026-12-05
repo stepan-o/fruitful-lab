@@ -1,12 +1,17 @@
 import {
-  BELT, CARRY, ORIGIN, controls, doors, objects, rooms, scenarios, conflicts, crossingTime, derive, distance, frameAt,
-  fieldBounds, isStockProposal, length, playScale, readPlan, rehearsal, setRoomEdge, size, turnTimes, validate,
+  BELT, CARRY, ORIGIN, controls, doors, objects, rooms, scenarios, conflicts, crossingTime, derive, distance, frameAt, isStockProposal,
+  fieldBounds, length, playScale, readPlan, rehearsal, setRoomEdge, size, turnTimes, validate,
 } from './model.mjs';
 import {mapOverlay, rehearsalArt, sectionArt, svgGround} from './drawing.mjs';
+import {truckController} from './truck-run-view.mjs';
+import {motion} from './run-geometry.mjs';
+import {tuning} from './run-tuning.mjs';
 
 const $ = id => document.getElementById(id);
 const initialStorageKey = 'loopforge.level-design-studio.plan.v1';
-const storageKey = 'loopforge.level-design-studio.plan.v2';
+const storageKey = 'loopforge.level-design-studio.plan.v4';
+const conveyorStorageKey = 'loopforge.level-design-studio.plan.v3';
+const previousStorageKey = 'loopforge.level-design-studio.plan.v2';
 const copy = value => structuredClone(value);
 const f = (n, places = 2) => Number(n.toFixed(places));
 const pair = (p, q) => p.map((n, i) => n + q[i]);
@@ -17,12 +22,14 @@ const label = name => ({
   underside: 'Deck underside', slab: 'Deck thickness', northRun: 'North stair run', southRun: 'South stair run',
   northLanding: 'North landing', southLanding: 'South landing', depth: 'Approach depth',
   beltTop: 'Belt top', loadedCarrier: 'Loaded carrier', minimumGap: 'Required gap', facing: 'Working face',
-  pickupOffsetX: 'Pickup east of Intake center', deckLength: 'Deck length west of Wash',
+  pickupOffsetX: 'Pickup east of Intake center', deckLength: 'First roller deck length',
+  rollerX: 'First rollers east (X)', rollerY: 'Straight south (Y)', dirtyX: 'Dirty pickup east (X)', returnX: 'Clean return east (X)',
   deckWidth: 'Deck width', loadFromWest: 'Load east of first roller edge', stanceClearance: 'Worker setback',
 })[name] ?? name[0].toUpperCase() + name.slice(1);
 const optionGroup = (name, items) => `<optgroup label="${name}">${items.map(([value,title]) =>
   `<option value="${value}">${title}</option>`).join('')}</optgroup>`;
-const states = Object.entries(scenarios);
+const liveScenario = 'truck-run';
+const states = [[liveScenario,'Intake, Wash and Press'],...Object.entries(scenarios)];
 const world = [ORIGIN[0], ORIGIN[1]];
 const dimensions = ['west', 'north', 'east', 'south'];
 
@@ -33,13 +40,16 @@ async function launch() {
   const baseline = await response.json();
   const planSvg = $('plan');
   const cameraSvg = $('camera');
+  const truck = truckController(cameraSvg);
+  const studio = document.querySelector('.studio');
   const fields = $('fields');
   const selection = $('object');
   const play = $('play');
   const seek = $('time');
   let plan = copy(baseline);
   let selected = 'objects.press';
-  let scenario = 'handload';
+  let scenario = liveScenario;
+  let editing = false;
   let destination = 'quota';
   let comparison = false;
   let time = 0;
@@ -57,6 +67,7 @@ async function launch() {
   let cameraScene;
   let displayedTime = -1;
   let blocked = false;
+  let restoreIssue = '';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function status(message, error = false) {
@@ -66,29 +77,30 @@ async function launch() {
 
   try {
     const saved = localStorage.getItem(storageKey);
-    const previous = saved ?? localStorage.getItem(initialStorageKey);
-    if (previous) {
-      const existing = JSON.parse(previous);
-      if (isStockProposal(existing)) {
-        persist('The reviewed compact proposal is open.');
+    const previous = saved ?? localStorage.getItem(conveyorStorageKey) ?? localStorage.getItem(previousStorageKey) ?? localStorage.getItem(initialStorageKey);
+    if (previous && new URLSearchParams(location.search).get('floor')!=='reviewed') {
+      const stored = JSON.parse(previous);
+      if (isStockProposal(stored,baseline) && stored.schema===baseline.schema) {
+        status('The current proposal is open. The previously saved proposal is still in browser storage.');
       } else {
-        plan = readPlan(existing, baseline);
-        status('Your saved plan is open. Load new proposal to review the revised floor.');
+        plan = readPlan(stored, baseline);
+        status('Your saved plan is open.');
       }
     }
   } catch {
+    restoreIssue = 'Saved plan could not be read. The complete saved JSON remains in this browser.';
     status('Saved plan could not be read. The proposal is open. Import a JSON copy to recover edits.', true);
   }
 
-  const elementOptions = [
+  const elementOptions = () => [
     optionGroup('Stations and equipment', Object.entries(objects).map(([id,name]) => ['objects.'+id,name])),
-    optionGroup('Controls', Object.entries(controls).map(([id,[name]]) => ['controls.'+id,name])),
+    optionGroup('Controls', Object.entries(controls).filter(([id]) => scenario!==liveScenario || id!=='intakeControl').map(([id,[name]]) => ['controls.'+id,name])),
     optionGroup('Doors', Object.entries(doors).map(([id,[name]]) => ['doors.'+id,name])),
     optionGroup('Room bounds', Object.entries(rooms).map(([id,name]) => ['rooms.'+id,name])),
     '<option value="infeed">Hand-load infeed</option>',
     '<option value="vertical">Carrier clearance</option>',
   ];
-  selection.innerHTML = elementOptions.join('');
+  let selectionScenario;
   $('scenario').innerHTML = states.map(([id,title]) => `<option value="${id}">${title}</option>`).join('');
 
   function renderInspector() {
@@ -114,7 +126,7 @@ async function launch() {
       suffix = data.aperture[id].across ? ' · slides east/west' : ' · slides north/south';
     }
     $('coordinates').textContent = category === 'infeed' ?
-      'Hand-load · Pick up from the south face of Intake and set down from the north side of the rollers.' :
+      'First rollers, moving dirty pickup and downstream clean re-entry use separate marks.' :
       p ? 'World ' + pair(p,world).map(x=>x.toFixed(2)).join(', ') + ' m' + suffix :
         category === 'rooms' ? 'Local boundaries. Shared edges move together.' : 'Vertical metres above the floor.';
     fields.innerHTML = Object.entries(editable).filter(([key]) => key !== 'mode').map(([key,value]) => {
@@ -141,17 +153,22 @@ async function launch() {
     history.push(previous);
     if (history.length > 40) history.shift();
     $('undo').disabled = false;
-    persist(message);
+    $('save-floor').disabled = false;
+    status(message + ' Save floor to keep this draft in the browser.');
   }
 
   function persist(message) {
+    restoreIssue = '';
     try {
       localStorage.setItem(storageKey, JSON.stringify(plan));
+      $('save-floor').disabled = true;
       status(message + ' Saved in this browser.');
     } catch {
       status(message + ' Browser storage is unavailable. Export JSON to keep this plan.', true);
     }
   }
+
+  $('save-floor').addEventListener('click', () => persist('Floor saved.'));
 
   function apply(candidate, message, keepFields = false) {
     validate(candidate, baseline);
@@ -211,12 +228,13 @@ async function launch() {
     if (history.length === 0) return;
     plan = history.pop();
     $('undo').disabled = history.length === 0;
-    persist('Last plan edit undone.');
+    $('save-floor').disabled = false;
+    status('Last plan edit undone.');
     rebuild();
   });
   $('preset').addEventListener('click', () => {
     apply(copy(baseline),'Revised proposal loaded. Undo restores your previous plan.');
-    switchScenario('handload');
+    switchScenario(liveScenario);
   });
   $('export').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(plan,null,2) + '\n'], {type:'application/json'}));
@@ -233,7 +251,7 @@ async function launch() {
       if (file.size > 200000) throw Error('The file exceeds the studio plan size limit.');
       const candidate = readPlan(JSON.parse(await file.text()),baseline);
       if (!apply(candidate,'Plan imported.')) status('Plan imported.');
-      switchScenario('handload');
+      switchScenario(liveScenario);
     } catch (error) {
       status('Import rejected. ' + error.message + '. Last valid plan kept.', true);
     } finally {
@@ -261,7 +279,7 @@ async function launch() {
       base.push({line:data.toTheatre,color:'carry'},{line:data.toLogistics,color:'carry'},
         {line:data.conditioned,color:'alternate'});
     }
-    return [...base,...cases[scenario]];
+    return [...base,...(cases[scenario] ?? [])];
   }
 
   function contain(bounds) {
@@ -323,9 +341,9 @@ async function launch() {
   }
 
   function renderMap() {
-    if (!view) return;
+    if (!view || !$('editor').offsetWidth) return;
     planSvg.setAttribute('viewBox',[view.x,view.y,view.w,view.h].join(' '));
-    planSvg.innerHTML = svgGround(plan,data,view,{selected,route:selections(),campus:preset==='campus',
+    planSvg.innerHTML = svgGround(plan,data,view,{selected,route:selections(),campus:preset==='campus',truckTrial:scenario===liveScenario,
       pixelsPerMetre:planSvg.clientWidth/view.w,showRoutes:$('routes').checked,activeActor: scenario === 'handload' ? show.actor : ''}) +
       '<g id="map-actors" pointer-events="none"></g>';
     mapMarks = $('map-actors');
@@ -342,6 +360,16 @@ async function launch() {
   }
 
   function updateMapActors() {
+    if (scenario===liveScenario) {
+      const geometry = truck.geometry;
+      if (mapMarks && geometry && !gesture && $('routes').checked) {
+        const keys = ['ready to rollers','dirty pickup to Wash','Wash to clean re-entry'];
+        mapMarks.innerHTML = keys.map((key,i) =>
+          '<polyline class="route '+['hand-carry','walk','carry'][i]+'" points="'+
+          geometry.routes[key].points.map(p => p.join(',')).join(' ')+'"/>').join('');
+      }
+      return;
+    }
     if (mapMarks) mapMarks.innerHTML = mapOverlay(data,scenario,show,time,$('routes').checked);
   }
 
@@ -424,8 +452,8 @@ async function launch() {
       translate(candidate,g.pick,f(dx,2),f(dy,2));
       try {
         plan = validate(candidate,baseline);
-        data = derive(plan);
-        show = rehearsal(data,scenario,destination);
+        data = derive(plan,{truckRun:scenario===liveScenario});
+        show = rehearsal(data,scenario === liveScenario ? 'handload' : scenario,destination);
         time = Math.min(time,show.duration);
         renderInspector();
         renderMap();
@@ -474,7 +502,7 @@ async function launch() {
     }
   });
 
-  function renderMeasurements() {
+  function renderMeasurements(warnings, truckIssue) {
     const bridge = data.obj.bridge;
     const metrics = [
       ['North landing',bridge.northLanding],['South landing',bridge.southLanding],
@@ -500,13 +528,15 @@ async function launch() {
       ['Intake face to roller lip',`${infeed.faceGap.toFixed(2)} m`],
       ['Pickup stand (X, Y)',station(infeed.pickup)],
       ['Loading stand (X, Y)',station(infeed.load)],
-      ['Raw tray hand carry',route(infeed.carry,CARRY)],
+      ['Dirty pickup (X, Y)',station([infeed.dirty,belt.start[1]])],
+      ['Clean return (X, Y)',station([infeed.clean,belt.start[1]])],
       ['Rack face to inside east wall',`${data.eastClearance.toFixed(2)} m`],
       ['Powered belt width',`${belt.width.toFixed(2)} m`],
       ['Turn radius · inside / centre / outside',
         [bend.radius-belt.width/2,bend.radius,bend.radius+belt.width/2].map(n=>n.toFixed(2)).join(' / ') + ' m'],
       ['Straight lead into Press',`${belt.pressLead.toFixed(2)} m`],
       ['Drive shaft gap · before turn',`${coupling.gap.toFixed(2)} m · ${coupling.beforeTurn.toFixed(2)} m`],
+      ['Bridge headroom · required',`${data.headroom.toFixed(2)} m · ${plan.vertical.minimumGap.toFixed(2)} m`],
       ['Bridge east rail to drive housing',`${(data.obj.drive.x - data.obj.drive.w/2 - bridge.x - bridge.w/2).toFixed(3)} m`],
       ['First roller edge to Output', belt.fits ? `${belt.total.toFixed(2)} m · ${(belt.total/BELT).toFixed(2)} s` : 'Route interrupted'],
       ['Press → bridge → Belt → Press',`${run.metres.toFixed(2)} m · ${run.duration.toFixed(2)} s with stop`],
@@ -514,17 +544,29 @@ async function launch() {
       ['Carry to Theatre',route(data.toTheatre,CARRY)],
       ['Cradle to Logistics',route(data.conditioned,CARRY)],
     ];
+    if (scenario===liveScenario && !warnings.length && !truckIssue) {
+      for (const [name,path] of Object.entries(truck.geometry.routes)) {
+        const metric = motion(path,1,true,data.obj.bridge);
+        review.push([name,`${metric.metres.toFixed(2)} m · ${metric.seconds.toFixed(2)} s loaded`]);
+      }
+      const {intake,prepA,prepB,wash} = data.obj;
+      const footprint = o => o.w.toFixed(2)+' × '+o.h.toFixed(2)+' m';
+      const gap = o => (o.x-o.w/2-intake.x-intake.w/2).toFixed(2)+' m';
+      review.push(['Shelf bank and nearest west opening',footprint(intake)+' · '+data.aperture.unload.width.toFixed(2)+' m gate'],
+        ['Prep benches and edge gaps east of shelving',footprint(prepA)+' / '+footprint(prepB)+' · '+gap(prepA)+' / '+gap(prepB)],
+        ['Wash and north apron',footprint(wash)+' · '+(wash.y-wash.h/2-data.belt.start[1]-data.belt.width/2).toFixed(2)+' m to belt rail']);
+      review.push(['Time per face',`${tuning.prep} s prep · ${tuning.wash} s wash`]);
+    }
     $('tradeoffs').innerHTML = review.map(([name,value]) => `<dt>${name}</dt><dd>${value}</dd>`).join('');
-    const warnings = conflicts(plan,data);
     blocked = warnings.length > 0;
     if (blocked) time = 0;
     play.disabled = blocked;
     $('replay').disabled = blocked;
     seek.disabled = blocked;
-    $('validation').classList.toggle('bad',warnings.length > 0);
+    $('validation').classList.toggle('bad',blocked || Boolean(truckIssue));
     $('conflict-summary').textContent = warnings.length ? warnings.length + ' layout conflict' + (warnings.length === 1 ? '' : 's') :
-      'Study checks clear';
-    $('conflicts').innerHTML = warnings.map(message=>'<li>'+safe(message)+'</li>').join('');
+      truckIssue ? 'Truck route conflict' : 'Study checks clear';
+    $('conflicts').innerHTML = [...warnings,...(truckIssue ? [truckIssue] : [])].map(message=>'<li>'+safe(message)+'</li>').join('');
   }
   $('section-edit').addEventListener('click', () => {
     choose('vertical');
@@ -625,6 +667,7 @@ async function launch() {
   function paint(force = false) {
     if (!force && displayedTime === time) return;
     displayedTime = time;
+    if (scenario === liveScenario) { truck.refresh(); return; }
     const frame = frameAt(show,time,data);
     const offset = ['staff','intro'].includes(scenario) ? 0 : (-time*BELT) % .242;
     for (const svg of [cameraSvg,planSvg]) svg.style.setProperty('--tread-motion',offset);
@@ -640,6 +683,7 @@ async function launch() {
   }
 
   function pause() {
+    truck.pause();
     ticking = false;
     cancelAnimationFrame(requestedFrame);
     play.textContent = 'Play';
@@ -689,12 +733,47 @@ async function launch() {
   $('take-b').addEventListener('click', () => switchScenario('work',true));
   $('destination').addEventListener('change', () => { destination = $('destination').value; rebuild(); });
 
+  function setEditor() {
+    $('editor').hidden = !editing;
+    const live = scenario === liveScenario;
+    studio.classList.toggle('live',live);
+    $('measurements').hidden = live;
+    $('checkpoint').hidden = live;
+    $('editor-toggle').textContent = editing ? 'Close editor' : 'Edit floor';
+    $('editor-toggle').setAttribute('aria-expanded',String(editing));
+    if (editing && data) {
+      view = homeView(preset || 'fit');
+      renderMap();
+    }
+  }
+  $('editor-toggle').addEventListener('click',() => {
+    editing = !editing;
+    setEditor();
+    if (editing) selection.focus();
+  });
+  $('truck-floor-inspect').addEventListener('click',() => {
+    editing = true;
+    setEditor();
+    $('validation').focus();
+  });
+  $('editor').addEventListener('keydown',event => {
+    if (event.key !== 'Escape' || fields.contains(event.target)) return;
+    editing = false;
+    setEditor();
+    $('editor-toggle').focus();
+  });
+
   function rebuild({keepFields = false} = {}) {
     pause();
-    data = derive(plan);
-    show = rehearsal(data,scenario,destination);
+    data = derive(plan,{truckRun:scenario===liveScenario});
+    show = rehearsal(data,scenario === liveScenario ? 'handload' : scenario,destination);
     time = Math.min(time,show.duration);
     if (!view || preset) view = homeView(preset || 'fit');
+    if (selectionScenario!==scenario) {
+      selection.innerHTML = elementOptions().join('');
+      selectionScenario = scenario;
+      if (scenario===liveScenario && selected==='controls.intakeControl') selected = 'objects.intake';
+    }
     if (!keepFields) renderInspector();
     if (keepFields) {
       const [category,id] = selected.split('.');
@@ -708,7 +787,20 @@ async function launch() {
     }
     const [w,h] = size(plan.rooms.forge);
     $('envelope').textContent = f(w) + ' × ' + f(h) + ' m · North up';
-    renderMeasurements();
+    const live = scenario === liveScenario;
+    const warnings = conflicts(plan,data,{handload:scenario==='handload'});
+    const truckIssue = truck.show(live ? plan : null,data,warnings,baseline);
+    const issue = warnings[0] || truckIssue || restoreIssue;
+    $('truck-floor-notice').hidden = !live || !issue;
+    $('truck-floor-status').textContent = live && issue ?
+      'Rehearsal uses the reviewed floor. Issue on your floor: ' + issue.replace(/\.$/,'') + '.' : '';
+    const draftMeasurements = $('draft-measurements');
+    draftMeasurements.hidden = !live;
+    const measurements = $('tradeoffs');
+    if (live && measurements.parentElement !== draftMeasurements) draftMeasurements.append(measurements);
+    if (!live && measurements.parentElement === draftMeasurements) $('review-title').after(measurements);
+    renderMeasurements(warnings,truckIssue);
+    setEditor();
     renderRehearsalControls();
     renderMap();
     cameraGround = null;
@@ -718,13 +810,14 @@ async function launch() {
   let lastSize = '';
   new ResizeObserver(() => {
     const current = [planSvg.clientWidth,planSvg.clientHeight,cameraSvg.clientWidth,cameraSvg.clientHeight].join(',');
-    if (current === lastSize || !planSvg.clientWidth) return;
+    if (current === lastSize) return;
     lastSize = current;
+    if (!planSvg.clientWidth) { paint(true); return; }
     if (preset) view = homeView(preset);
     else view = contain(view);
     renderMap();
     paint(true);
-  }).observe(document.querySelector('.studio'));
+  }).observe(studio);
   window.addEventListener('message', event => {
     if (event.origin === location.origin && event.source === parent && event.data === 'level-design:pause') pause();
   });

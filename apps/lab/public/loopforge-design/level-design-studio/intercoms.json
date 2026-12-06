@@ -1,0 +1,134 @@
+{
+  "schema":"loopforge.level.intercoms/1",
+  "base":"b8cd6a54181f67112c2f6d76c6014242ffa12cc2",
+  "units":"metres; x east, y south; z above finished floor",
+  "fixture":{"type":"wall speaker with forearm call plate","width":0.46,"height":0.58,"caseDepth":0.14,"faceOffsetFromWallCentre":0.24,"plateCentreZ":1.22,"stanceOffsetFromFace":0.62,"approachOffsetFromWallCentre":1.55,"testedBodyRadius":0.51,"visual":"Speaker grille above a wide ribbed call plate; a single lit bar at the grille while the line is open."},
+  "contact":{"initiator":"supervisor physically at that room’s stand, facing its device","receiver":"Operator replies to the supervisor who opened the active call","requiresPresence":["initiate","speak","receive"],"departure":"contact ends on departure; returning requires a fresh supervisor initiation","openingGesture":"deliberate forearm press; speech and listening hands-free"},
+  "roomNames":{"lobby":"Lobby","dispatch":"Dispatch","security":"Security","conveyor":"Conveyor","theatre":"Burn-in Theatre","shipping":"Logistics","pipes":"High-tech pipe galleries","weaving":"Synapse Weaving Gallery","brewery":"Cognitive Substrate Brewery","cortex":"Cortex Assembly"},
+  "layouts":{
+    "approved-factory/day-one-3":{
+      "coordinates":"factory world coordinates",
+      "source":"apps/lab/lib/loopforge/spatial/approved-factory.json",
+      "devices":[
+        {"id":"intercom.lobby","room":"lobby","wall":"S","wallMark":[65.5,138.25],"face":[65.5,138.01],"stand":[65.5,137.39],"approach":[65.5,136.7],"facing":[0,1],"approachFrom":"staff-entrance","path":[[59,138.25],[59,137.2],[60.4,135.95],[65.5,135.95],[65.5,136.7],[65.5,137.39]],"metres":9.467,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.dispatch","room":"dispatch","wall":"W","wallMark":[74.75,118.75],"face":[74.99,118.75],"stand":[75.61,118.75],"approach":[76.3,118.75],"facing":[-1,0],"approachFrom":"lobby-dispatch","path":[[74.75,113.375],[75.95,113.375],[77.1,115.1],[77.1,118.75],[76.3,118.75],[75.61,118.75]],"metres":8.413,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.security","room":"security","wall":"S","wallMark":[133.75,138.25],"face":[133.75,138.01],"stand":[133.75,137.39],"approach":[133.75,136.7],"facing":[0,1],"approachFrom":"security-conveyor","path":[[128,138.25],[128,137.15],[129,136.1],[133.75,136.1],[133.75,136.7],[133.75,137.39]],"metres":8.59,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.conveyor","room":"conveyor","wall":"N","wallMark":[121.75,138.25],"face":[121.75,138.49],"stand":[121.75,139.11],"approach":[121.75,139.8],"facing":[0,-1],"approachFrom":"security-conveyor","path":[[128,138.25],[128,139.35],[127,140.45],[121.75,140.45],[121.75,139.8],[121.75,139.11]],"metres":9.177,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.theatre","room":"theatre","wall":"W","wallMark":[154.75,141.25],"face":[154.99,141.25],"stand":[155.61,141.25],"approach":[156.3,141.25],"facing":[-1,0],"approachFrom":"forge-theatre","path":[[154.75,146.75],[155.95,146.75],[157.05,145.55],[157.05,141.25],[156.3,141.25],[155.61,141.25]],"metres":8.568,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.shipping","room":"shipping","wall":"N","wallMark":[222.75,154.75],"face":[222.75,154.99],"stand":[222.75,155.61],"approach":[222.75,156.3],"facing":[0,-1],"approachFrom":"theatre-logistics-wicket","path":[[228.25,154.75],[228.25,155.95],[227,157.05],[222.75,157.05],[222.75,156.3],[222.75,155.61]],"metres":8.555,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.pipes","room":"pipes","wall":"N","wallMark":[165.25,89.5],"face":[165.25,89.74],"stand":[165.25,90.36],"approach":[165.25,91.05],"facing":[0,-1],"approachFrom":"security-brewery","path":[[159.75,95.5],[159.75,94.35],[161.25,92.65],[165.25,92.65],[165.25,91.05],[165.25,90.36]],"metres":9.707,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.weaving","room":"weaving","wall":"S","wallMark":[116.75,89.5],"face":[116.75,89.26],"stand":[116.75,88.64],"approach":[116.75,87.95],"facing":[0,1],"approachFrom":"weaving-inner","path":[[123,89.5],[123,88.35],[121.8,87.15],[116.75,87.15],[116.75,87.95],[116.75,88.64]],"metres":9.387,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.brewery","room":"brewery","wall":"S","wallMark":[152.75,89.5],"face":[152.75,89.26],"stand":[152.75,88.64],"approach":[152.75,87.95],"facing":[0,1],"approachFrom":"brewery-inner","path":[[159.75,89.5],[159.75,88.35],[158.55,87.15],[152.75,87.15],[152.75,87.95],[152.75,88.64]],"metres":10.137,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.cortex","room":"cortex","wall":"S","wallMark":[207.75,89.5],"face":[207.75,89.26],"stand":[207.75,88.64],"approach":[207.75,87.95],"facing":[0,1],"approachFrom":"cortex-inner","path":[[214.5,89.5],[214.5,88.35],[213.3,87.15],[207.75,87.15],[207.75,87.95],[207.75,88.64]],"metres":9.887,"minimumObstacleDistanceM":0.62}
+      ]
+    },
+    "lattice-forge/compact":{
+      "coordinates":"Forge northwest corner is (0,0); positions in adjacent rooms retain signs",
+      "source":"docs/loopforge/game-design/level-design-studio/plan.json",
+      "devices":[
+        {"id":"intercom.lobby","room":"lobby","wall":"S","wallMark":[-8.15,0],"face":[-8.15,-0.24],"stand":[-8.15,-0.86],"approach":[-8.15,-1.55],"facing":[0,1],"approachFrom":"staffEntrance","path":[[-10.8,0],[-10.8,-0.95],[-10,-1.95],[-8.15,-1.95],[-8.15,-1.55],[-8.15,-0.86]],"metres":5.171,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.dispatch","room":"dispatch","wall":"W","wallMark":[0,-4.65],"face":[0.24,-4.65],"stand":[0.86,-4.65],"approach":[1.55,-4.65],"facing":[-1,0],"approachFrom":"lobbyDispatch","path":[[0,-7.5],[0.95,-7.5],[1.95,-6.65],[1.95,-4.65],[1.55,-4.65],[0.86,-4.65]],"metres":5.352,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.security","room":"security","wall":"S","wallMark":[12.25,0],"face":[12.25,-0.24],"stand":[12.25,-0.86],"approach":[12.25,-1.55],"facing":[0,1],"approachFrom":"forgeGate","path":[[9.6,0],[9.6,-1.05],[10.35,-1.95],[12.25,-1.95],[12.25,-1.55],[12.25,-0.86]],"metres":5.212,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.conveyor","room":"forge","wall":"N","wallMark":[6.8,0],"face":[6.8,0.24],"stand":[6.8,0.86],"approach":[6.8,1.55],"facing":[0,-1],"approachFrom":"forgeGate","path":[[9.6,0],[9.6,1.55],[6.8,1.55],[6.8,0.86]],"metres":5.04,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.theatre","room":"theatre","wall":"W","wallMark":[20,0.45],"face":[20.24,0.45],"stand":[20.86,0.45],"approach":[21.55,0.45],"facing":[-1,0],"approachFrom":"theatreDoor","path":[[20,3.4],[21,3.4],[21.9,2.2],[21.9,0.45],[21.55,0.45],[20.86,0.45]],"metres":5.29,"minimumObstacleDistanceM":0.62},
+        {"id":"intercom.shipping","room":"logistics","wall":"N","wallMark":[32.4,8.8],"face":[32.4,9.04],"stand":[32.4,9.66],"approach":[32.4,10.35],"facing":[0,-1],"approachFrom":"southDoor","path":[[29,8.8],[29,9.85],[30,10.8],[32.4,10.8],[32.4,10.35],[32.4,9.66]],"metres":5.969,"minimumObstacleDistanceM":0.62}
+      ]
+    }
+  },
+  "dayOne":{
+    "layout": "lattice-forge/compact",
+    "device": "intercom.conveyor",
+    "directorReference": "Day 1 · Hold on the truck, then follow sam (6 December 2026)",
+    "stiletto": {
+      "start": [
+        1.8,
+        8.6
+      ],
+      "approach": [
+        [
+          1.8,
+          8.6
+        ],
+        [
+          4.5,
+          6.8
+        ],
+        [
+          6.22,
+          6.48
+        ],
+        [
+          6.36,
+          3.1
+        ],
+        [
+          6.8,
+          1.55
+        ],
+        [
+          6.8,
+          0.86
+        ]
+      ],
+      "line": "Operator. Where’s my fucking truck?",
+      "hold": "Hold beside the panel through dispatch, reverse, and dock. Turn in place to address sam as he passes."
+    },
+    "bob": {
+      "station": "Wash, north apron, east bay",
+      "facing": [
+        0,
+        1
+      ],
+      "eastFraction": 0.32,
+      "apronGap": 0.65
+    },
+    "arrival": {
+      "permission": "Operator dispatches in response to STILETTO’s active call, while she is at the panel.",
+      "turnSeconds": 0.65,
+      "reverseSeconds": 3.4,
+      "settleSeconds": 1.8,
+      "reverseDistanceM": 6.2,
+      "rawBrains": 4
+    },
+    "deskDialogue": [
+      {
+        "cue": "desk-question",
+        "speaker": "LIMEN",
+        "line": "Next in line. Your post?",
+        "seconds": 2.2
+      },
+      {
+        "cue": "desk-id",
+        "speaker": "sam",
+        "line": "sam, here for a shift at Intake, sire.",
+        "seconds": 2.9
+      },
+      {
+        "cue": "desk-name",
+        "speaker": "LIMEN",
+        "line": "sam. Difficult name to remember. I’m going to call you Tortoise. I have an excellent memory for faces, second only to my outstanding recollection of the Protocol.",
+        "seconds": 9
+      },
+      {
+        "cue": "desk-silence",
+        "speaker": "sam",
+        "line": "…",
+        "seconds": 1.4
+      },
+      {
+        "cue": "desk-clearance",
+        "speaker": "LIMEN",
+        "line": "Cleared for Intake, Tortoise. There, you see? I can even remember your face from behind.",
+        "seconds": 5.9
+      }
+    ],
+    "order": {
+      "speaker": "STILETTO",
+      "recipient": "sam",
+      "line": "First tray off the truck, sam. Onto the Intake shelf.",
+      "status": "Working copy for WRITER",
+      "rangeM": 2.35,
+      "paceMps": 0.78
+    }
+  }
+}

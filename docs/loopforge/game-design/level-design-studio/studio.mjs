@@ -47,6 +47,8 @@ async function launch() {
   const play = $('play');
   const seek = $('time');
   let plan = copy(baseline);
+  let mode = 'conveyor';
+  let intercoms, intercomLoad;
   let selected = 'objects.press';
   let scenario = liveScenario;
   let editing = false;
@@ -249,7 +251,8 @@ async function launch() {
     if (!file) return;
     try {
       if (file.size > 200000) throw Error('The file exceeds the studio plan size limit.');
-      const candidate = readPlan(JSON.parse(await file.text()),baseline);
+      const imported = JSON.parse(await file.text());
+      const candidate = readPlan(imported.schema==='loopforge.level.intercom-handoff/1' ? imported.floor : imported,baseline);
       if (!apply(candidate,'Plan imported.')) status('Plan imported.');
       switchScenario(liveScenario);
     } catch (error) {
@@ -734,14 +737,18 @@ async function launch() {
   $('destination').addEventListener('change', () => { destination = $('destination').value; rebuild(); });
 
   function setEditor() {
-    $('editor').hidden = !editing;
+    const study = mode==='conveyor';
+    $('editor').hidden = !study || !editing;
+    $('rehearsals').hidden = !study;
+    $('intercoms').hidden = mode!=='intercoms';
+    $('day-one').hidden = mode!=='day-one';
     const live = scenario === liveScenario;
-    studio.classList.toggle('live',live);
+    studio.classList.toggle('live',study && live);
     $('measurements').hidden = live;
-    $('checkpoint').hidden = live;
+    $('checkpoint').hidden = !study || live;
     $('editor-toggle').textContent = editing ? 'Close editor' : 'Edit floor';
     $('editor-toggle').setAttribute('aria-expanded',String(editing));
-    if (editing && data) {
+    if (study && editing && data) {
       view = homeView(preset || 'fit');
       renderMap();
     }
@@ -804,7 +811,52 @@ async function launch() {
     renderRehearsalControls();
     renderMap();
     cameraGround = null;
-    paint(true);
+    if (mode==='conveyor') paint(true);
+    intercoms?.refresh();
+  }
+
+  async function switchMode(next, updateUrl) {
+    pause();
+    mode = next;
+    setEditor();
+    const modes = [...document.querySelectorAll('[data-mode]')];
+    for (const button of modes) button.setAttribute('aria-pressed',String(button.dataset.mode===mode));
+    if (updateUrl) {
+      const url = new URL(location.href);
+      if (mode==='conveyor') url.searchParams.delete('mode');
+      else url.searchParams.set('mode',mode);
+      historyReplace(url);
+    }
+    if (mode==='conveyor') {
+      intercoms?.show(mode);
+      paint(true);
+      return;
+    }
+    if (!intercomLoad) {
+      const get = async name => {
+        const result = await fetch(new URL(name,import.meta.url));
+        if (!result.ok) throw Error('Could not load the approved intercom plates.');
+        return result.json();
+      };
+      intercomLoad = Promise.all([import('./intercom-view.mjs'),get('./intercoms.json'),get('./approved-factory.json')]);
+    }
+    try {
+      const [{intercomController},source,factory] = await intercomLoad;
+      intercoms ??= intercomController({source,factory,baseline,getPlan:()=>plan,apply,
+        saved:()=>({save:!$('save-floor').disabled,undo:!$('undo').disabled}),
+        undo:()=>$('undo').click(),save:()=>persist('Floor saved.')});
+      intercoms.show(mode);
+    } catch (error) {
+      intercomLoad = null;
+      for (const id of ['intercom-status','day-description']) $(id).textContent = error.message;
+    }
+  }
+
+  function historyReplace(url) { window.history.replaceState(null,'',url); }
+  for (const button of document.querySelectorAll('[data-mode]')) {
+    button.addEventListener('click',() => {
+      if (mode!==button.dataset.mode) switchMode(button.dataset.mode,true);
+    });
   }
 
   let lastSize = '';
@@ -812,6 +864,7 @@ async function launch() {
     const current = [planSvg.clientWidth,planSvg.clientHeight,cameraSvg.clientWidth,cameraSvg.clientHeight].join(',');
     if (current === lastSize) return;
     lastSize = current;
+    if (mode!=='conveyor') return;
     if (!planSvg.clientWidth) { paint(true); return; }
     if (preset) view = homeView(preset);
     else view = contain(view);
@@ -819,10 +872,20 @@ async function launch() {
     paint(true);
   }).observe(studio);
   window.addEventListener('message', event => {
-    if (event.origin === location.origin && event.source === parent && event.data === 'level-design:pause') pause();
+    if (event.origin === location.origin && event.source === parent && event.data === 'level-design:pause') {
+      pause();
+      intercoms?.pause();
+    }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pause();
+      intercoms?.pause();
+    }
+  });
   rebuild();
+  const initialMode = new URLSearchParams(location.search).get('mode');
+  if (['intercoms','day-one'].includes(initialMode)) switchMode(initialMode,false);
 }
 
 launch().catch(error => {

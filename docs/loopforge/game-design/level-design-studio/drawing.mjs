@@ -1,5 +1,5 @@
 import {intakeStacks, workingFaces} from './run-geometry.mjs';
-import {BELT_WIDTH, CARRIER_LENGTH, beltPose, controls, distance, frameAt, length, lineFrame, objects, plus, rect, rooms, sample} from './model.mjs';
+import {BELT_WIDTH, CARRIER_LENGTH, TRUCK_TIRE, beltPose, controls, distance, frameAt, length, lineFrame, objects, plus, rect, rooms, sample} from './model.mjs';
 
 const fmt = n => Number(n.toFixed(3));
 const coord = p => p.map(fmt).join(',');
@@ -27,7 +27,8 @@ function art(id, o, live = false) {
     return panel + box(rect(scale(-0.34, 0), w * 0.26, h * 0.92), 'cab') +
       line(scale(-0.43, -.34), scale(-0.43, .34), 'glass') +
       line(scale(-.12, -.38), scale(.5, -.38), 'brass') + line(scale(-.12, .38), scale(.5, .38), 'brass') +
-      [-.36, .31].map(x => [-.52, .52].map(y => box(rect(scale(x,y), .67, .24), 'tire')).join('')).join('') +
+      TRUCK_TIRE.along.map(x => [-TRUCK_TIRE.across,TRUCK_TIRE.across]
+        .map(y => box(rect(scale(x,y),TRUCK_TIRE.length,TRUCK_TIRE.width),'tire')).join('')).join('') +
       (live ? '' : [-.05, .11, .27, .42].map((x,i) => cargo(scale(x, i % 2 ? -.08 : .08), 'raw')).join(''));
   }
   if (id === 'prepA' || id === 'prepB') {
@@ -111,6 +112,7 @@ const silhouettes = {
   jo: {body: .36, head: .27, top: 1.14, eyes: true},
   ben: {body: .49, head: .31, top: 1.24, cap: true},
   ed: {body: .39, head: .29, top: 1.15, crest: true},
+  LIMEN: {body: .43, head: .33, top: 1.43, jaw: true, cap: true},
   STILETTO: {body: .52, head: .28, top: 1.62, supervisor: true},
 };
 
@@ -128,9 +130,10 @@ function cargo(p, state, id = '', scale = 1) {
 }
 
 function robot(id, p, {heading = [0, 1], t = 0, move = false, elevation = 0, carry = false, poseCarry = carry,
-  label = true, toolContact = null, trayGrip = null, manual = false, lean = 0, exactTool = false, displayName = id} = {}) {
+  label = true, toolContact = null, trayGrip = null, manual = false, lean = 0, exactTool = false, displayName = id, bend = 0, back = 0, labelAt} = {}) {
   const profile = silhouettes[id];
-  const {body, head, top} = profile;
+  const {body, head} = profile;
+  const top = profile.top - bend*.27;
   const bias = heading[0] * .11 + lean;
   const bob = move ? Math.sin(t * 12) * .04 : 0;
   const stride = move ? Math.sin(t * 11) * .21 : 0;
@@ -144,20 +147,21 @@ function robot(id, p, {heading = [0, 1], t = 0, move = false, elevation = 0, car
       group(
         `<path class="limbs" d="M${lean-body*.33},${torso+.26} L-.25,-.3 L${-.19 + stride},-.03 M${lean+body*.33},${torso+.26} L.25,-.3 L${.19 - stride},-.03"/>` +
         `<path class="robot-body" d="M${lean-body*.78},${torso-.2} H${lean+body*.78} L${lean+body*.48},${torso+.24} H${lean-body*.48}Z"/>` +
+        (bend || back ? `<ellipse class="sam-shell" cx="${lean-.11}" cy="${torso-.14}" rx="${.37+bend*.17}" ry="${.31+bend*.16}"/>` : '') +
         (profile.neck ? line([bias,torso-.10],[bias,-top+.12],'limbs') : '') +
         `<path class="limbs" d="M${lean-body*.76},${torso-.09} L${poseCarry ? hand[0]-(manual ? .40 : .24) : -body*.95},${poseCarry ? hand[1] : torso+.34} M${lean+body*.76},${torso-.09} L${poseCarry ? hand[0]+(manual ? .40 : .24) : arm[0]},${poseCarry ? hand[1] : arm[1]}"/>` +
-        box(rect([bias,-top+.09],head * 1.45, profile.jaw ? .42 : .31), 'robot-head', 'rx=".08"') +
+        (back>.8 ? '' : box(rect([bias,-top+.09],head * 1.45, profile.jaw ? .42 : .31), 'robot-head', 'rx=".08"')) +
         (profile.jaw ? box(rect([bias+.08,-top+.24],head,.15),'robot-body','rx=".04"') : '') +
-        (profile.cap ? line([bias-.29,-top-.02],[bias+.29,-top-.02],'robot-trim') : '') +
+        (profile.cap && back<.8 ? line([bias-.29,-top-.02],[bias+.29,-top-.02],'robot-trim') : '') +
         (profile.crest ? line([bias,-top-.06],[bias+.04,-top-.26],'robot-trim') : '') +
-        (profile.eyes ? [-.08,.08].map(x=>dot([bias+x,-top+.10],.048,'eye')).join('') :
+        (back>.8 ? '' : profile.eyes ? [-.08,.08].map(x=>dot([bias+x,-top+.10],.048,'eye')).join('') :
           line([bias-head*.42,-top+.09],[bias+head*.42,-top+.09],'visor')) +
         (profile.supervisor ? '<path class="visor" d="M0,-1.54v.13"/>' +
            dot([-body*.87,torso-.17],.15,'shoulder') + dot([body*.87,torso-.17],.15,'shoulder') +
            line([-.57,torso+.33],[-.8,torso+.62],'blade') + line([.57,torso+.33],[.8,torso+.62],'blade') : '')
         , `class="robot ${profile.supervisor ? 'supervisor' : ''}" transform="translate(0,${fmt(bob)})"`) +
       (carry ? cargo(hand,'pressed','C–01',.64) : '') +
-      (label ? text(manual ? [.52,.15] : [0,.61],displayName,'actor-label',manual ? 'start' : 'middle') : '')));
+      (label ? text(labelAt ?? (manual ? [.52,.15] : [0,.61]),displayName,'actor-label',manual ? 'start' : 'middle') : '')));
 }
 
 const labelPositions = {
@@ -201,7 +205,7 @@ function poweredArt(belt) {
 }
 
 export function svgGround(plan, data, view, {play = false, selected = '', route = [], campus = false,
-  showRoutes = true, pixelsPerMetre = 10, activeActor = '', truckTrial = false} = {}) {
+  showRoutes = true, pixelsPerMetre = 10, activeActor = '', truckTrial = false, fixtureLayer = false} = {}) {
   const {x, y, w, h} = view;
   const grid = play ? 1 : campus ? 5 : 2;
   const bounds = {x, y, w, h};
@@ -319,7 +323,7 @@ export function svgGround(plan, data, view, {play = false, selected = '', route 
     action('controls.'+id, robot(c[2],data.cp[id].foot,{label:w<58}))).join('') +
     action('objects.theatreReceive',robot('jo',plus([data.obj.theatreReceive.x,data.obj.theatreReceive.y],.29,1.28),{label:w<58})) +
     action('objects.logisticsReceive',robot('ben',plus([data.obj.logisticsReceive.x,data.obj.logisticsReceive.y],.3,-1.28),{label:w<58})) : '';
-  const supervisors = !play && !campus ? action('objects.supervisor',robot('STILETTO',
+  const supervisors = !play && !campus && !fixtureLayer ? action('objects.supervisor',robot('STILETTO',
     [data.obj.supervisor.x,data.obj.supervisor.y],{label:!schematic})) : '';
   return defs + box(bounds,'ground') + roomFloors + aisle + gridBox + wallwork + ports +
     linework + visibleRoutes + fixtures + symbols + panels + crew + supervisors + handRoute + workingMarks + faces + workNames +

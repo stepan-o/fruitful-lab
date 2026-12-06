@@ -2,7 +2,7 @@
 
 5 December 2026 · Owner review
 
-Open the design board at `/stepanoskin/loopforge/design#level-design-studio` or the standalone at `/loopforge-design/level-design-studio/index.html`. The ordinary Week 1 rehearsal starts with a clear gate. **Call truck** starts the clock at 1×. The speed dial sets belt metres per second. Use **Review controls** for checkpoints and **Inspect** for walking paths, brain custody and event traces.
+Open the design board at `/stepanoskin/loopforge/design#level-design-studio` and choose **Conveyor study**, or open the standalone at `/loopforge-design/level-design-studio/index.html`. The ordinary Week 1 rehearsal starts with a clear gate. **Call truck** starts the clock at 1×. The speed dial sets belt metres per second. Use **Review controls** for checkpoints and **Inspect** for walking paths, brain custody and event traces.
 
 ## Floor and routes
 
@@ -101,3 +101,46 @@ LOOPFORGE_CAPTURES=/tmp/lattice-forge-1x \
 The browser suite serves the generated pages at their ordinary routes in Chromium. It verifies the standalone and board iframe at 1366, 390 and 320 CSS px, using the editor, storage, real controls and the rendered playback. The default suite advances the live browser clock for repeatability. The marker recorder captures desktop and phone playback with the real clock. `--record` plays complete runs in real time. Use `LOOPFORGE_CASES` for selected runs. Keep recordings and traces in the temporary evidence directories.
 
 This candidate resumes the reviewed conveyor revision `63b43985394caca45e87f45659c7b83fdfc66a9b` on issued base `6b3f1206fc84837863a2b419a7839dbc88f86298`. Fixture clearance is checked against static geometry and the loaded carrier envelope. Workers can share narrow travel paths in this rehearsal.
+
+## Day 1 · Hold on the truck, then follow sam
+
+6 December 2026 · Local owner review. This revision resumes room-intercom candidate `d719a73349b1bb07b75bf7afaf2ba56598351bbb` on issued base `b8cd6a54181f67112c2f6d76c6014242ffa12cc2`.
+
+Open the [Level design studio](/stepanoskin/loopforge/design#level-design-studio) or the [reviewed Compact floor](/loopforge-design/level-design-studio/index.html?mode=day-one&floor=reviewed). Press **Play at 1×**. The first shot holds the empty rollers and open west shutter. STILETTO walks 10.679 m to the wall box and calls from (6.80, 0.86), facing north. The shot holds indefinitely. Use **Operator respond / dispatch** for the single reply. **Test leaving without reply** breaks contact and returns to the opening, ready for a fresh attempt. **Reverse audio** opts into the beeper. **Pause** and **Reset** are available during playback.
+
+| Stock marker | Seconds after dispatch | Shot |
+| --- | ---: | --- |
+| Dispatch | 0.000 | The lamp goes out. STILETTO turns toward the shutter with her feet planted beside the panel. |
+| Reverse begins | 0.650 | Track the truck’s bed as it backs toward the sill. Keep STILETTO and the wall box in the same frame. |
+| Dock | 4.050 | The truck settles with four raw brains. Hold this shot for 1.800 s. |
+| Cut to Security | 5.850 | sam steps up to LIMEN. The ID changes hands, is stamped and returns to sam as he turns. The five speaker captions hold for 2.2, 2.9, 9.0, 1.4 and 5.9 s. |
+| Desk clearance | 24.411 | LIMEN’s final line starts. The inspection arm opens and sam has his stamped ID. |
+| Conveyor threshold | 33.730 | sam crosses (9.60, 0.00) in the actual door, 9.319 s after clearance. Camera cuts back to follow him. |
+| In-person order | 35.899 | 2.169 s after the threshold. STILETTO turns toward sam at (7.95, 1.90), 1.551 m away at the line’s onset. He walks throughout the 3.184 s delivery. |
+| Intake shelf | 42.157 | The last shot shows sam by the empty Intake shelf and the same docked truck. |
+
+STILETTO’s visor-height sightline starts at (6.80, 0.86, 1.53). At the dock it reaches the visible part of the truck bed at (−0.252, 5.363, 1.62), through the west opening. The stock ray stays clear across the 6.20 m reverse. The order leg stays unobstructed, with a closest separation of 1.301 m and a maximum of 2.094 m against a 2.35 m range. Feet, truck state, shot and subject are inspectable during playback. **Wide shot** includes bob at (4.558, 13.075) on the north Wash apron. Jo holds in the Security queue.
+
+**WRITER working copy** applies to “First tray off the truck, sam. Onto the Intake shelf.” The Security exchange uses the approved lines and timing holds for readability. SYSTEMS can use the presence, reply and passing measurements. SCENE DIRECTOR can use the resolved marks, shots and event sequence. This is a LEVEL blocking rehearsal for local review.
+
+### Edit and share
+
+**Room intercoms** opens the approved factory plate. Choose Compact Intake for Forge-local metres. **Room detail** shows the wall, case, approach and body envelope. **Walk to panel** previews the selected approach at 1.25 m/s. Locked factory doors retain their initial access and their walks preview placement after clearance. Slide a device along its wall, then use **Save floor** to retain the draft. The live floor resolves the desk, boom, Conveyor door, panel, pass, truck and Wash mark. A floor that blocks the scene shows the measured conflict and offers the reviewed-floor link.
+
+**Download handoff JSON** includes the two resolved plates, editable floor, cue and shot score, measured pass and sightline, current physical state and observed rehearsal marks. Import it through **Conveyor study → Edit floor → Import JSON** to recover the draft.
+
+### Reproduce the Day 1 review
+
+```sh
+export PATH=/opt/loopforge-game/bin:$PATH
+export PLAYWRIGHT_BROWSERS_PATH=/opt/loopforge-game/browsers
+python3 docs/loopforge/game-design/level_design_studio.py
+node docs/loopforge/game-design/level-design-studio/check-intercoms.mjs
+node docs/loopforge/game-design/level-design-studio/check.browser.mjs --intercoms
+LOOPFORGE_CAPTURES=/tmp/loopforge-day-one-review \
+  node docs/loopforge/game-design/level-design-studio/check.browser.mjs --intercom-markers
+```
+
+The marker command uses the browser’s real clock on desktop and touch-emulated phone. It saves ordinary camera frames and measured event traces to the supplied private directory. Set `LOOPFORGE_PREVIEW_URL` to use a running local board.
+
+The local audit played the reviewed marks at 1× in Chromium at 1366 px and on a 390 px touch-emulated phone. Both waited unanswered for 15 seconds and matched the relative times above on one dispatch. The two `*-day-one.json` traces record the threshold and pass. The `*-intercom-nearby-order.png` and `*-intercom-truck-docked.png` frames show the pass and dock at ordinary camera size. The browser replay suite exercised the editor, withdrawal, pause and reset at dock and during the desk exchange, saved floors, and the separate Conveyor controls.

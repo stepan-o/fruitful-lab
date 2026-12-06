@@ -12,6 +12,7 @@ const MIN_SERVICE_AISLE = 1.20;
 const OUTBOUND_LANE_WIDTH = 2.40;
 const GEOMETRY_TOLERANCE = 1e-8;
 export const BELT_WIDTH = 1.40;
+export const TRUCK_TIRE = {along:[-.36,.31], across:.52, length:.67, width:.24};
 const BELT_HALF_WIDTH = BELT_WIDTH / 2;
 const TURN_RADIUS = 2;
 export const CARRIER_LENGTH = .96;
@@ -102,6 +103,15 @@ export function fieldBounds(field) {
 }
 
 export function validate(plan, baseline) {
+  const {intercomSlides, ...floor} = plan;
+  if (intercomSlides !== undefined) {
+    const ids = ['lobby','dispatch','security','conveyor','theatre','shipping','pipes','weaving','brewery','cortex'];
+    const keys = new Set(['factory','compact'].flatMap(layout =>
+      ids.slice(0, layout === 'compact' ? 6 : ids.length).map(id => layout + '.intercom.' + id)));
+    if (!intercomSlides || typeof intercomSlides !== 'object' || Array.isArray(intercomSlides) ||
+        Object.entries(intercomSlides).some(([key,value]) => !keys.has(key) || !Number.isFinite(value) || Math.abs(value) > 300))
+      throw Error('Invalid intercom wall positions');
+  }
   function check(value, template, path = '') {
     if (typeof template === 'object') {
       if (!value || typeof value !== 'object' || Array.isArray(value) ||
@@ -119,7 +129,7 @@ export function validate(plan, baseline) {
       }
     } else if (value !== template) throw Error('Unsupported plan schema');
   }
-  check(plan, baseline);
+  check(floor, baseline);
   for (const [id, room] of Object.entries(plan.rooms)) {
     if (size(room).some(dimension => dimension < 4)) throw Error(rooms[id] + ' needs at least 4 m per side');
   }

@@ -350,3 +350,75 @@ b, strong { font-weight: 680; }
 .stack-count { fill: #fff0bc; font-size: .56px; font-weight: 800; }
 .working-face { stroke: #a2b999; stroke-width: .055; stroke-dasharray: .15 .12; pointer-events: none; }
 .waste-work { fill: none; stroke: #ffb675; stroke-width: .11; }
+
+.studio-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.studio.live .studio-modes { order: -2; }
+.studio-modes button, .intercom-panel :is(button,select,input) { min-height: 44px; }
+.intercom-panel { margin-bottom: 14px; }
+.intercom-panel svg { display: block; width: 100%; }
+#intercom-map { height: clamp(270px, 48vw, 610px); background: #131e21; border-block: 1px solid var(--border); }
+.intercom-legend { color: var(--text); }
+.intercom-key.panel-key { background: var(--amber); }
+.intercom-key.stand-key { background: var(--mint); }
+.intercom-key.approach-key { background: var(--purple); }
+.intercom-key.walk-key { border-top: 2px dashed var(--mint); }
+.intercom-key.locked-key { background: var(--red); }
+.intercom-inspector, .day-notes { display: grid; gap: 10px; }
+.intercom-inspector > label, .intercom-inspector p, .day-notes p,
+#intercom-form, #day-description { color: var(--quiet); font-size: .85rem; }
+.intercom-inspector > select { margin: -6px 0 0; }
+#intercom-elevation svg, #day-elevation svg { height: 146px; background: var(--well); border: 1px solid var(--border); border-radius: 4px; }
+#intercom-form .tool-row { margin-top: 5px; }
+#intercom-slide { width: 92px; padding-inline: 8px; }
+#intercom-marks {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+  color: var(--quiet);
+  font-size: .79rem;
+}
+#intercom-marks dd { margin: 0; color: var(--text); font-family: ui-monospace, monospace; text-align: right; }
+#intercom-status { color: var(--mint); }
+#intercom-status.bad, #day-description.bad { color: var(--red); }
+.intercom-case { fill: #29332e; stroke: #e3b478; stroke-width: .04; }
+.intercom-face { stroke: #ffd39b; stroke-width: .065; stroke-linecap: round; }
+.intercom-light { fill: #5c796d; }
+.intercom-light.open { fill: #b8ff8c; }
+.intercom-body-zone { fill: #a5e4ca22; stroke: var(--mint); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.intercom-walk { stroke: var(--mint); }
+.intercom-dot { fill: var(--amber); stroke: #182423; stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.intercom-dot.selected { fill: var(--mint); }
+.intercom-dot.invalid { fill: var(--red); }
+.intercom-locked { stroke: var(--red); stroke-width: 2px; stroke-dasharray: 3px 2px; vector-effect: non-scaling-stroke; }
+.intercom-label { fill: #f4fbf4; paint-order: stroke; stroke: #142221; stroke-width: .07; font: 650 .29px ui-monospace, monospace; }
+.day-frame { height: clamp(285px, 44vw, 555px); background: var(--well); border-block: 1px solid var(--border); }
+#day-camera { height: 100%; }
+.day-caption { padding: 13px; display: grid; gap: 9px; }
+#day-mark { color: var(--mint); font: 650 .83rem ui-monospace, monospace; }
+#day-dialogue { border-left: 3px solid var(--amber); padding: .55rem .7rem; background: #11201f; font-size: clamp(1rem, 2.5vw, 1.27rem); }
+.day-notes summary { cursor: pointer; color: var(--mint); padding: 10px 0; }
+#day-events { font: .78rem/1.6 ui-monospace, monospace; color: var(--quiet); padding-left: 20px; margin-block: 0 6px; }
+@media (max-width: 480px) {
+  .studio-modes { gap: 4px; }
+  .studio-modes button { padding-inline: 6px; font-size: .77rem; }
+  .day-frame { height: 295px; }
+}
+.intercom-approach-mark { fill: var(--purple); }
+.intercom-mount-leader { fill: none; stroke: #ffd39b99; stroke-width: .035; stroke-dasharray: .08 .06; }
+rect.intercom-face { fill: #ae8050; stroke-width: .023; }
+.intercom-grille { fill: none; stroke: #b5bba4; stroke-width: .023; stroke-dasharray: .038 .022; }
+#day-speaker { display: block; color: var(--amber); font-size: .82em; margin-bottom: .25em; }
+#day-positions { color: var(--quiet); font: .76rem/1.5 ui-monospace, monospace; }
+.sam-shell { fill: #637e86; stroke: #96b1b9; stroke-width: .055; }
+.day-desk { fill: #414b42; stroke: #a78d60; stroke-width: .07; }
+.day-boom { stroke: #f0ad68; stroke-width: .16; stroke-dasharray: .23 .11; }
+.day-id { fill: #fff0bf; stroke: #102221; stroke-width: .031; }
+.day-id-line { stroke: #527674; stroke-width: .032; }
+.day-id-stamp { fill: #a13f36; }
+.day-stamp { stroke: #d28b67; stroke-width: .15; stroke-linecap: round; }

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { EmailSignupForm } from "@/components/EmailSignupForm";
 import styles from "./ShopPage.module.css";
+import { ProductPage } from "@/components/shop/ProductPage";
 
 const shopCategories = [
   {
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
 };
 
 export default function ShopPage() {
+  if (process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT === "true") return <ProductPage />;
   return (
     <article className={styles.shopPage}>
       <section className={styles.hero} aria-labelledby="shop-heading">

@@ -1,0 +1,192 @@
+# Bloom Whispers standalone shop pilot
+
+Status: first implementation for owner review, 2026-12-06. **Test mode only;
+not a live shop launch.** User selected the existing website, Canadian Stripe
+account, and custom digital delivery. Etsy continues as a separate channel.
+
+## First product and acceptance
+
+Pilot: BW-030, the existing 21-print Dopamine Decor flower collection, six print
+ratios. Copy and product identity come from the existing store working packet;
+CAD 14.99 is its provisional **test** price, not approved live pricing. The draft
+reuses `public/assets/shop-printables.png`, an existing published site illustration,
+and explicitly labels it as illustrative rather than the collection preview.
+Automatic review rejected uploading the unpublished collection mockup, so that
+asset was excluded. No new artwork or image assets are exported by this PR.
+Printable master files remain private.
+
+Acceptance requires one actual Stripe sandbox purchase to create one paid order,
+make the private file available, email working access, and record a stable
+transaction ID. Before calling that complete, verify real Stripe, Cloudflare,
+R2, D1 and email-provider delivery together. Automated tests mock provider HTTP
+responses, execute real SQLite migrations/queries, and do not establish account
+configuration or real email deliverability.
+
+## Runtime and boundaries
+
+- Public Next static pages: `/shop/`, `/shop/dopamine-flower-print-set/`,
+  `/shop/order/`. The existing coming-soon `/shop` remains the default.
+- Build flag: `NEXT_PUBLIC_BLOOM_SHOP_PILOT=true` shows the pilot on `/shop`.
+- Server flag: `BLOOM_SHOP_PILOT_ENABLED=true` enables shop Functions. Both
+  flags default off; missing infrastructure disables checkout.
+- `server/shop/` owns provider requests, payment validation, order persistence,
+  fulfillment, private access and optional conversion validation.
+- Six `/api/shop/*` Pages Functions import that implementation. Retain the
+  existing app's MailerLite/Content HQ functions and settings.
+- `BLOOM_SHOP_DB`: a dedicated D1 database; migration
+  `apps/bloom-whispers/migrations/0001_shop_pilot.sql`.
+- `BLOOM_SHOP_FILES`: a **private** R2 bucket; do not enable r2.dev or a public
+  custom domain for purchased master files. Download responses stream through
+  authenticated Functions, bypass public caches, and check revocation each time.
+- Resend sends transactional access emails. This is separate from marketing
+  opt-in and the existing MailerLite signup integration.
+
+The code rejects live Stripe keys, live sessions and live webhook events.
+Changing an environment variable cannot enable real payments in this milestone.
+It uses the Stripe REST API with a pinned API version and no new runtime package.
+
+## Connect a dedicated test preview
+
+1. Create/configure a Cloudflare Pages **preview** from `apps/bloom-whispers`,
+   build `npm run build`, output `out`. Add the two flags only to that preview.
+   `wrangler.shop.example.jsonc` illustrates the bindings. Keep all existing
+   site settings if using the existing Pages project. Replace the example
+   database ID; do not deploy the template literally.
+2. Bind the dedicated D1 database and apply `migrations/0001_shop_pilot.sql`.
+   Configure R2 and a verified Resend sender. No resources have been created by
+   this code change and no credentials are committed.
+3. In the existing Canadian Stripe account's test environment, create a
+   one-time CAD 14.99 price for BW-030. Set its `price_*` ID in
+   `BLOOM_SHOP_STRIPE_PRICE_BW030`. The server retrieves and verifies it before
+   opening checkout. Browser price/currency/quantity/redirect input is ignored.
+4. Configure `STRIPE_SECRET_KEY` using a test key and register
+   `https://PREVIEW-HOST/api/shop/webhook` for:
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, `checkout.session.expired`,
+   and `charge.refunded`. Set that endpoint's `whsec_*` signing secret.
+5. Set `BLOOM_SHOP_ORIGIN` to the preview's exact HTTPS origin,
+   `BLOOM_SHOP_ACCESS_SECRET` to at least 32 random characters,
+   `RESEND_API_KEY`, `BLOOM_SHOP_EMAIL_FROM`, and a monitored
+   `BLOOM_SHOP_SUPPORT_EMAIL`. Configure secrets directly in the hosting
+   dashboard; do not paste them into chat, Git, public build variables or logs.
+6. For delivery testing, set `BLOOM_SHOP_SAMPLE_FILES=true` and upload
+   `commerce-fixtures/delivery-test.txt` to `pilot/v1/delivery-test.txt` in
+   the private bucket. Checkout and receipt clearly identify this sample.
+   The fixture is outside `public` and is not included in the static export.
+7. When final artwork is ready, upload these immutable v1 objects and set
+   `BLOOM_SHOP_SAMPLE_FILES=false`. The server checks every file before selling:
+
+   | Object key | Buyer receives |
+   | --- | --- |
+   | `BW-030/v1/print-files.zip` | 21 prints in six ratios |
+   | `BW-030/v1/size-guide.pdf` | Size guide |
+   | `BW-030/v1/printing-guide.pdf` | Printing guide |
+
+   Existing sample orders keep their original file mapping when this flag
+   changes. Preserve old manifest versions and object bytes for existing orders.
+8. Complete a Stripe test-card purchase and verify the acceptance checks below.
+   The real final ZIP/PDF package has not been found/uploaded by this change.
+
+## Payment, access and recovery contracts
+
+- Checkout is a same-origin JSON POST with a capped body and six attempts per
+  client/minute. A secret-keyed minute digest rate-limits attempts without
+  persisting the raw client IP; expired buckets are cleaned on later attempts.
+- Webhooks verify HMAC against the exact raw body, accept rotating signatures,
+  and enforce a five-minute timestamp tolerance. The session is re-fetched from
+  Stripe; its price, item, quantity, currency, amount, order reference, email,
+  payment status and test mode must match the server order.
+- An unpaid checkout or return-page visit cannot grant access. Signed unpaid
+  events wait for later payment success. Expiration/failure updates only pending
+  orders. Other checkout products in the same account are ignored.
+- One order per Checkout Session. Deliveries use a persistent outbox, atomic
+  leases and stable Resend idempotency keys. Stripe retries a 503 if a delivery
+  fails; retries do not repeat successfully completed deliveries or charge again.
+- Email-provider acceptance is recorded; inbox delivery still needs real testing.
+  Resend's idempotency window is finite: a crash after provider acceptance but
+  before saving completion can resend after that window. This is not an absolute
+  exactly-once email guarantee. Retry pending delivery via Stripe's event resend
+  or the authenticated receipt's retry button; scheduled retries are not added.
+- Access tokens expire 30 days after checkout creation. Tokens enter the return
+  page only in the URL fragment, then are removed from the address bar. The
+  authenticated order endpoint exchanges them for a Secure, HttpOnly,
+  SameSite=Strict cookie lasting 30 minutes. Tokens are not stored in browser
+  storage, analytics payloads, API URLs, HTML, or logs. Reopen the original email
+  link when the cookie expires. After 30 days, contact support; an administrative
+  renewal interface is future work.
+- The private receipt is noindex/no-store/no-referrer, suppresses page/session
+  tracking, and applies a same-origin CSP. File responses are private/no-store.
+- Full refunds revoke download access; partial refunds retain it. Refund amounts
+  are monotonic and remembered even before the completion webhook, so older
+  payment events cannot reinstate a refunded order. Payment-dispute workflows,
+  marketing refund adjustments, and an admin order console remain future work.
+
+## Measurement and tax
+
+Purchase-measurement consent defaults off. Declining it does not block checkout;
+the server discards click/source identifiers and sends no purchase event to ad
+platforms. With consent, bounded product-landing UTMs, Google click IDs, Pinterest
+click ID and available GA client/session IDs are stored with the order. Broad
+sitewide first-touch attribution is not added in this milestone.
+
+Optional server settings:
+
+| Settings | Test behavior |
+| --- | --- |
+| `BLOOM_SHOP_GA_MEASUREMENT_ID`, `BLOOM_SHOP_GA_API_SECRET` | Validate a GA4 purchase using the debug Measurement Protocol endpoint; **not** reported revenue |
+| `BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID`, `BLOOM_SHOP_PINTEREST_TOKEN` | Send a Pinterest Conversions API **test** event |
+
+Transaction/event IDs are the internal order ID. Browser return visits do not
+emit another purchase; email is hashed for Pinterest and never sent to GA.
+Live conversion ingestion, Google Ads linking/import, refunds/adjustments,
+matching quality and consent behavior across the whole site need live-readiness
+review. The existing public site's page tags predate this pilot and have not
+been redesigned as a sitewide consent system.
+
+Automatic tax is off for the initial test. `BLOOM_SHOP_AUTOMATIC_TAX=true` enables
+Stripe's test calculation only after tax settings/registrations are configured.
+Direct Stripe payments do not transfer seller tax responsibilities. Seller
+country, sales currency, taxes, policy copy, personal-use license, support and
+final artwork must be reviewed before a separately authorized live launch.
+
+## Verification
+
+Run from `apps/bloom-whispers`:
+
+```sh
+npm run lint
+npm run ci:test
+npm run build
+```
+
+The native commerce tests require Node 20+ and Python 3's standard SQLite module.
+No third-party test database or live credentials are needed. They exercise the
+real SQL schema with mocked Stripe/email/conversion HTTP responses.
+
+Local evidence for this change: lint passes; 13 DOM/unit tests and 20 commerce
+integration tests pass. A 78-route static export with the pilot build flag
+passes, including TypeScript, using the owner's cached **real Latin font
+binaries/CSS** through Next's test response hook. The normal build cannot fetch
+Google Fonts because this session's network cannot resolve the host. No font
+mock/hook is committed. A local preview bind was attempted after the owner's
+permission but blocked by the managed runtime (`Operation not permitted`).
+Therefore desktop/phone screenshots, keyboard/touch review, cold/warm browser
+loading, and field Core Web Vitals are **unverified**. The reused public illustration
+is 1,977,941 bytes with fixed 1512×1040 layout dimensions. It exceeds the new-page
+image budget; an optimized, approved collection preview is required before visual
+acceptance or launch. No final image-selection or performance pass is claimed.
+
+Actual-account acceptance still pending:
+
+- Correct Stripe test price and mode; successful test checkout and confirmation.
+- Correct files through private R2/D1/Functions, with no unauthenticated access.
+- Verified sender's receipt email, successful download, and delivery recovery.
+- Replayed webhook produces no duplicate delivery; full refund closes access.
+- Optional GA4 debug and Pinterest test-event diagnostics.
+- Desktop/phone, keyboard/touch, reduced-motion, and loading review.
+
+References checked during implementation: Stripe Checkout fulfillment and webhook
+signature documentation; Cloudflare Pages bindings and D1 prepared statements;
+Resend Send Email; GA4 Measurement Protocol purchase events; Pinterest Conversions
+API. Live credentials, paid resource creation and production deployment were not
+performed.

@@ -9,6 +9,9 @@ const createJestConfig = nextJest({
 const customJestConfig = {
   testEnvironment: "jest-environment-jsdom",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+  // Commerce integration tests use native Request/WebCrypto and real SQLite.
+  // Run those in Node via test:commerce, rather than the DOM test environment.
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/commerce-tests/"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
   },

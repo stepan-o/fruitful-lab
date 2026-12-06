@@ -1,6 +1,6 @@
 # PRODUCER source reader
 
-26 November 2026 · Companion to the [PRODUCER brief](/stepanoskin/loopforge/design/studio/producer) and [coordination playbook](/stepanoskin/loopforge/design/studio/producer-playbook)
+28 November 2026 · Companion to the [PRODUCER brief](/stepanoskin/loopforge/design/studio/producer) and [coordination playbook](/stepanoskin/loopforge/design/studio/producer-playbook)
 
 ## Read for a decision
 
@@ -10,15 +10,27 @@ Current owner instructions define intent. Current code and observed behavior est
 
 ## Read the evidence for a delivery
 
-Identify the role that owns the requested change. Begin with the owner’s commission, that role’s brief and current handoff, existing artifacts, current master and the [local review procedure](/stepanoskin/loopforge/design/studio/producer-playbook#guest-build-and-owner-review). The [SECURITY handoff](/stepanoskin/loopforge/design/studio/security#current-handoff) records which parts of that procedure have run.
+Identify the role that owns the requested change. Begin with the owner’s commission, that role’s brief and current handoff, existing artifacts and current master. Use the [guest build and owner review playbook](/stepanoskin/loopforge/design/studio/producer-playbook#guest-build-and-owner-review).
 
-- **A technical review** pairs the owning role’s work order and acceptance checks with the VM worker’s revision, diff, actual checks and running candidate. Record requested changes or acceptance with gaps. PRODUCER supplies this verdict for its own documents.
-- **A delivery review** records what PRODUCER tried in the overall build, the stable local link, base and head, and any uncommitted edits. Take the owner’s playtest findings back to the owning role.
+- **A technical review** pairs the owning role’s work order and acceptance cases with the guest Codex candidate, verified patch, Git bundle, checks actually run and running preview. Record requested changes or acceptance of the exact head with gaps. PRODUCER supplies this verdict for its own documents.
+- **A delivery review** records what PRODUCER tried in the overall build and matches the stable local link and evidence to the clean candidate head and its base. Take the owner’s playtest findings back to the owning role.
 - **An approval** pairs the owner's “open the PR” with the full SHA of the clean revision they reviewed. A different head is a new candidate.
 - **GitHub** supplies the immutable feature branch, current PR state and full head SHA. Re-read the state and head before reporting, even if the original submission receipt says draft.
 - **Vercel** supplies the deployment state, source SHA and deployment-specific URL. Report a build in progress as pending. When it reaches READY, match its SHA to the reviewed head and verify the changed content at that URL.
 
-The owner accepted the local one-file test. [PR #202](https://github.com/stepan-o/fruitful-lab/pull/202) provides the full documentation example. Its approved head was `775a22fac1b1c821f7b2fba039c2da34c40fb58d`. The scoped service delivered that head, the App opened the draft, the owner merged it, and both hosted diagram pages matched the reviewed Git HTML on the READY deployment for that SHA.
+### Verified Studio docs repository delivery
+
+In the previous Studio docs commission, Codex inside the isolated guest received a repository work order at its pinned upstream base, restored a saved edit to the PRODUCER brief and returned one clean commit with 14 changed files, a verified multi-file patch and a Git bundle. PRODUCER verified the recovered edit’s digest and location, replayed the bundle and compared the entire diff. All three stable local pages matched the collected commit. The approved changes included authored sources, generated pages, Markdown downloads and a matching start prompt. The owner is reviewing that delivery. Publication and merge remain pending. The gameplay build profile awaits its own demonstration.
+
+The audit paired tool events into 26 shell calls and five native file edits. It retained shell outcomes and durations and 16 cumulative usage updates across the run. It withheld every shell command text and labeled the working directory generically. Readable command text and informative working directories remain planned, with sensitive arguments and payloads redacted before storage. See the [SECURITY isolation and audit boundary](/stepanoskin/loopforge/design/studio/security#where-the-work-runs).
+
+### Earlier one-file placement pilot
+
+A signed-in guest Codex pilot completed a fixed one-file assignment in a fresh test repository. PRODUCER could inspect the assigned brief, worker reply, base and head, verified patch and Git bundle, observed tool events, reported usage and cleanup result. Six events paired into three successful shell calls. The allowlist retained one command verbatim and withheld the other two command texts. The pilot reported 72,847 tokens, comprising 72,531 input tokens, including 47,360 cached, and 316 output tokens. The owner accepted the local one-file test.
+
+### Earlier scoped publishing test
+
+A separate supervised documentation delivery verified publication of the owner-approved revision. The scoped service delivered head `775a22fac1b1c821f7b2fba039c2da34c40fb58d`, the App opened the draft, the owner merged it, and both hosted diagram pages matched the reviewed Git HTML on the READY deployment for that SHA. [Earlier publishing test, PR #202](https://github.com/stepan-o/fruitful-lab/pull/202)
 
 ## Current vision and creative foundations
 

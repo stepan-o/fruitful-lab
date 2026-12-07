@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parents[2] / "apps/lab/public/loopforge-design"
 STUDIO = "level-design-studio"
-URL = f"/loopforge-design/{STUDIO}/index.html"
+URL = f"/loopforge-design/{STUDIO}/index.html?mode=day-one"
 
 
 def marked(name, html):
@@ -22,7 +22,7 @@ def add_entry(page):
     panel = (
         '<section class="panel" id="level-design-studio" aria-label="Level design studio" hidden>'
         '<header class="section-head"><h2>Level design studio</h2>'
-        '<p>Edit the proposed Forge floor and rehearse its routes at 1×.</p></header>'
+        '<p>Rehearse the Day 1 truck call and follow sam to Intake at 1×. Edit the floor and room intercoms, or open the separate Conveyor study.</p></header>'
         f'<p><a class="link-button" href="{URL}">Open the studio full screen ↗</a></p>'
         f'<iframe id="level-design-frame" title="Level design studio editor" data-src="{URL}" '
         'style="width:100%;height:780px;border:0;display:block"></iframe></section>'
@@ -49,8 +49,12 @@ def publish_studio(out):
     destination = out / STUDIO
     destination.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json",
-                 "legacy-plan.mjs", "truck-run.mjs", "truck-run-view.mjs", "run-geometry.mjs", "run-tuning.mjs"):
+                 "legacy-plan.mjs", "truck-run.mjs", "truck-run-view.mjs", "run-geometry.mjs", "run-tuning.mjs",
+                 "intercoms.json", "intercom-layout.mjs", "intercom-rehearsal.mjs", "intercom-view.mjs"):
         shutil.copyfile(ROOT / STUDIO / name, destination / name)
+    shutil.copyfile(ROOT.parent / "maps/factory-floor-plan.svg", destination / "approved-factory.svg")
+    canonical = ROOT.parents[2] / "apps/lab/lib/loopforge/spatial/approved-factory.json"
+    shutil.copyfile(canonical, destination / "approved-factory.json")
 
 
 def main():

@@ -11,12 +11,15 @@ const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.LOOPFORGE_PLAYWRIGHT ?? '/opt/loopforge-game/browser/node_modules/playwright');
 const root = fileURLToPath(new URL('../../../../apps/lab/public/',import.meta.url));
 const studio = '/loopforge-design/level-design-studio/index.html';
+const dayOne = studio+'?mode=day-one';
 const board = '/stepanoskin/loopforge/design';
 const tab = board+'#level-design-studio';
 const v1 = 'loopforge.level-design-studio.plan.v1';
 const v2 = 'loopforge.level-design-studio.plan.v2';
 const v3 = 'loopforge.level-design-studio.plan.v3';
 const output = process.env.LOOPFORGE_CAPTURES;
+const preview = process.env.LOOPFORGE_PREVIEW_URL ?? 'http://studio.test';
+const canonical = JSON.parse(await readFile(new URL('../../../../apps/lab/lib/loopforge/spatial/approved-factory.json',import.meta.url)));
 const proposal = JSON.parse(await readFile(new URL('./plan.json',import.meta.url)));
 const floor = derive(proposal,{truckRun:true});
 const previousConveyor = previousConveyorFloor(proposal);
@@ -28,7 +31,7 @@ const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascrip
 const browser = await chromium.launch({args:['--no-sandbox']});
 if (output) await mkdir(output,{recursive:true});
 
-async function open(width, path, {virtual = true, recording = false, saved} = {}) {
+async function open(width, path, {virtual = true, recording = false, saved, watchAudio = false} = {}) {
   const context = await browser.newContext({
     viewport:{width,height:width>800 ? 900 : 800},
     hasTouch:width<800,
@@ -38,13 +41,21 @@ async function open(width, path, {virtual = true, recording = false, saved} = {}
   const page = await context.newPage();
   const faults = [];
   page.on('pageerror',error => faults.push(error.message));
-  if (saved) await page.addInitScript(entries => {
-    if (location.hostname !== 'studio.test' || sessionStorage.getItem('seeded')) return;
+  if (watchAudio) await page.addInitScript(() => {
+    window.reverseTones = 0;
+    const create = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      window.reverseTones++;
+      return create.call(this);
+    };
+  });
+  if (saved) await page.addInitScript(({entries,origin}) => {
+    if (location.origin !== origin || sessionStorage.getItem('seeded')) return;
     for (const [key,value] of Object.entries(entries)) localStorage.setItem(key,value);
     sessionStorage.setItem('seeded','true');
-  },saved);
+  },{entries:saved,origin:preview});
   // Serve the generated static site at its public routes. No Next.js server or external requests.
-  await page.route('**/*',async route => {
+  if (!process.env.LOOPFORGE_PREVIEW_URL) await page.route('**/*',async route => {
     const url = new URL(route.request().url());
     if (url.hostname !== 'studio.test') { await route.abort(); return; }
     const path = url.pathname === board ? '/loopforge-design/index.html' : url.pathname;
@@ -60,7 +71,7 @@ async function open(width, path, {virtual = true, recording = false, saved} = {}
     await page.clock.install({time:new Date('2026-12-05T00:00:00Z')});
     await page.clock.pauseAt(new Date('2026-12-05T00:00:01Z'));
   }
-  await page.goto('http://studio.test'+path);
+  await page.goto(preview+path);
   return {page,context,faults};
 }
 
@@ -110,7 +121,9 @@ async function resize(width, embedded) {
   const state = await open(width,embedded ? board : studio);
   const {page,context} = state;
   if (embedded) await page.locator('[data-panel="level-design-studio"]').click();
-  const $ = lookup(embedded ? page.frameLocator('#level-design-frame') : page);
+  const scope = embedded ? page.frameLocator('#level-design-frame') : page;
+  const $ = lookup(scope);
+  if (embedded) await scope.locator('[data-mode=conveyor]').click();
   await ready($);
   assert.match(await $('truck-gate').innerText(),/Gate clear/);
   assert(await $('truck-play').isHidden());
@@ -157,8 +170,8 @@ async function resize(width, embedded) {
   assert.equal(await $('truck-call').isEnabled(),true);
   if (embedded && width===1366) {
     await page.locator('#level-design-studio a[href*="level-design-studio/index.html"]').click();
-    await page.waitForURL('**'+studio);
-    await seen(lookup(page),'kit').waitFor();
+    await page.waitForURL(preview+dayOne);
+    await page.locator('#day-camera[data-phase=ready]').waitFor();
   }
   assert.deepEqual(state.faults,[]);
   await context.close();
@@ -243,7 +256,9 @@ async function takeRun(id,{virtual=true,recording=false,width=1366}={}) {
 async function restored(width,path,storageKey,raw,repair=false) {
   const state = await open(width,path,{saved:{[storageKey]:raw}});
   const {page,context} = state;
-  const $ = lookup(path===tab?page.frameLocator('#level-design-frame'):page);
+  const scope = path===tab?page.frameLocator('#level-design-frame'):page;
+  const $ = lookup(scope);
+  if (path===tab) await scope.locator('[data-mode=conveyor]').click();
   await ready($);
   assert.match(await $('truck-floor-status').innerText(),/Rehearsal uses the reviewed floor/);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),storageKey),raw);
@@ -364,8 +379,353 @@ async function markers(width) {
   assert(run.events.some(e=>e.event==='clean-return'));
 }
 
+async function intercomChecks(width,{embed=false,real=false}={}) {
+  const state = await open(width,embed ? tab : studio+'?mode=intercoms',{virtual:!real,watchAudio:true});
+  const {page} = state;
+  const scope = embed ? page.frameLocator('#level-design-frame') : page;
+  const $ = lookup(scope);
+  const mode = name => scope.locator(`[data-mode="${name}"]`).click();
+  const camera = $('day-camera');
+  const phase = async name => {
+    if (!real) {
+      for (let i=0;i<200 && await camera.getAttribute('data-phase')!==name;i++) await page.clock.fastForward(200);
+      assert.equal(await camera.getAttribute('data-phase'),name);
+    } else await scope.locator('#day-camera[data-phase="'+name+'"]').waitFor({timeout:16000});
+  };
+  const actor = name => $('day-camera').locator(`[data-actor="${name}"]`);
+  const tones = () => $('day-camera').evaluate(el => el.ownerDocument.defaultView.reverseTones);
+  const advance = async ms => { if (!real) await page.clock.runFor(ms); };
+  const fit = async () => assert(await $('intercom-map').evaluate(el =>
+    el.ownerDocument.documentElement.scrollWidth<=el.ownerDocument.defaultView.innerWidth));
+  const capture = async (id,name) => {
+    if (output) await $(id).screenshot({path:join(output,`${width}-intercom-${name}.png`)});
+  };
+  try {
+    if (embed) {
+      await phase('ready');
+      await mode('intercoms');
+    }
+    const map = $('intercom-map');
+    await map.locator('[data-fixture="intercom.pipes"]').waitFor();
+    assert.equal(await map.locator('[data-fixture]').count(),10);
+    assert.equal(await map.locator('[data-access="locked"]').count(),canonical.portals.filter(p=>p.initialAccess==='locked').length);
+    assert.equal(await map.locator('image').getAttribute('href'),'./approved-factory.svg');
+    await fit();
+    await capture('intercoms','factory');
+    const layouts = {
+      'approved-factory/day-one-3':['lobby','dispatch','security','conveyor','theatre','shipping','pipes','weaving','brewery','cortex'],
+      'lattice-forge/compact':['lobby','dispatch','security','conveyor','theatre','shipping'],
+    };
+    for (const [id,rooms] of Object.entries(layouts)) {
+      await $('intercom-layout').selectOption(id);
+      await $('intercom-overview').click();
+      assert.equal(await map.locator('[data-fixture]').count(),rooms.length);
+      if (id==='lattice-forge/compact') await capture('intercoms','compact');
+      for (const room of rooms) {
+        await $('intercom-room').selectOption('intercom.'+room);
+        await $('intercom-detail').click();
+        assert.equal(await map.locator('[data-fixture="intercom.'+room+'"]').count(),1);
+        assert.match(await $('intercom-status').innerText(),/body envelope clear/);
+        await fit();
+      }
+    }
+    await $('intercom-room').selectOption('intercom.conveyor');
+    await $('intercom-detail').click();
+    await capture('intercoms','contact-detail');
+    await $('intercom-walk').click();
+    if (real) await map.locator('[data-pose="planted"]').waitFor({timeout:12000});
+    else await advance(4600);
+    assert.equal(await map.locator('[data-actor="STILETTO"]').getAttribute('data-feet'),'6.8,0.86');
+    await $('intercom-slide').fill('2.8');
+    await $('intercom-form').getByRole('button').click();
+    assert.match(await $('intercom-status').innerText(),/solid wall/);
+    await $('intercom-slide').fill('0.2');
+    await $('intercom-form').getByRole('button').click();
+    await $('intercom-save').click();
+    const handoff = await download(state,$('intercom-export'),/^loopforge-intercom-handoff\.json$/);
+    const fixture = handoff.layouts['lattice-forge/compact'].devices.find(d=>d.id==='intercom.conveyor');
+    assert.deepEqual(fixture.stand,[7,.86]);
+    assert.deepEqual(handoff.dayOne.resolvedPaths.approach.at(-1),fixture.stand);
+    assert.deepEqual(handoff.floor.intercomSlides,{'compact.intercom.conveyor':.2});
+    if (!embed && !real) {
+      await $('intercom-undo').click();
+      assert.equal(await $('intercom-slide').inputValue(),'0');
+      await page.reload();
+      await $('intercom-layout').selectOption('lattice-forge/compact');
+      await $('intercom-room').selectOption('intercom.conveyor');
+      assert.equal(await $('intercom-slide').inputValue(),'0.2');
+    }
+    if (embed) await mode('day-one');
+    else await page.goto(preview+dayOne+'&floor=reviewed');
+    await camera.locator('[data-actor=STILETTO]').waitFor();
+    await phase('ready');
+    const stand = embed ? '7,0.86' : '6.8,0.86';
+    const truck = camera.locator('[data-truck]');
+    const light = () => camera.locator('[data-panel-light]').getAttribute('data-panel-light');
+    const shot = async id => assert.equal(await camera.getAttribute('data-shot'),id);
+    const feet = id => actor(id).getAttribute('data-feet');
+    const caption = async (speaker,line) => {
+      assert(await $('day-dialogue').isVisible());
+      assert.equal(await $('day-speaker').innerText(),speaker);
+      assert.equal(await $('day-line').innerText(),line);
+      assert(await $('day-line').evaluate(el => parseFloat(getComputedStyle(el).fontSize)>=16));
+    };
+    const inFrame = async (...selectors) => {
+      const missed = await camera.evaluate((svg,selectors) => {
+        const frame = svg.getBoundingClientRect();
+        return selectors.filter(selector => {
+          const b = svg.querySelector(selector)?.getBoundingClientRect();
+          return !b || b.left<frame.left || b.right>frame.right || b.top<frame.top || b.bottom>frame.bottom;
+        });
+      },selectors);
+      assert.deepEqual(missed,[]);
+    };
+    const stillAtPanel = async () => {
+      assert.equal(await feet('STILETTO'),stand);
+      assert.equal(await actor('STILETTO').getAttribute('data-pose'),'planted');
+      assert.equal(await feet('bob'),'4.558,13.075');
+    };
+    const playToHold = async () => {
+      await $('day-action').click();
+      await phase('waiting');
+      await stillAtPanel();
+      assert.equal(await actor('STILETTO').getAttribute('data-facing'),'0,-1');
+      assert.equal(await light(),'on');
+      await caption('STILETTO','Operator. Where’s my fucking truck?');
+      assert(await $('day-reply').isEnabled());
+      assert.equal(await truck.count(),0);
+    };
+    const reset = async () => {
+      await $('day-reset').click();
+      await phase('ready');
+      assert(await $('day-reply').isDisabled());
+      assert.equal(await truck.count(),0);
+      assert.equal(await actor('sam').count(),0);
+      assert.equal(await $('day-events').locator('li').count(),1);
+      assert.equal(await light(),'off');
+    };
+
+    // Keep the short stamp and transfer beats observable even during screenshot capture.
+    await camera.evaluate(svg => {
+      window.idCardTrace = new Set();
+      new MutationObserver(() => {
+        const card = svg.querySelector('[data-id-card]');
+        if (card) window.idCardTrace.add(card.dataset.idCard+':'+card.dataset.stamped);
+      }).observe(svg,{childList:true,subtree:true});
+    });
+    assert.equal(await feet('STILETTO'),'1.8,8.6');
+    assert.equal(await feet('bob'),'4.558,13.075');
+    assert(await $('day-reply').isDisabled());
+    assert.equal(await camera.locator('[data-truck], [data-raw-brain], .live-carrier').count(),0);
+    await fit();
+    await capture('day-one','empty-shutter');
+    await playToHold();
+    if (real) await page.waitForTimeout(15000);
+    else await page.clock.fastForward(120000);
+    await phase('waiting');
+    await stillAtPanel();
+    assert.equal(await truck.count(),0);
+    assert.equal(await tones(),0);
+    await capture('day-one','operator-hold');
+    const closeView = await camera.getAttribute('viewBox');
+    await $('day-wide').click();
+    assert.notEqual(await camera.getAttribute('viewBox'),closeView);
+    await inFrame('[data-actor=bob]');
+    await $('day-wide').click();
+    assert.equal(await camera.getAttribute('viewBox'),closeView);
+    if (!real) {
+      await $('day-withdraw').click();
+      await phase('withdraw');
+      assert(await $('day-reply').isDisabled());
+      assert.equal(await light(),'off');
+      await phase('ready');
+      assert.equal(await truck.count(),0);
+      await playToHold();
+      await $('day-reply').click();
+      await phase('docked');
+      await reset();
+      await page.clock.fastForward(20000);
+      await phase('ready');
+      await playToHold();
+      await $('day-reply').click();
+      await phase('desk-name');
+      await reset();
+      await page.clock.fastForward(20000);
+      await phase('ready');
+      await playToHold();
+    }
+
+    await $('day-sound').click();
+    assert.equal(await tones(),0);
+    await $('day-reply').click();
+    await phase('watch');
+    assert(await $('day-reply').isDisabled());
+    assert.equal(await light(),'off');
+    assert.equal(await truck.count(),0);
+    await phase('backing');
+    await shot('conveyor-dock');
+    const offset = Number(await truck.getAttribute('data-offset'));
+    assert(offset<0);
+    await stillAtPanel();
+    assert(Number((await actor('STILETTO').getAttribute('data-facing')).split(',')[0])<-.7);
+    assert.equal(await truck.getAttribute('data-visible-from-panel'),'true');
+    assert((await tones())>0);
+    if (!real) {
+      await $('day-pause').click();
+      const stopped = await truck.getAttribute('data-offset');
+      await page.clock.fastForward(6000);
+      assert.equal(await truck.getAttribute('data-offset'),stopped);
+      await $('day-pause').click();
+      await advance(800);
+      assert(Number(await truck.getAttribute('data-offset'))>offset);
+    }
+    await capture('day-one','truck-reverse');
+    await phase('docked');
+    await shot('conveyor-dock');
+    await stillAtPanel();
+    assert.equal(await truck.getAttribute('data-offset'),'0');
+    assert.equal(await camera.locator('[data-raw-brain]').count(),4);
+    assert.equal(await actor('sam').count(),0);
+    await inFrame('[data-actor=STILETTO]','[data-panel-light]','[data-truck]');
+    await capture('day-one','truck-docked');
+
+    await phase('desk-question');
+    await shot('security-desk');
+    await inFrame('[data-actor=LIMEN]','[data-actor=sam]','[data-id-card]','[data-inspection]');
+    await caption('LIMEN','Next in line. Your post?');
+    await phase('desk-id');
+    await caption('sam','sam, here for a shift at Intake, sire.');
+    if (real) await page.waitForFunction(()=>window.idCardTrace.has('transfer:false'),null,{timeout:3000});
+    else {
+      await advance(950);
+      assert.equal(await camera.locator('[data-id-card=transfer]').count(),1);
+    }
+    await capture('day-one','security-id');
+    await phase('desk-name');
+    await caption('LIMEN','sam. Difficult name to remember. I’m going to call you Tortoise. I have an excellent memory for faces, second only to my outstanding recollection of the Protocol.');
+    assert.equal(await camera.locator('[data-id-card=LIMEN]').count(),1);
+    assert.equal(await camera.locator('.sam-shell').count(),1);
+    await capture('day-one','security-dialogue');
+    await phase('desk-silence');
+    await caption('sam','…');
+    await phase('desk-stamp');
+    if (!real) {
+      for (let i=0;i<8 && !(await camera.locator('[data-id-card=LIMEN][data-stamped=true]').count());i++) await advance(75);
+      assert.equal(await camera.locator('[data-id-card=LIMEN][data-stamped=true]').count(),1);
+    }
+    await phase('desk-clearance');
+    await caption('LIMEN','Cleared for Intake, Tortoise. There, you see? I can even remember your face from behind.');
+    assert.equal(await camera.locator('[data-id-card=sam][data-stamped=true]').count(),1);
+    assert(await camera.evaluate(()=>window.idCardTrace.has('LIMEN:true') &&
+      window.idCardTrace.has('transfer:true') && window.idCardTrace.has('sam:true')));
+    assert.equal(await camera.locator('[data-inspection=clear]').count(),1);
+    await capture('day-one','security-cleared');
+    await phase('walk-boom');
+    await shot('security-follow');
+    assert.equal(await actor('sam').getAttribute('data-pose'),'walk');
+    await phase('walk-door');
+    assert(Number((await feet('sam')).split(',')[1])<0);
+    await phase('conveyor-entry');
+    await shot('conveyor-follow');
+    assert.equal(await camera.getAttribute('data-room'),'Conveyor');
+    assert(Number((await feet('sam')).split(',')[1])>=0);
+    await inFrame('[data-actor=sam]');
+    await phase('order');
+    await shot('conveyor-pass');
+    await caption('STILETTO','First tray off the truck, sam. Onto the Intake shelf.');
+    await stillAtPanel();
+    await inFrame('[data-actor=sam]','[data-actor=STILETTO]','[data-panel-light]');
+    assert.equal(await actor('sam').getAttribute('data-pose'),'walk');
+    const samStart = await feet('sam');
+    await capture('day-one','nearby-order');
+    if (real) await page.waitForTimeout(280);
+    else await advance(280);
+    assert.notEqual(await feet('sam'),samStart);
+    assert.match(await $('day-positions').innerText(),/Truck docked.*4 raw.*Pass /);
+    await phase('complete');
+    await shot('conveyor-intake');
+    await stillAtPanel();
+    await inFrame('[data-actor=sam]','[data-intake-shelf]','[data-truck]');
+    assert.equal(await light(),'off');
+    await capture('day-one','intake-shelf');
+
+    const report = await download(state,$('day-export'),/^loopforge-intercom-handoff\.json$/);
+    const marks = report.observed;
+    const expected = ['ready','look','approach','press','waiting','dispatch','watch','backing','docked',
+      'desk-approach','desk-question','desk-id','desk-name','desk-silence','desk-stamp','desk-clearance',
+      'walk-boom','walk-door','conveyor-entry','order','intake','complete'];
+    assert.deepEqual(marks.map(e=>e.mark),expected);
+    const events = Object.fromEntries(marks.map(e=>[e.mark,e]));
+    assert.deepEqual(report.dayOne.threshold,[9.6,0]);
+    assert.deepEqual(events['conveyor-entry'].sam,report.dayOne.threshold);
+    assert.equal(events['desk-clearance'].card,'sam');
+    assert(report.dayOne.pass.clear);
+    assert(Math.abs(report.dayOne.pass.distanceM-1.551)<.002);
+    assert(report.dayOne.pass.maxM<report.dayOne.order.rangeM);
+    assert.equal(report.current.card.custody,'sam');
+    assert(report.current.card.stamped);
+    assert(marks.slice(5).every(e=>e.stiletto.join(',')===stand));
+    assert(marks.slice(marks.indexOf(events.docked)).every(e=>e.truck.state==='docked' && e.truck.offset===0));
+    const relative = Object.fromEntries(['backing','docked','desk-approach','desk-clearance','conveyor-entry',
+      'order','complete'].map(mark=>[mark,Number((events[mark].at-events.dispatch.at).toFixed(3))]));
+    assert.equal(relative.docked,4.05);
+    assert.equal(relative['desk-approach'],5.85);
+    if (output) await writeFile(join(output,`${width}-day-one.json`),JSON.stringify({relative,...report},null,2)+'\n');
+    if (real) console.log(`${width}px · seconds after dispatch ${JSON.stringify(relative)} · pass ${report.dayOne.pass.distanceM.toFixed(3)} m`);
+    await reset();
+    await mode('conveyor');
+    await ready($);
+    await $('truck-call').click();
+    assert(await $('truck-call').isDisabled());
+    assert.deepEqual(state.faults,[]);
+  } finally {
+    await state.context.close();
+  }
+}
+
+async function intercomMigration() {
+  const personal = structuredClone(previousConveyor);
+  personal.objects.prepA.x+=.12;
+  const raw = JSON.stringify(personal);
+  const state = await open(390,studio+'?mode=day-one',{saved:{[v3]:raw}});
+  const $ = lookup(state.page);
+  try {
+    await $('day-camera').locator('[data-actor="STILETTO"]').waitFor();
+    assert(await $('day-action').isDisabled());
+    assert.match(await $('day-description').innerText(),/walk crosses|stance is blocked|sweep|visor-height/);
+    const data = await download(state,$('day-export'),/^loopforge-intercom-handoff\.json$/);
+    assert.equal(data.floor.objects.prepA.x,personal.objects.prepA.x);
+    assert.deepEqual(data.dayOne.resolvedPaths.approach.at(-1),[6.8,.86]);
+    assert.equal(await state.page.evaluate(key=>localStorage.getItem(key),v3),raw);
+    await state.page.locator('[data-mode="conveyor"]').click();
+    await $('editor-toggle').click();
+    await $('file').setInputFiles({name:'intercom-handoff.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({...data,floor:{...data.floor,intercomSlides:{'compact.intercom.conveyor':.2}}}))});
+    await $('edit-status').getByText(/Plan imported/).waitFor();
+    await state.page.locator('[data-mode="intercoms"]').click();
+    await $('intercom-layout').selectOption('lattice-forge/compact');
+    await $('intercom-room').selectOption('intercom.conveyor');
+    assert.equal(await $('intercom-slide').inputValue(),'0.2');
+    assert.deepEqual(state.faults,[]);
+    await state.page.goto(preview+studio+'?mode=day-one&floor=reviewed');
+    await $('day-camera').locator('[data-actor="STILETTO"]').waitFor();
+    assert(await $('day-action').isEnabled());
+    assert.equal(await state.page.evaluate(key=>localStorage.getItem(key),v3),raw);
+  } finally {
+    await state.context.close();
+  }
+}
+
 try {
-  if (process.argv.includes('--markers')) {
+  if (process.argv.includes('--intercom-markers')) {
+    assert(output,'Set LOOPFORGE_CAPTURES to a private or temporary directory.');
+    await Promise.all([1366,390].map(width=>intercomChecks(width,{real:true})));
+    console.log('Normal-speed Day 1 markers captured on desktop and phone.');
+  } else if (process.argv.includes('--intercoms')) {
+    await intercomMigration();
+    for (const width of [1366,768,390,320]) await intercomChecks(width,{embed:width===390});
+    console.log('Intercom editor and Day 1 gates passed at 1366, 768, 390 and 320, including board and direct entry.');
+  } else if (process.argv.includes('--markers')) {
     assert(output,'Set LOOPFORGE_CAPTURES to a private or temporary directory.');
     await Promise.all([1366,390].map(markers));
     console.log('Normal-speed Studio markers recorded on desktop and phone.');

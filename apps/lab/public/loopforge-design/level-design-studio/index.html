@@ -11,6 +11,11 @@
 </head>
 <body>
 <main class="studio">
+  <nav class="studio-modes" aria-label="Level studio mode">
+    <button type="button" data-mode="conveyor" aria-pressed="true">Conveyor study</button>
+    <button type="button" data-mode="intercoms" aria-pressed="false">Room intercoms</button>
+    <button type="button" data-mode="day-one" aria-pressed="false">Day 1 blocking</button>
+  </nav>
   <header class="top">
     <div>
       <a class="back" href="/stepanoskin/loopforge/design#level-design-studio" target="_top">← Loopforge design board</a>
@@ -19,6 +24,89 @@
     </div>
     <div class="stamp"><span>REVISED FLOOR</span><strong>Lattice Forge</strong><small id="envelope">20 × 18 m · North up</small></div>
   </header>
+
+  <section id="intercoms" class="station-grid intercom-panel" aria-label="Room intercom placement" hidden>
+    <section class="card">
+      <header class="card-head">
+        <div><span class="eyebrow">FIXTURE PLACEMENT · NORTH UP</span><h2>Room intercoms</h2></div>
+        <div class="tools">
+          <label class="sr" for="intercom-layout">Floor plate</label>
+          <select id="intercom-layout">
+            <option value="approved-factory/day-one-3">Approved factory</option>
+            <option value="lattice-forge/compact">Compact Intake</option>
+          </select>
+          <button id="intercom-overview" type="button" aria-pressed="true">Overview</button>
+          <button id="intercom-detail" type="button" aria-pressed="false">Room detail</button>
+        </div>
+      </header>
+      <svg id="intercom-map" aria-label="North-up floor with intercom fixture, stance, approach and walk marks"></svg>
+      <footer class="legend intercom-legend">
+        <span><i class="intercom-key panel-key"></i>Face</span><span><i class="intercom-key stand-key"></i>Stance</span>
+        <span><i class="intercom-key approach-key"></i>Approach</span><span><i class="intercom-key walk-key"></i>Walk</span>
+        <span><i class="intercom-key locked-key"></i>Locked portal</span>
+      </footer>
+    </section>
+    <aside class="card inspector">
+      <header class="card-head"><h2>Placement inspector</h2></header>
+      <div class="inspector-body intercom-inspector">
+        <label for="intercom-room">Room</label><select id="intercom-room"></select>
+        <div id="intercom-elevation"></div>
+        <p id="intercom-access"></p>
+        <dl id="intercom-marks"></dl>
+        <form id="intercom-form">
+          <label for="intercom-slide">Slide along wall from reviewed mark (m)</label>
+          <div class="tool-row"><input id="intercom-slide" type="number" step="any" min="-300" max="300" required>
+            <button type="submit">Apply slide</button></div>
+        </form>
+        <p id="intercom-status" role="status"></p>
+        <div class="tool-row">
+          <button id="intercom-walk" type="button">Walk to panel</button>
+          <button id="intercom-save" type="button">Save floor</button>
+          <button id="intercom-undo" type="button">Undo</button>
+        </div>
+        <button id="intercom-export" type="button">Download handoff JSON</button>
+      </div>
+    </aside>
+  </section>
+  <section id="day-one" class="station-grid intercom-panel" aria-label="Day 1 blocking rehearsal" hidden>
+    <section class="card">
+      <header class="card-head">
+        <div><span class="eyebrow">COMPACT INTAKE · 1×</span><h2>Day 1 · Hold on the truck, then follow sam</h2></div>
+        <div class="tools">
+          <button type="button" id="day-wide" aria-pressed="false">Wide shot</button>
+          <button type="button" id="day-sound" aria-pressed="false">Reverse audio off</button>
+        </div>
+      </header>
+      <div class="day-frame"><svg id="day-camera" aria-label="Day 1 blocking on the measured Compact Intake floor"></svg></div>
+      <div class="day-caption">
+        <output id="day-mark" aria-live="polite"></output>
+        <p id="day-dialogue" aria-live="polite" hidden><strong id="day-speaker"></strong><span id="day-line"></span></p>
+        <p id="day-description"></p>
+        <p id="day-positions" aria-label="Live floor positions in metres"></p>
+        <a id="day-reviewed" href="?mode=day-one&amp;floor=reviewed" target="_blank" rel="noopener" hidden>Open the reviewed floor in a new tab ↗</a>
+        <div class="tool-row">
+          <button id="day-action" class="primary" type="button">Play at 1×</button>
+          <button id="day-reply" type="button" disabled>Operator respond / dispatch</button>
+          <button id="day-pause" type="button" disabled>Pause</button>
+          <button id="day-reset" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+    <aside class="card">
+      <header class="card-head"><h2>Floor staging</h2></header>
+      <div class="inspector-body day-notes">
+        <p>Play to reach the intercom hold. Reply as the Operator to dispatch the truck and play through to the Intake shelf.</p>
+        <div id="day-elevation"></div>
+        <p>Working copy for WRITER · STILETTO’s in-person Intake order to sam.</p>
+        <button id="day-withdraw" type="button" disabled>Test leaving without reply</button>
+        <details>
+          <summary>Checkpoint marks</summary>
+          <ol id="day-events"></ol>
+        </details>
+        <button id="day-export" type="button">Download handoff JSON</button>
+      </div>
+    </aside>
+  </section>
 
   <div class="station-grid" id="editor" hidden>
     <section class="card plan-card" aria-labelledby="plan-heading">

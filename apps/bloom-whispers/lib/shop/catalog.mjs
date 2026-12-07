@@ -36,7 +36,7 @@ export const products = Object.freeze([
     photos: spiderLilyPhotos,
     overview: null,
     printingHeading: "About this download",
-    printingDetails: "This listing features one botanical design. The test checkout lets you try downloading a sample.",
+    printingDetails: "Two ZIP files hold six JPG versions of this design for 2:3, 3:4, 4:5, 5:7, 11:14, and ISO A-series frames. A separate JPG printing guide is included. Test orders deliver a sample file.",
   },
 ]);
 

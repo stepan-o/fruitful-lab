@@ -48,6 +48,10 @@ it("gives the single print its own gallery, price and description", () => {
   expect(screen.getByRole("heading", { name: "Spider Lily Landscape Japandi" })).toBeInTheDocument();
   expect(screen.getByRole("img")).toHaveAttribute("src", "/assets/shop/bw034-gallery-wall.webp");
   expect(screen.getByText("CAD 5.49")).toBeInTheDocument();
+  const printing = within(screen.getByRole("region", { name: "Printing and delivery" }));
+  const packageDetails = printing.getByText(/Two ZIP files hold six JPG versions/);
+  expect(packageDetails).toHaveTextContent("2:3, 3:4, 4:5, 5:7, 11:14, and ISO A-series");
+  expect(packageDetails).toHaveTextContent("A separate JPG printing guide is included. Test orders deliver a sample file.");
   expect(screen.queryByText(/all 21/i)).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /test checkout/i })).not.toBeInTheDocument();
 });

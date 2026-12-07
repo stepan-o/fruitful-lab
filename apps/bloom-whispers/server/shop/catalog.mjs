@@ -50,11 +50,19 @@ const spiderLilyFiles = new Map([
     id: "spider-lily-sample", key: "BW-034/sample/spider-lily-test.txt", name: "spider-lily-delivery-test.txt",
     label: "Spider Lily sample delivery file", bytes: 128, contentType: "text/plain; charset=utf-8",
   }]],
+  ["v1", [
+    { id: "bw034-part-1", key: "BW-034/v1/BW-WHITESPIDERLILYJPG1.zip", name: "spider-lily-2x3-4x5-iso.zip",
+      label: "2:3, 4:5 and ISO A-series (ZIP)", bytes: 17453160, md5: "9db469831e8c3ded8b1a618892d0c072", contentType: "application/zip" },
+    { id: "bw034-part-2", key: "BW-034/v1/BW-WHITESPIDERLILYJPG2.zip", name: "spider-lily-3x4-5x7-11x14.zip",
+      label: "3:4, 5:7 and 11:14 (ZIP)", bytes: 17226959, md5: "922dec461324ed1b0762f647f4407f8f", contentType: "application/zip" },
+    { id: "bw034-thank-you", key: "BW-034/v1/BW-WHITESPIDERLILY_THANKYOU.jpg", name: "spider-lily-printing-guide.jpg",
+      label: "Thank-you and printing guide (JPG)", bytes: 2672023, md5: "799c8e25dbfa1a8570e30d0d0efef0bf", contentType: "image/jpeg" },
+  ]],
 ]);
 
 const delivery = new Map([
   ["BW-030", { versions: dopamineFiles, fullVersion: "v2" }],
-  ["BW-034", { versions: spiderLilyFiles }],
+  ["BW-034", { versions: spiderLilyFiles, fullVersion: "v1" }],
 ]);
 
 export function checkoutFilesVersion(env, productId) {
@@ -76,7 +84,14 @@ export function filesFor(productId, version) {
 }
 
 export function matchesFile(object, file) {
-  return Boolean(object && object.size > 0 && (file.bytes === undefined || object.size === file.bytes));
+  if (!object || object.size <= 0 || (file.bytes !== undefined && object.size !== file.bytes)) return false;
+  if (!file.md5) return true;
+  // R2 supplies full-object MD5 for single-part uploads. Multipart ETags are a
+  // different digest; their SHA-256 is verified over the entire staged download.
+  const checksum = object.checksums?.md5;
+  if (checksum) return Array.from(new Uint8Array(checksum), byte => byte.toString(16).padStart(2, "0")).join("") === file.md5;
+  if (/^[a-f0-9]{32}$/i.test(object.etag ?? "")) return object.etag.toLowerCase() === file.md5;
+  return true;
 }
 
 export async function requireFiles(env, productId, version) {

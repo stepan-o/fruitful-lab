@@ -65,7 +65,7 @@ function setup(t, overrides = {}, schema = migrations) {
     const value = files.get(key);
     if (!value) return null;
     const item = typeof value === "string" ? { body: value, size: Buffer.byteLength(value) } : value;
-    const etag = createHash("sha256").update(item.body).digest("hex");
+    const etag = item.etag ?? createHash("sha256").update(item.body).digest("hex");
     return { ...item, etag, httpEtag: `"${etag}"` };
   }
   const env = {
@@ -562,7 +562,7 @@ test("both products charge their catalog amounts and only deliver the purchased 
   assert.deepEqual(pin.data[0].custom_data.content_ids, ["BW-034"]);
 });
 
-test("availability distinguishes staged samples, unverified artwork and unknown products", async t => {
+test("availability distinguishes staged samples, missing product files and unknown products", async t => {
   const f = setup(t);
   const lookup = id => availability(new Request(`${ORIGIN}/api/shop/availability?productId=${id}`), f.env);
   assert.equal((await (await lookup("BW-034")).json()).productId, "BW-034");
@@ -577,6 +577,48 @@ test("availability distinguishes staged samples, unverified artwork and unknown 
   assert.equal((await checkout(post("checkout", { productId: "BW-034" }), f.env)).status, 503);
   assert.equal((await lookup("BW-030")).status, 200);
   assert.equal(f.calls.length, 0);
+});
+
+test("a full Spider Lily purchase grants only its three verified files and preserves bundle access", async t => {
+  const f = setup(t, { BLOOM_SHOP_SAMPLE_FILES: "false" });
+  addVersionTwoFiles(f.files);
+  const expected = [
+    ["bw034-part-1", "BW-WHITESPIDERLILYJPG1.zip", 17453160, "2:3, 4:5 and ISO A-series (ZIP)", "9db469831e8c3ded8b1a618892d0c072"],
+    ["bw034-part-2", "BW-WHITESPIDERLILYJPG2.zip", 17226959, "3:4, 5:7 and 11:14 (ZIP)", "922dec461324ed1b0762f647f4407f8f"],
+    ["bw034-thank-you", "BW-WHITESPIDERLILY_THANKYOU.jpg", 2672023, "Thank-you and printing guide (JPG)", "799c8e25dbfa1a8570e30d0d0efef0bf"],
+  ];
+  for (const [, name, size, , etag] of expected) f.files.set("BW-034/v1/" + name, { size, body: name, etag });
+  const bundle = await start(f);
+  await webhook(await eventRequest(f.env), f.env);
+  const lily = await start(f, { productId: "BW-034" });
+  assert.equal(lily.order.files_version, "v1");
+  await webhook(await eventRequest(f.env, "checkout.session.completed", { id: f.session.id }), f.env);
+  const receipt = await (await orderDetails(post("order", {}, lily.token), f.env)).json();
+  assert.equal(receipt.sampleFiles, false);
+  assert.deepEqual(receipt.files.map(file => [file.id, file.bytes, file.label]),
+    expected.map(([id, , bytes, label]) => [id, bytes, label]));
+  for (const [id, name, size] of expected) {
+    const file = await getFile(f, lily.order, lily.token, id);
+    assert.equal(file.status, 200);
+    assert.equal(file.headers.get("content-length"), String(size));
+    assert.equal(await file.text(), name);
+    assert.equal((await getFile(f, bundle.order, bundle.token, id)).status, 404);
+  }
+  for (const wrong of ["spider-lily-sample", "sample", "prints", "printing", "prints-2x3"])
+    assert.equal((await getFile(f, lily.order, lily.token, wrong)).status, 404);
+  assert.equal((await getFile(f, bundle.order, bundle.token, "prints-2x3")).status, 200);
+
+  const key = "BW-034/v1/" + expected[0][1];
+  f.files.set(key, { size: expected[0][2] - 1, body: "incomplete" });
+  const availabilityUrl = ORIGIN + "/api/shop/availability?productId=BW-034";
+  assert.equal((await availability(new Request(availabilityUrl), f.env)).status, 503);
+  assert.equal((await checkout(post("checkout", { productId: "BW-034" }), f.env)).status, 503);
+  assert.equal((await getFile(f, lily.order, lily.token, "bw034-part-1")).status, 503);
+  f.files.set(key, { size: expected[0][2], body: "wrong bytes", etag: "0".repeat(32) });
+  assert.equal((await checkout(post("checkout", { productId: "BW-034" }), f.env)).status, 503);
+  assert.equal((await getFile(f, lily.order, lily.token, "bw034-part-1")).status, 503);
+  f.env.BLOOM_SHOP_SAMPLE_FILES = "true";
+  assert.equal((await availability(new Request(availabilityUrl), f.env)).status, 200);
 });
 
 test("an inline price must match the selected product and remain pinned for settlement", async t => {

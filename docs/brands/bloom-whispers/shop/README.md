@@ -7,10 +7,10 @@ account, and custom digital delivery. Etsy continues as a separate channel.
 
 Pilot: BW-030, the existing 21-print Dopamine Decor flower collection, six print
 ratios. Copy and product identity come from the existing store working packet;
-CAD 14.99 is the provisional test price. The product page shows the framed gallery wall
-and full collection overview from the existing public Etsy listing. Both previews are
-1280 × 1280 WebPs served from the site. The earlier upload review excluded the
-unpublished mockup. The print-resolution files stay in private storage.
+CAD 14.99 is the provisional test price. The product gallery includes all 13 still-image positions from the public Etsy listing.
+The shop serves the previews and thumbnails itself. The download and size guides use
+shop-specific instructions and verified frame sizes. The 21-design overview also
+appears beside the gallery. The print-resolution files stay in private storage.
 
 [Public Etsy listing and gallery](https://www.etsy.com/ca/listing/4567685571/dopamine-decor-flower-print-set-of-21)
 
@@ -214,8 +214,8 @@ binaries/CSS** through Next's test response hook. The normal build cannot fetch
 Google Fonts because this session's network cannot resolve the host. No font
 mock/hook is committed. A local preview bind was attempted after the owner's
 permission but blocked by the managed runtime (`Operation not permitted`).
-The original pilot used a 1.98 MB shop illustration. The product description now
-shows the 144,316-byte room photo and the 208,498-byte collection overview together before checkout.
+The original pilot used a 1.98 MB shop illustration. The product description shows the gallery wall and full collection overview before checkout.
+Shoppers can browse the other photos with thumbnails, arrow buttons, or the keyboard.
 Field Core Web Vitals and final visual approval are separate launch checks.
 
 Hosted v2 acceptance checklist:

@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ProductGallery } from "./ProductGallery";
+import { productPhotos } from "@/lib/shop/product-photos.mjs";
 import { CheckoutButton } from "./CheckoutButton";
 import { formatPrice, pilotProduct } from "@/lib/shop/catalog.mjs";
 import styles from "./Shop.module.css";
@@ -14,9 +16,7 @@ export function ProductPage() {
         <h1 id="product-title">{pilotProduct.name}</h1>
         <p className={styles.description}>{pilotProduct.description}</p>
       </header>
-      <figure className={styles.artwork}>
-        <Image src="/assets/shop/bw030-gallery-wall.webp" alt="Eight colorful flower prints from the set displayed in frames on a gallery wall" width={1280} height={1280} preload sizes="(max-width: 760px) min(64vw, 360px), (max-width: 1280px) 48vw, 576px" />
-      </figure>
+      <ProductGallery photos={productPhotos} />
       <figure className={styles.overview}>
         <figcaption id="included-title">All 21 designs</figcaption>
         <div className={styles.overviewCrop}>

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { CheckoutButton } from "@/components/shop/CheckoutButton";
 import { OrderDownloads } from "@/components/shop/OrderDownloads";
+import { ProductGallery } from "@/components/shop/ProductGallery";
 import { ProductPage } from "@/components/shop/ProductPage";
 
 function reply(ok: boolean, data: object) { return { ok, json: async () => data } as Response; }
@@ -8,16 +9,55 @@ const originalFetch = global.fetch;
 beforeEach(() => { window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/"); });
 afterEach(() => { global.fetch = originalFetch; jest.restoreAllMocks(); });
 
-it("shows both collection pictures in the product description before the price", () => {
+it("shows the gallery and all 21 designs in the product description before the price", () => {
   render(<ProductPage />);
   const description = within(screen.getByRole("region", { name: "Dopamine Decor Flower Prints · Set of 21" }));
-  const photos = description.getAllByRole("img");
-  expect(photos.map(photo => photo.getAttribute("src"))).toEqual([
-    "/assets/shop/bw030-gallery-wall.webp",
-    "/assets/shop/bw030-all-21.webp",
-  ]);
-  expect(photos[1].compareDocumentPosition(description.getByText("Provisional preview price")))
+  const gallery = description.getByRole("region", { name: "Product photos" });
+  expect(within(gallery).getByRole("img")).toHaveAttribute("src", "/assets/shop/bw030-gallery-wall.webp");
+  const thumbnails = within(gallery).getByRole("group", { name: "Choose a photo" });
+  const choices = within(thumbnails).getAllByRole("button");
+  expect(choices).toHaveLength(13);
+  choices.forEach((choice, index) => {
+    fireEvent.click(choice);
+    expect(within(gallery).getByRole("status")).toHaveTextContent(`Photo ${index + 1} of 13`);
+    expect(choice).toHaveAttribute("aria-label", `Photo ${index + 1}: ${within(gallery).getByRole("img").getAttribute("alt")}`);
+  });
+  const overview = description.getByRole("img", { name: "Collection overview showing the 21 flower print designs together" });
+  expect(overview).toHaveAttribute("src", "/assets/shop/bw030-all-21.webp");
+  expect(gallery.compareDocumentPosition(overview)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(overview.compareDocumentPosition(description.getByText("Provisional preview price")))
     .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+it("lets shoppers see every gallery photo with the buttons or keyboard", () => {
+  const photos = ["Gallery wall", "Flower detail", "Print sizes"].map((alt, index) => ({
+    src: `/photo-${index}.webp`, thumbnail: `/thumb-${index}.webp`, alt,
+  }));
+  render(<ProductGallery photos={photos} />);
+  const thumbnails = within(screen.getByRole("group", { name: "Choose a photo" }));
+  const first = thumbnails.getByRole("button", { name: "Photo 1: Gallery wall" });
+  const middle = thumbnails.getByRole("button", { name: "Photo 2: Flower detail" });
+  const last = thumbnails.getByRole("button", { name: "Photo 3: Print sizes" });
+  expect(first).toHaveAttribute("aria-current", "true");
+  expect(screen.getByRole("status")).toHaveTextContent("Photo 1 of 3");
+
+  fireEvent.click(screen.getByRole("button", { name: "Previous photo" }));
+  expect(screen.getByRole("img", { name: "Print sizes" })).toHaveAttribute("src", photos[2].src);
+  fireEvent.click(screen.getByRole("button", { name: "Next photo" }));
+  expect(first).toHaveAttribute("aria-current", "true");
+  fireEvent.click(middle);
+  expect(screen.getByRole("status")).toHaveTextContent("Photo 2 of 3");
+  expect(screen.getByRole("img", { name: "Flower detail" })).toHaveAttribute("src", photos[1].src);
+
+  fireEvent.keyDown(middle, { key: "End" });
+  expect(last).toHaveFocus();
+  fireEvent.keyDown(last, { key: "Home" });
+  expect(first).toHaveFocus();
+  fireEvent.keyDown(first, { key: "ArrowLeft" });
+  expect(last).toHaveAttribute("aria-current", "true");
+  fireEvent.keyDown(last, { key: "ArrowRight" });
+  expect(first).toHaveFocus();
+  expect(first).toHaveAttribute("aria-current", "true");
 });
 
 it("keeps checkout disabled when required setup is unavailable", async () => {

@@ -25,7 +25,7 @@ export function ProductPage() {
     </div>
     <section className={styles.included} aria-labelledby="included-title">
       <div><p className={styles.eyebrow}>From a little file to your favorite wall</p><h2 id="included-title">Make room for delight.</h2></div>
-      <div><h3>What’s in the collection</h3><p>21 coordinated botanical designs, organized for six print ratios, with a size guide and printing notes. Choose the pieces that speak to you and build a wall at your own pace.</p></div>
+      <div><h3>What’s in the collection</h3><p>Choose from six ZIP downloads by frame size. Each ZIP includes all 21 botanical prints. Your order also includes a size guide and a printing guide. For an 8 × 10 inch frame, choose the 4 × 5 ratio. For A4 paper, choose the ISO A-series files.</p></div>
       <div><h3>How it finds you</h3><p>After payment, open your private download page. We’ll email the access link too, so you can return when you’re ready to print.</p><Link href="/contact">Need a little help? Send us a note →</Link></div>
     </section>
   </article>;

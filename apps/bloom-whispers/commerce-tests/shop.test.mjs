@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,10 +14,34 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const ORIGIN = "https://shop-preview.example";
 const SECRET = "test-only-access-secret-32-characters-minimum";
 const helper = fileURLToPath(new URL("./sqlite-helper.py", import.meta.url));
-const migration = readFileSync(new URL("../migrations/0001_shop_pilot.sql", import.meta.url), "utf8");
+const migrationDirectory = fileURLToPath(new URL("../migrations/", import.meta.url));
+const migrations = readdirSync(migrationDirectory).filter(name => name.endsWith(".sql")).sort()
+  .map(name => readFileSync(join(migrationDirectory, name), "utf8"));
+
+const archives = [
+  ["2x3", 236235484, "4 × 6, 8 × 12, 12 × 18 in"],
+  ["3x4", 191131504, "6 × 8, 9 × 12, 12 × 16 in"],
+  ["4x5", 184168953, "4 × 5, 8 × 10, 12 × 15 in"],
+  ["5x7", 204343883, "5 × 7, 10 × 14 in"],
+  ["11x14", 168476752, "11 × 14 in"],
+  ["ISO", 206773387, "A5, A4, A3"],
+];
+const versionTwoFiles = [
+  ...archives.map(([ratio, bytes, frameSizes]) => {
+    const id = "prints-" + ratio.toLowerCase();
+    return { id, ratio, bytes, frameSizes, kind: "prints", key: `BW-030/v2/${id}.zip` };
+  }),
+  { id: "sizes", bytes: 33911, kind: "guide", key: "BW-030/v2/size-guide.pdf" },
+  { id: "printing", bytes: 25351, kind: "guide", key: "BW-030/v2/printing-guide.pdf" },
+];
+
+function addVersionTwoFiles(files) {
+  // Mock R2's declared sizes independently of the tiny body markers used in unit tests.
+  for (const { key, bytes } of versionTwoFiles) files.set(key, { size: bytes, body: key });
+}
 
 class D1 {
-  constructor(database) { this.database = database; this.execute({ migration }); }
+  constructor(database, schema) { this.database = database; this.execute({ migration: schema.join("\n") }); }
   execute(payload) { return JSON.parse(execFileSync("python3", [helper], { input: JSON.stringify({ database: this.database, ...payload }), encoding: "utf8" })); }
   prepare(sql) {
     const execute = payload => this.execute(payload);
@@ -29,32 +53,39 @@ class D1 {
   async batch(statements) { return this.execute({ statements }); }
 }
 
-function setup(t, overrides = {}) {
+function setup(t, overrides = {}, schema = migrations) {
   const directory = mkdtempSync(join(tmpdir(), "bw-shop-test-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const files = new Map([["pilot/v1/delivery-test.txt", "A Bloom Whispers delivery test."]]);
+  function object(key) {
+    const value = files.get(key);
+    return typeof value === "string" ? { body: value, size: value.length } : value ?? null;
+  }
   const env = {
     BLOOM_SHOP_PILOT_ENABLED: "true", BLOOM_SHOP_ORIGIN: ORIGIN, STRIPE_SECRET_KEY: "sk_test_example",
     STRIPE_WEBHOOK_SECRET: "whsec_example", BLOOM_SHOP_ACCESS_SECRET: SECRET,
-    BLOOM_SHOP_DB: new D1(join(directory, "shop.db")), BLOOM_SHOP_SAMPLE_FILES: "true",
-    BLOOM_SHOP_FILES: { async head(key) { return files.has(key) ? { size: files.get(key).length } : null; },
-      async get(key) { return files.has(key) ? { body: files.get(key), size: files.get(key).length } : null; } },
+    BLOOM_SHOP_DB: new D1(join(directory, "shop.db"), schema), BLOOM_SHOP_SAMPLE_FILES: "true",
+    BLOOM_SHOP_FILES: {
+      async head(key) { const value = object(key); return value && { size: value.size }; },
+      async get(key) { return object(key); },
+    },
     BLOOM_SHOP_STRIPE_PRICE_BW030: "price_BW030", RESEND_API_KEY: "re_example", BLOOM_SHOP_EMAIL_FROM: "Bloom Whispers <downloads@example.com>",
     ...overrides,
   };
-  const calls = []; let session; let emailFailures = 0; let priceChanges = {}; let sessionChanges = {};
+  const calls = []; let session; let sessionNumber = 0; let emailFailures = 0; let priceChanges = {}; let sessionChanges = {};
   t.mock.method(globalThis, "fetch", async (url, options = {}) => {
     const target = String(url); calls.push({ url: target, options });
     if (target.endsWith("/prices/price_BW030")) return Response.json({ id: "price_BW030", active: true, livemode: false, type: "one_time", currency: "cad", unit_amount: 1499, ...priceChanges });
     if (target.endsWith("/checkout/sessions") && options.method === "POST") {
       const form = options.body;
-      session = { id: "cs_test_pilot", livemode: false, mode: "payment", payment_status: "paid", currency: "cad", amount_subtotal: 1499, amount_total: 1499,
+      const suffix = ++sessionNumber === 1 ? "" : String(sessionNumber);
+      session = { id: "cs_test_pilot" + suffix, livemode: false, mode: "payment", payment_status: "paid", currency: "cad", amount_subtotal: 1499, amount_total: 1499,
         client_reference_id: form.get("client_reference_id"), metadata: { bloom_order_id: form.get("metadata[bloom_order_id]"), bloom_product_id: form.get("metadata[bloom_product_id]") },
-        payment_intent: "pi_pilot", customer_details: { email: "buyer@example.com" },
+        payment_intent: "pi_pilot" + suffix, customer_details: { email: "buyer@example.com" },
         line_items: { data: [{ quantity: 1, price: { id: "price_BW030" } }] } };
-      return Response.json({ id: session.id, livemode: false, url: "https://checkout.stripe.com/c/pay/cs_test_pilot" });
+      return Response.json({ id: session.id, livemode: false, url: "https://checkout.stripe.com/c/pay/" + session.id });
     }
-    if (target.includes("/checkout/sessions/cs_test_pilot?")) return Response.json({ ...session, ...sessionChanges });
+    if (session && target.includes(`/checkout/sessions/${session.id}?`)) return Response.json({ ...session, ...sessionChanges });
     if (target === "https://api.resend.com/emails") { if (emailFailures-- > 0) return Response.json({ error: "temporary" }, { status: 503 }); return Response.json({ id: "email_pilot" }); }
     if (target.startsWith("https://www.google-analytics.com/debug/mp/collect")) return Response.json({ validationMessages: [] });
     if (target.includes("api.pinterest.com")) return Response.json({ num_events_received: 1, num_events_processed: 1 });
@@ -244,6 +275,121 @@ test("file selection is frozen on the order when the operator later changes samp
   const f = setup(t); const { token } = await start(f); await webhook(await eventRequest(f.env), f.env);
   const response = await orderDetails(post("order", {}, token), { ...f.env, BLOOM_SHOP_SAMPLE_FILES: "false" });
   assert.equal((await response.json()).files[0].id, "sample");
+});
+
+function getFile(f, order, token, id) {
+  const url = new URL("/api/shop/download", ORIGIN);
+  url.searchParams.set("order", order.id);
+  url.searchParams.set("file", id);
+  return download(new Request(url, { headers: { authorization: `Bearer ${token}` } }), f.env);
+}
+
+test("migrating existing paid orders preserves their sample or full v1 downloads", async t => {
+  const f = setup(t, {}, migrations.slice(0, 1));
+  const db = f.env.BLOOM_SHOP_DB;
+  const now = Math.floor(Date.now() / 1000);
+  const legacy = [];
+  for (const sample of [0, 1]) {
+    const id = crypto.randomUUID();
+    await db.prepare(`INSERT INTO shop_orders
+      (id, product_id, stripe_price_id, status, amount_subtotal, amount_total, currency, sample_files, created_at, access_expires_at)
+      VALUES (?1, 'BW-030', 'price_BW030', 'paid', 1499, 1499, 'cad', ?2, ?3, ?4)`).bind(id, sample, now, now + 3600).run();
+    legacy.push(id);
+  }
+  db.execute({ migration: migrations.slice(1).join("\n") });
+  f.files.set("BW-030/v1/print-files.zip", "historical master");
+  f.files.set("BW-030/v1/size-guide.pdf", "historical size guide");
+  addVersionTwoFiles(f.files);
+  for (const [sample, id] of legacy.entries()) {
+    const order = await getOrder(f.env, id);
+    const token = await orderToken(order, SECRET);
+    const details = await (await orderDetails(post("order", {}, token), f.env)).json();
+    assert.equal(order.files_version, sample ? "sample" : "v1");
+    assert.equal(details.filesVersion, order.files_version);
+    assert.deepEqual(details.files.map(file => file.id), sample ? ["sample"] : ["prints", "sizes", "printing"]);
+    assert.equal(await (await getFile(f, order, token, sample ? "sample" : "prints")).text(),
+      sample ? "A Bloom Whispers delivery test." : "historical master");
+    if (!sample) assert.equal(await (await getFile(f, order, token, "sizes")).text(), "historical size guide");
+    assert.equal((await getFile(f, order, token, "prints-2x3")).status, 404);
+  }
+});
+
+test("public checkout selects sample files unless its flag is exactly the string false", async t => {
+  const f = setup(t);
+  addVersionTwoFiles(f.files);
+  for (const value of [undefined, "", "FALSE", false]) {
+    f.env.BLOOM_SHOP_SAMPLE_FILES = value;
+    const available = await availability(new Request(ORIGIN + "/api/shop/availability"), f.env);
+    assert.equal((await available.json()).sampleFiles, true);
+    const { order } = await start(f, { filesVersion: "v2", sampleFiles: false });
+    assert.equal(order.sample_files, 1);
+    assert.equal(order.files_version, "sample");
+  }
+});
+
+test("new full orders pin six size ZIPs, two guides and their private download metadata", async t => {
+  const f = setup(t, { BLOOM_SHOP_SAMPLE_FILES: "false" });
+  addVersionTwoFiles(f.files);
+  const { order, token } = await start(f);
+  assert.equal(order.files_version, "v2");
+  assert.equal(order.sample_files, 0);
+  assert.equal((await getFile(f, order, token, "prints-2x3")).status, 403);
+  f.env.BLOOM_SHOP_SAMPLE_FILES = "true";
+  assert.equal((await webhook(await eventRequest(f.env), f.env)).status, 200);
+  const receipt = await orderDetails(post("order", {}, token), f.env);
+  const data = await receipt.json();
+  assert.equal(data.filesVersion, "v2");
+  assert.equal(data.sampleFiles, false);
+  assert.deepEqual(data.files.map(file => file.id), versionTwoFiles.map(file => file.id));
+  assert.equal(JSON.stringify(data.files).includes("BW-030/v2/"), false);
+  const cookie = receipt.headers.get("set-cookie").split(";")[0];
+  for (const [index, expected] of versionTwoFiles.entries()) {
+    const file = data.files[index];
+    assert.equal(file.bytes, expected.bytes);
+    assert.equal(file.kind, expected.kind);
+    assert.ok(file.label);
+    if (expected.kind === "prints") {
+      assert.equal(file.ratio, expected.ratio);
+      assert.equal(file.frameSizes, expected.frameSizes);
+    }
+    const response = await download(new Request(new URL(file.url, ORIGIN), { headers: { cookie } }), f.env);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("cache-control"), /private, no-store/);
+    assert.equal(response.headers.get("content-length"), String(expected.bytes));
+    assert.equal(await response.text(), expected.key);
+  }
+  assert.equal((await getFile(f, order, token, "prints")).status, 404);
+  assert.equal((await getFile(f, order, token, "sample")).status, 404);
+  const first = versionTwoFiles[0];
+  f.files.set(first.key, { size: first.bytes - 1, body: "incomplete" });
+  assert.equal((await getFile(f, order, token, first.id)).status, 503);
+  f.env.BLOOM_SHOP_SAMPLE_FILES = "false";
+  assert.equal((await checkout(post("checkout", { productId: "BW-030" }), f.env)).status, 503);
+});
+
+test("a private D1 grant changes one test order while other sample orders retain sample-only access", async t => {
+  const f = setup(t);
+  addVersionTwoFiles(f.files);
+  const buyer = await start(f);
+  await webhook(await eventRequest(f.env), f.env);
+  const owner = await start(f);
+  await f.env.BLOOM_SHOP_DB.prepare("UPDATE shop_orders SET files_version='v2' WHERE id=?1").bind(owner.order.id).run();
+  assert.equal((await getFile(f, owner.order, owner.token, "prints-iso")).status, 403);
+  const event = await eventRequest(f.env, "checkout.session.completed", { id: f.session.id });
+  assert.equal((await webhook(event, f.env)).status, 200);
+  const ownerData = await (await orderDetails(post("order", {}, owner.token), f.env)).json();
+  assert.equal(ownerData.filesVersion, "v2");
+  assert.equal(ownerData.sampleFiles, false);
+  assert.equal(ownerData.files.length, 8);
+  assert.equal((await getOrder(f.env, owner.order.id)).sample_files, 1);
+  assert.equal((await getFile(f, owner.order, owner.token, "prints-iso")).status, 200);
+  const buyerData = await (await orderDetails(post("order", {}, buyer.token), f.env)).json();
+  assert.equal(buyerData.filesVersion, "sample");
+  assert.deepEqual(buyerData.files.map(file => file.id), ["sample"]);
+  assert.equal((await getFile(f, buyer.order, buyer.token, "prints-iso")).status, 404);
+  assert.equal((await getFile(f, owner.order, buyer.token, "prints-iso")).status, 401);
+  const ownerEmail = f.calls.filter(call => call.url === "https://api.resend.com/emails").at(-1);
+  assert.doesNotMatch(JSON.parse(ownerEmail.options.body).text, /your sample delivery file/i);
 });
 
 test("checkout throttling stops repeated attempts before additional provider requests", async t => {

@@ -1,7 +1,6 @@
 # Bloom Whispers standalone shop pilot
 
-Status: first implementation for owner review, 2026-12-06. **Test mode only;
-not a live shop launch.** User selected the existing website, Canadian Stripe
+**Stripe test mode only.** User selected the existing website, Canadian Stripe
 account, and custom digital delivery. Etsy continues as a separate channel.
 
 ## First product and acceptance
@@ -16,8 +15,8 @@ asset was excluded. No new artwork or image assets are exported by this PR.
 Printable master files remain private.
 
 Acceptance requires one actual Stripe sandbox purchase to create one paid order,
-make the private file available, email working access, and record a stable
-transaction ID. Before calling that complete, verify real Stripe, Cloudflare,
+deliver the collection's six size ZIPs and two guides through a working
+email link, and record a stable transaction ID. Before calling that complete, verify real Stripe, Cloudflare,
 R2, D1 and email-provider delivery together. Automated tests mock provider HTTP
 responses, execute real SQLite migrations/queries, and do not establish account
 configuration or real email deliverability.
@@ -33,8 +32,8 @@ configuration or real email deliverability.
   fulfillment, private access and optional conversion validation.
 - Six `/api/shop/*` Pages Functions import that implementation. Retain the
   existing app's MailerLite/Content HQ functions and settings.
-- `BLOOM_SHOP_DB`: a dedicated D1 database; migration
-  `apps/bloom-whispers/migrations/0001_shop_pilot.sql`.
+- `BLOOM_SHOP_DB` is a dedicated D1 database. Its migrations live in
+  `apps/bloom-whispers/migrations/`.
 - `BLOOM_SHOP_FILES`: a **private** R2 bucket; do not enable r2.dev or a public
   custom domain for purchased master files. Download responses stream through
   authenticated Functions, bypass public caches, and check revocation each time.
@@ -52,9 +51,9 @@ It uses the Stripe REST API with a pinned API version and no new runtime package
    `wrangler.shop.example.jsonc` illustrates the bindings. Keep all existing
    site settings if using the existing Pages project. Replace the example
    database ID; do not deploy the template literally.
-2. Bind the dedicated D1 database and apply `migrations/0001_shop_pilot.sql`.
-   Configure R2 and a verified Resend sender. No resources have been created by
-   this code change and no credentials are committed.
+2. Bind the dedicated D1 database and apply its migrations in order through
+   `0002_shop_files_version.sql` before deploying the updated Functions.
+   Configure private R2 and a verified Resend sender.
 3. In the existing Canadian Stripe account's test environment, create a
    one-time CAD 14.99 price for BW-030. Set its `price_*` ID in
    `BLOOM_SHOP_STRIPE_PRICE_BW030`. The server retrieves and verifies it before
@@ -63,7 +62,7 @@ It uses the Stripe REST API with a pinned API version and no new runtime package
    `https://PREVIEW-HOST/api/shop/webhook` for:
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `checkout.session.async_payment_failed`, `checkout.session.expired`,
-   and `charge.refunded`. Set that endpoint's `whsec_*` signing secret.
+   and `charge.refunded`. Set `STRIPE_WEBHOOK_SECRET` to that endpoint’s `whsec_*` signing secret.
 5. Set `BLOOM_SHOP_ORIGIN` to the preview's exact HTTPS origin,
    `BLOOM_SHOP_ACCESS_SECRET` to at least 32 random characters,
    `RESEND_API_KEY`, `BLOOM_SHOP_EMAIL_FROM`, and a monitored
@@ -73,19 +72,52 @@ It uses the Stripe REST API with a pinned API version and no new runtime package
    `commerce-fixtures/delivery-test.txt` to `pilot/v1/delivery-test.txt` in
    the private bucket. Checkout and receipt clearly identify this sample.
    The fixture is outside `public` and is not included in the static export.
-7. When final artwork is ready, upload these immutable v1 objects and set
-   `BLOOM_SHOP_SAMPLE_FILES=false`. The server checks every file before selling:
+7. Upload the eight approved files to the private bucket under `BW-030/v2/`.
+   Each ZIP contains the same 21 designs at the indicated frame size. Keep a
+   SHA-256 for each approved file and verify the uploaded bytes against it.
+   The v2 manifest also enforces the exact byte count on each download.
 
-   | Object key | Buyer receives |
+   | Size or guide | Filename under `BW-030/v2/` |
    | --- | --- |
-   | `BW-030/v1/print-files.zip` | 21 prints in six ratios |
-   | `BW-030/v1/size-guide.pdf` | Size guide |
-   | `BW-030/v1/printing-guide.pdf` | Printing guide |
+   | 2 × 3 | `prints-2x3.zip` |
+   | 3 × 4 | `prints-3x4.zip` |
+   | 4 × 5 | `prints-4x5.zip` |
+   | 5 × 7 | `prints-5x7.zip` |
+   | 11 × 14 | `prints-11x14.zip` |
+   | ISO A series | `prints-iso.zip` |
+   | Size guide | `size-guide.pdf` |
+   | Printing guide | `printing-guide.pdf` |
 
-   Existing sample orders keep their original file mapping when this flag
-   changes. Preserve old manifest versions and object bytes for existing orders.
-8. Complete a Stripe test-card purchase and verify the acceptance checks below.
-   The real final ZIP/PDF package has not been found/uploaded by this change.
+An order keeps its assigned file set. Legacy sample orders retain
+`pilot/v1/delivery-test.txt`. Legacy artwork orders retain the combined
+`BW-030/v1/print-files.zip` and both PDFs under `BW-030/v1/`. Keep these
+original objects available to existing buyers. Only an explicit
+`BLOOM_SHOP_SAMPLE_FILES=false` selects v2 for all new checkouts.
+
+### Rehearse one private artwork order
+
+1. Keep `BLOOM_SHOP_SAMPLE_FILES=true`. Start one checkout on the test preview
+   using the owner's test inbox. Before paying, verify its `cs_test_…` session
+   in the Canadian Stripe sandbox and match its client reference to the exact
+   D1 order ID. Confirm the product is BW-030 and the amount is CAD 14.99.
+2. In the preview D1 database, grant v2 only to that order. Substitute both
+   confirmed identifiers below and verify exactly one changed row.
+
+   ```sql
+   UPDATE shop_orders SET files_version = 'v2'
+   WHERE id = '<verified order ID>' AND stripe_session_id = '<verified cs_test_ ID>'
+     AND product_id = 'BW-030' AND files_version = 'sample'
+     AND status = 'pending' AND access_expires_at > unixepoch();
+   ```
+
+3. Complete that same checkout with a Stripe test card. Confirm one paid D1
+   order and one access email in the owner's inbox. Open its receipt link,
+   download all eight files, verify their SHA-256 hashes, open both PDFs, and
+   check that each ZIP contains 21 JPGs. Verify an unauthenticated download
+   is denied and ordinary test receipts still offer only the sample file.
+4. Replay the same Stripe event and verify one order and one sent email.
+   After the download checks, a full sandbox refund should close access for
+   that order. Keep the preview in sample mode throughout.
 
 ## Payment, access and recovery contracts
 
@@ -163,7 +195,7 @@ The native commerce tests require Node 20+ and Python 3's standard SQLite module
 No third-party test database or live credentials are needed. They exercise the
 real SQL schema with mocked Stripe/email/conversion HTTP responses.
 
-Local evidence for this change: lint passes; 13 DOM/unit tests and 20 commerce
+Original pilot evidence (before the v2 migration): lint passes; 13 DOM/unit tests and 20 commerce
 integration tests pass. A 78-route static export with the pilot build flag
 passes, including TypeScript, using the owner's cached **real Latin font
 binaries/CSS** through Next's test response hook. The normal build cannot fetch
@@ -176,7 +208,7 @@ is 1,977,941 bytes with fixed 1512×1040 layout dimensions. It exceeds the new-p
 image budget; an optimized, approved collection preview is required before visual
 acceptance or launch. No final image-selection or performance pass is claimed.
 
-Actual-account acceptance still pending:
+Hosted v2 acceptance checklist:
 
 - Correct Stripe test price and mode; successful test checkout and confirmation.
 - Correct files through private R2/D1/Functions, with no unauthenticated access.

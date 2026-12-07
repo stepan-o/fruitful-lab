@@ -1,4 +1,4 @@
-import { pilotProduct } from "./catalog.mjs";
+import { orderFilesVersion, pilotProduct } from "./catalog.mjs";
 import { ShopError, orderToken, sha256 } from "./security.mjs";
 import { claimDelivery, getOrder, query } from "./store.mjs";
 
@@ -38,7 +38,7 @@ async function sendDelivery(env, order, kind) {
       method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", "Idempotency-Key": `bloom-shop-${order.id}` },
       body: JSON.stringify({ from: env.BLOOM_SHOP_EMAIL_FROM, to: [order.customer_email],
         subject: "Your Bloom Whispers test download",
-        text: `Thank you for visiting Bloom Whispers.\n\nThis was a test checkout; no money was charged.\n\n${order.sample_files ? "Your sample delivery file" : pilotProduct.title}:\n${url}\n\nYour access link is valid for 30 days. Keep this email to return to your downloads. If you need help, reply to this email.\n\nBloom Whispers`,
+        text: `Thank you for visiting Bloom Whispers.\n\nThis was a test checkout; no money was charged.\n\n${orderFilesVersion(order) === "sample" ? "Your sample delivery file" : pilotProduct.title}:\n${url}\n\nYour access link is valid for 30 days. Keep this email to return to your downloads. If you need help, reply to this email.\n\nBloom Whispers`,
         reply_to: env.BLOOM_SHOP_SUPPORT_EMAIL || "hello@bloomwhispers.com" }),
     });
     return;

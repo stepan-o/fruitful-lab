@@ -1,4 +1,4 @@
-import { filesFor, pilotProduct, requireFiles } from "./catalog.mjs";
+import { checkoutFilesVersion, filesFor, matchesFile, orderFilesVersion, pilotProduct, requireFiles } from "./catalog.mjs";
 import { config, guard, json, limitedText, orderToken, readJson, requireMethod, requireOrigin, sha256, ShopError, verifyStripe, verifyToken } from "./security.mjs";
 import { confirmOrder, createOrder, getOrder, query, recordRefund } from "./store.mjs";
 import { flushDeliveries, receiptUrl, requirePrice, stripe } from "./providers.mjs";
@@ -32,8 +32,9 @@ export function availability(request, env) {
   return guard(async () => {
     requireMethod(request, "GET"); config(env); requireEmail(env);
     if (!/^price_[A-Za-z0-9]+$/.test(env.BLOOM_SHOP_STRIPE_PRICE_BW030 || "")) throw new ShopError(503, "Checkout is being prepared. Please try again later.");
-    await requireFiles(env);
-    return json({ ok: true, mode: "test", sampleFiles: env.BLOOM_SHOP_SAMPLE_FILES === "true", productId: pilotProduct.id });
+    const version = checkoutFilesVersion(env);
+    await requireFiles(env, version);
+    return json({ ok: true, mode: "test", sampleFiles: version === "sample", productId: pilotProduct.id });
   });
 }
 
@@ -44,10 +45,12 @@ export function checkout(request, env) {
     if (body.productId !== pilotProduct.id) throw new ShopError(400, "Please choose an available collection.");
     await limitCheckout(request, env);
     // Prices, currency, quantities and redirect destinations are never accepted from the browser.
-    requireEmail(env); await requireFiles(env); const price = await requirePrice(env);
+    const version = checkoutFilesVersion(env);
+    requireEmail(env); await requireFiles(env, version); const price = await requirePrice(env);
     const now = Math.floor(Date.now() / 1000);
     const order = { id: crypto.randomUUID(), product_id: pilotProduct.id, stripe_price_id: price.id,
-      amount_subtotal: pilotProduct.amount, currency: pilotProduct.currency, sample_files: env.BLOOM_SHOP_SAMPLE_FILES === "true" ? 1 : 0,
+      amount_subtotal: pilotProduct.amount, currency: pilotProduct.currency, sample_files: version === "sample" ? 1 : 0,
+      files_version: version,
       attribution_json: JSON.stringify(attributionFrom(body, request)), created_at: now, access_expires_at: now + 30 * 86400 };
     await createOrder(env, order);
     const form = new URLSearchParams({ mode: "payment", "line_items[0][price]": price.id, "line_items[0][quantity]": "1",
@@ -140,11 +143,12 @@ export function orderDetails(request, env) {
     const token = await orderToken(order, env.BLOOM_SHOP_ACCESS_SECRET);
     const headers = { "set-cookie": `${cookieName(order.id)}=${token}; Path=/api/shop; HttpOnly; Secure; SameSite=Strict; Max-Age=1800` };
     const email = await query(env, "SELECT state FROM shop_deliveries WHERE order_id=?1 AND kind='email'", order.id).first();
-    const files = order.status === "paid" ? filesFor({ BLOOM_SHOP_SAMPLE_FILES: order.sample_files ? "true" : "false" }).map(file => ({
-      id: file.id, label: file.label, url: `/api/shop/download?order=${order.id}&file=${file.id}`,
+    const version = orderFilesVersion(order);
+    const files = order.status === "paid" ? filesFor(version).map(({ id, label, kind, ratio, frameSizes, bytes }) => ({
+      id, label, kind, ratio, frameSizes, bytes, url: `/api/shop/download?order=${order.id}&file=${id}`,
     })) : [];
     return json({ ok: true, orderId: order.id, status: order.status, title: pilotProduct.title,
-      sampleFiles: Boolean(order.sample_files), amount: order.amount_total, currency: order.currency,
+      sampleFiles: version === "sample", filesVersion: version, amount: order.amount_total, currency: order.currency,
       emailSent: email?.state === "sent", files }, 200, headers);
   });
 }
@@ -155,10 +159,13 @@ export function download(request, env) {
     const url = new URL(request.url);
     const order = await authorizedOrder(request, env, url.searchParams.get("order"));
     if (order.status !== "paid") throw new ShopError(403, "Downloads are available for paid orders only.");
-    const file = filesFor({ BLOOM_SHOP_SAMPLE_FILES: order.sample_files ? "true" : "false" }).find(item => item.id === url.searchParams.get("file"));
+    const file = filesFor(orderFilesVersion(order)).find(item => item.id === url.searchParams.get("file"));
     if (!file) throw new ShopError(404, "We couldn't find that file.");
     const object = await env.BLOOM_SHOP_FILES.get(file.key);
-    if (!object) throw new ShopError(503, "Your file is temporarily unavailable. Please contact us for help.");
+    if (!matchesFile(object, file)) {
+      await object?.body?.cancel?.();
+      throw new ShopError(503, "Your file is temporarily unavailable. Please contact us for help.");
+    }
     return new Response(object.body, { headers: { "content-type": file.contentType, "content-length": String(object.size),
       "content-disposition": `attachment; filename="${file.name}"`, "cache-control": "private, no-store",
       "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "cross-origin-resource-policy": "same-origin" } });

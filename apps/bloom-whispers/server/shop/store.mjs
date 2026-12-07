@@ -3,10 +3,10 @@ export function getOrder(env, id) { return query(env, "SELECT * FROM shop_orders
 
 export async function createOrder(env, order) {
   await query(env, `INSERT INTO shop_orders
-    (id,product_id,stripe_price_id,amount_subtotal,amount_total,currency,sample_files,attribution_json,created_at,access_expires_at)
-    VALUES (?1,?2,?3,?4,?4,?5,?6,?7,?8,?9)`,
+    (id,product_id,stripe_price_id,amount_subtotal,amount_total,currency,sample_files,attribution_json,created_at,access_expires_at,files_version)
+    VALUES (?1,?2,?3,?4,?4,?5,?6,?7,?8,?9,?10)`,
     order.id, order.product_id, order.stripe_price_id, order.amount_subtotal, order.currency,
-    order.sample_files, order.attribution_json, order.created_at, order.access_expires_at).run();
+    order.sample_files, order.attribution_json, order.created_at, order.access_expires_at, order.files_version).run();
 }
 
 export async function confirmOrder(env, order, session) {

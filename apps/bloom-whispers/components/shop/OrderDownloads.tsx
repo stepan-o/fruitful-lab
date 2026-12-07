@@ -5,7 +5,43 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/shop/catalog.mjs";
 import styles from "./Shop.module.css";
 
-type Order = { orderId: string; status: string; title: string; sampleFiles: boolean; amount: number; currency: string; emailSent: boolean; files: { id: string; label: string; url: string }[] };
+type Download = { id: string; label: string; url: string };
+type SizeDownload = Download & (
+  | { kind: "prints"; frameSizes: string; bytes: number }
+  | { kind: "guide"; bytes: number }
+);
+type Order = {
+  orderId: string; status: string; title: string; sampleFiles: boolean;
+  amount: number; currency: string; emailSent: boolean;
+} & (
+  | { filesVersion: "v2"; files: SizeDownload[] }
+  | { filesVersion?: "v1" | "sample"; files: Download[] }
+);
+
+function FrameDownloads({ files }: { files: SizeDownload[] }) {
+  return <>
+    <p>Choose your frame size, then open the ZIP to find all 21 prints. If your frame has a mat, choose the print size listed on the mat.</p>
+    <ul className={styles.frameChoices} aria-label="Download prints by frame size">
+      {files.filter(file => file.kind === "prints").map(file => <li key={file.id}>
+        <a href={file.url} download>
+          <span>
+            <strong>{file.frameSizes}</strong>
+            <small>{file.label} · ZIP · {(file.bytes / 1_000_000).toFixed(1)} MB</small>
+          </span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </li>)}
+    </ul>
+    <section className={styles.guideSection} aria-labelledby="print-guides">
+      <h2 id="print-guides">Size and printing guides</h2>
+      <ul className={styles.guideLinks}>
+        {files.filter(file => file.kind === "guide").map(file => <li key={file.id}>
+          <a href={file.url} download>{file.label} (PDF)<span aria-hidden="true">↓</span></a>
+        </li>)}
+      </ul>
+    </section>
+  </>;
+}
 
 export function OrderDownloads() {
   const [order, setOrder] = useState<Order | null>(null);
@@ -53,14 +89,19 @@ export function OrderDownloads() {
     finally { setRetrying(false); }
   }
 
-  return <article className={styles.receipt}>
-    <p className={styles.eyebrow}>A little bloom, just for you</p>
-    <h1>{order?.status === "paid" ? "Your downloads are here." : "Your Bloom Whispers order"}</h1>
+  const byFrameSize = order?.status === "paid" && order.filesVersion === "v2";
+  const downloadsHeading = byFrameSize ? "What size is your frame?" : "Your downloads are here.";
+
+  return <article className={byFrameSize ? `${styles.receipt} ${styles.sizeReceipt}` : styles.receipt}>
+    <p className={styles.eyebrow}>{byFrameSize ? order.title : "A little bloom, just for you"}</p>
+    <h1>{order?.status === "paid" ? downloadsHeading : "Your Bloom Whispers order"}</h1>
     <p role="status" aria-live="polite">{message}</p>
     {order?.status === "paid" && <>
-      <p>{order.title}</p><p>Test order · {formatPrice(order.amount, order.currency)} · No money charged.</p>
+      {!byFrameSize && <p>{order.title}</p>}
+      <p>Test order · {formatPrice(order.amount, order.currency)} · No money charged.</p>
       {order.sampleFiles && <p className={styles.testNote}>This order contains a sample file for testing delivery, rather than the artwork collection.</p>}
-      <ul className={styles.downloads}>{order.files.map(file => <li key={file.id}><a href={file.url} download>{file.label}<span aria-hidden="true">↓</span></a></li>)}</ul>
+      {order.filesVersion === "v2" ? <FrameDownloads files={order.files} /> :
+        <ul className={styles.downloads}>{order.files.map(file => <li key={file.id}><a href={file.url} download>{file.label}<span aria-hidden="true">↓</span></a></li>)}</ul>}
       <p>{order.emailSent ? "We’ve also emailed your access link. Keep it to return to these files for 30 days." : "Your files are ready. Your download email is still being delivered."}</p>
       {!order.emailSent && <button disabled={retrying} onClick={retryEmail}>{retrying ? "Retrying…" : "Retry download email"}</button>}
     </>}

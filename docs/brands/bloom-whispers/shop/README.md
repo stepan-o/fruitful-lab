@@ -14,7 +14,7 @@ appears beside the gallery. The print-resolution files stay in private storage.
 
 [Public bundle listing and gallery](https://www.etsy.com/ca/listing/4567685571/dopamine-decor-flower-print-set-of-21)
 
-The catalog also includes the single Spider Lily Landscape Japandi print, BW-034, at a provisional CAD 5.49. The hero is the framed olive-brushstroke design on its [Etsy listing](https://www.etsy.com/ca/listing/4567536087/spider-lily-japandi-wall-art-red-flower). Its private v1 package contains six JPG print ratios in two ZIPs, plus the original JPG thank-you and printing card. The card refers to Etsy. Replace that guidance for the standalone shop before a public artwork launch.
+The catalog also includes the single Spider Lily Landscape Japandi print, BW-034, at a provisional CAD 5.49. The hero is the framed olive-brushstroke design on its [Etsy listing](https://www.etsy.com/ca/listing/4567536087/spider-lily-japandi-wall-art-red-flower). Its private artwork package contains six JPG print ratios in two ZIPs. New artwork orders include a separate PDF printing guide with direct-shop support instructions. Earlier v1 orders keep their original Etsy thank-you and printing card.
 
 Two hosted Stripe sandbox purchases were verified in sample mode, one for BW-030 at CAD 14.99 and one for BW-034 at CAD 5.49. Each product has its own receipt and sample download. The private BW-034 artwork rehearsal is a separate check, described below.
 
@@ -101,10 +101,12 @@ It uses the Stripe REST API with a pinned API version and no new runtime package
    | 3:4, 5:7, 11:14 JPGs | `BW-WHITESPIDERLILYJPG2.zip` | 17,226,959 |
    | Thank-you and printing card | `BW-WHITESPIDERLILY_THANKYOU.jpg` | 2,672,023 |
 
+9. For Spider Lily v2, keep serving the same two ZIP objects from `BW-034/v1/` and stage the direct-shop PDF at `BW-034/v2/white-spider-lily-printing-guide.pdf` (51,292 bytes, SHA-256 `35862366f40f058b275958c9e458dc7a7c3c3d185c2df637e4fa4983e0a3c739`). Retain the original JPG guide for earlier purchases.
+
 An order keeps its assigned file set. Legacy sample orders retain
 `pilot/v1/delivery-test.txt`. Legacy artwork orders retain the combined
 `BW-030/v1/print-files.zip` and both PDFs under `BW-030/v1/`. Keep these
-original objects available to existing buyers. Keep `BLOOM_SHOP_SAMPLE_FILES=true` for ordinary hosted pilot orders. An explicit `false` selects BW-030 v2 or BW-034 v1 for new orders according to the product purchased. Checkout checks that the product's private files exist at their expected sizes.
+original objects available to existing buyers. Keep `BLOOM_SHOP_SAMPLE_FILES=true` for ordinary hosted pilot orders. An explicit `false` selects the purchased product’s current artwork package (v2 for either product). Checkout checks that the product's private files exist at their expected sizes.
 
 ### Rehearse one private artwork order
 
@@ -112,7 +114,7 @@ original objects available to existing buyers. Keep `BLOOM_SHOP_SAMPLE_FILES=tru
    using the owner's test inbox. Before paying, verify its `cs_test_…` session
    in the Canadian Stripe sandbox and match its client reference to the exact
    D1 order ID. Confirm the selected product and subtotal, either BW-030 at CAD 14.99 or BW-034 at CAD 5.49.
-2. In the preview D1 database, grant artwork access only to that pending owner order. Use the matching pair (`BW-030`, `v2`) or (`BW-034`, `v1`). Substitute the verified identifiers and check that exactly one row changed.
+2. In the preview D1 database, grant artwork access only to that pending owner order. Use the matching pair (`BW-030`, `v2`) or (`BW-034`, `v2`). Substitute the verified identifiers and check that exactly one row changed.
 
    ```sql
    UPDATE shop_orders SET files_version = '<artwork version>'
@@ -122,7 +124,7 @@ original objects available to existing buyers. Keep `BLOOM_SHOP_SAMPLE_FILES=tru
    ```
 
 3. Complete that same checkout with a Stripe test card. Confirm one paid D1
-   order and one access email in the owner's inbox. Open the receipt from the email and verify its product name and price. For BW-030, check all six ZIPs and both PDFs against the originals. Each ZIP contains 21 JPGs. For BW-034, check both ZIPs and the JPG guide against the originals, including the three ratios listed for each ZIP. Check that the receipt only offers files for the selected product, unauthenticated downloads are denied, and ordinary test receipts still offer the product-specific sample.
+   order and one access email in the owner's inbox. Open the receipt from the email and verify its product name and price. For BW-030, check all six ZIPs and both PDFs against the originals. Each ZIP contains 21 JPGs. For BW-034, check both ZIPs against the originals and the direct-shop PDF against its SHA-256 above. Confirm the three ratios listed for each ZIP. Check that the receipt only offers files for the selected product, unauthenticated downloads are denied, and ordinary test receipts still offer the product-specific sample.
 4. Replay the same Stripe event and verify one order and one sent email.
    After the download checks, a full sandbox refund should close access for
    that order. Keep the preview in sample mode throughout.

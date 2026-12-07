@@ -17,7 +17,8 @@ type Order = {
   orderId: string; productId?: string; status: string; title: string; sampleFiles: boolean;
   amount: number; currency: string; emailSent: boolean;
 } & (
-  | { filesVersion: "v2"; files: SizeDownload[] }
+  | { productId?: "BW-030"; filesVersion: "v2"; files: SizeDownload[] }
+  | { productId: "BW-034"; filesVersion: "v2"; files: Download[] }
   | { filesVersion?: "v1" | "sample"; files: Download[] }
 );
 

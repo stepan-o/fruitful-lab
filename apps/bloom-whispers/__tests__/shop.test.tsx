@@ -51,7 +51,7 @@ it("gives the single print its own gallery, price and description", () => {
   const printing = within(screen.getByRole("region", { name: "Printing and delivery" }));
   const packageDetails = printing.getByText(/Two ZIP files hold six JPG versions/);
   expect(packageDetails).toHaveTextContent("2:3, 3:4, 4:5, 5:7, 11:14, and ISO A-series");
-  expect(packageDetails).toHaveTextContent("A separate JPG printing guide is included. Test orders deliver a sample file.");
+  expect(packageDetails).toHaveTextContent("A separate printing guide is included. Test orders deliver a sample file.");
   expect(screen.queryByText(/all 21/i)).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /test checkout/i })).not.toBeInTheDocument();
 });
@@ -222,5 +222,23 @@ it("shows only the single-print download links on a Spider Lily receipt", async 
   expect(await screen.findByRole("link", { name: /Spider Lily sample/ })).toHaveAttribute("href", "/sample-spider");
   expect(screen.getByText("Spider Lily Landscape Japandi")).toBeInTheDocument();
   expect(screen.getByText(/CAD\s+5\.49/)).toBeInTheDocument();
+  expect(screen.queryByText(/all 21 prints|what size is your frame/i)).not.toBeInTheDocument();
+});
+
+it("uses the regular list for Spider Lily's full v2 package", async () => {
+  window.history.replaceState(null, "", "/shop/order/?order=order456");
+  global.fetch = jest.fn().mockResolvedValue(reply(true, {
+    ok: true, orderId: "order456", productId: "BW-034", title: "Spider Lily Landscape Japandi",
+    status: "paid", filesVersion: "v2", amount: 549, currency: "cad", emailSent: true, sampleFiles: false,
+    files: [
+      { id: "bw034-part-1", label: "2:3, 4:5 and ISO A-series (ZIP)", url: "/first" },
+      { id: "bw034-part-2", label: "3:4, 5:7 and 11:14 (ZIP)", url: "/second" },
+      { id: "bw034-printing-guide", label: "Printing guide (PDF)", url: "/printing" },
+    ],
+  }));
+  render(<OrderDownloads />);
+  expect(await screen.findByRole("link", { name: /Printing guide \(PDF\)/ })).toHaveAttribute("href", "/printing");
+  expect(screen.getByRole("link", { name: /ISO A-series/ })).toHaveAttribute("href", "/first");
+  expect(screen.getByRole("link", { name: /11:14/ })).toHaveAttribute("href", "/second");
   expect(screen.queryByText(/all 21 prints|what size is your frame/i)).not.toBeInTheDocument();
 });

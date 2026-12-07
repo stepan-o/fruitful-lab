@@ -36,7 +36,7 @@ export const products = Object.freeze([
     photos: spiderLilyPhotos,
     overview: null,
     printingHeading: "About this download",
-    printingDetails: "Two ZIP files hold six JPG versions of this design for 2:3, 3:4, 4:5, 5:7, 11:14, and ISO A-series frames. A separate JPG printing guide is included. Test orders deliver a sample file.",
+    printingDetails: "Two ZIP files hold six JPG versions of this design for 2:3, 3:4, 4:5, 5:7, 11:14, and ISO A-series frames. A separate printing guide is included. Test orders deliver a sample file.",
   },
 ]);
 

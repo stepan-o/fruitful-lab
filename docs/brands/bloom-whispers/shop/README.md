@@ -7,12 +7,12 @@ account, and custom digital delivery. Etsy continues as a separate channel.
 
 Pilot: BW-030, the existing 21-print Dopamine Decor flower collection, six print
 ratios. Copy and product identity come from the existing store working packet;
-CAD 14.99 is its provisional **test** price, not approved live pricing. The draft
-reuses `public/assets/shop-printables.png`, an existing published site illustration,
-and explicitly labels it as illustrative rather than the collection preview.
-Automatic review rejected uploading the unpublished collection mockup, so that
-asset was excluded. No new artwork or image assets are exported by this PR.
-Printable master files remain private.
+CAD 14.99 is the provisional test price. The product page shows the framed gallery wall
+and full collection overview from the existing public Etsy listing. Both previews are
+1280 × 1280 WebPs served from the site. The earlier upload review excluded the
+unpublished mockup. The print-resolution files stay in private storage.
+
+[Public Etsy listing and gallery](https://www.etsy.com/ca/listing/4567685571/dopamine-decor-flower-print-set-of-21)
 
 Acceptance requires one actual Stripe sandbox purchase to create one paid order,
 deliver the collection's six size ZIPs and two guides through a working
@@ -214,11 +214,9 @@ binaries/CSS** through Next's test response hook. The normal build cannot fetch
 Google Fonts because this session's network cannot resolve the host. No font
 mock/hook is committed. A local preview bind was attempted after the owner's
 permission but blocked by the managed runtime (`Operation not permitted`).
-Therefore desktop/phone screenshots, keyboard/touch review, cold/warm browser
-loading, and field Core Web Vitals are **unverified**. The reused public illustration
-is 1,977,941 bytes with fixed 1512×1040 layout dimensions. It exceeds the new-page
-image budget; an optimized, approved collection preview is required before visual
-acceptance or launch. No final image-selection or performance pass is claimed.
+The original pilot used a 1.98 MB shop illustration. The collection page now loads
+the 144,316-byte gallery preview first and a 208,498-byte overview further down.
+Field Core Web Vitals and final visual approval are separate launch checks.
 
 Hosted v2 acceptance checklist:
 

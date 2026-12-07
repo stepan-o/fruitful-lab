@@ -2,9 +2,9 @@
 export const pilotProduct = Object.freeze({
   id: "BW-030",
   slug: "dopamine-flower-print-set",
-  name: "A little more bloom, a lot more color.",
+  name: "Dopamine Decor Flower Prints · Set of 21",
   title: "Dopamine Decor Flower Print Set of 21",
-  description: "Twenty-one joyful botanical prints for a wall that feels like you. Playful flowers, bold color, and little reminders to make room for delight.",
+  description: "Printable wall art in six frame ratios, with a size guide and printing instructions.",
   amount: 1499,
   currency: "cad",
   designs: 21,

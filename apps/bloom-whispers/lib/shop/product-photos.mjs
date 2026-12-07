@@ -1,6 +1,6 @@
 const gallery = "/assets/shop/bw030-gallery";
 
-export const productPhotos = [
+export const dopaminePhotos = [
   {
     src: "/assets/shop/bw030-gallery-wall.webp",
     thumbnail: `${gallery}/thumb-living-room.webp`,
@@ -79,5 +79,13 @@ export const productPhotos = [
     thumbnail: `${gallery}/thumb-save-print-hang.webp`,
     alt: "Botanical Digital Prints for Your Space, with photographs showing how to save, print and hang the art",
     caption: "Save, print and hang",
+  },
+];
+
+export const spiderLilyPhotos = [
+  {
+    src: "/assets/shop/bw034-gallery-wall.webp",
+    thumbnail: "/assets/shop/bw034-gallery-wall.webp",
+    alt: "A framed spider lily with fine petals over an olive brushstroke on cream",
   },
 ];

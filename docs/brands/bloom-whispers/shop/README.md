@@ -3,7 +3,7 @@
 **Stripe test mode only.** User selected the existing website, Canadian Stripe
 account, and custom digital delivery. Etsy continues as a separate channel.
 
-## First product and acceptance
+## Test catalog and acceptance
 
 Pilot: BW-030, the existing 21-print Dopamine Decor flower collection, six print
 ratios. Copy and product identity come from the existing store working packet;
@@ -12,7 +12,9 @@ The shop serves the previews and thumbnails itself. The download and size guides
 shop-specific instructions and verified frame sizes. The 21-design overview also
 appears beside the gallery. The print-resolution files stay in private storage.
 
-[Public Etsy listing and gallery](https://www.etsy.com/ca/listing/4567685571/dopamine-decor-flower-print-set-of-21)
+[Public bundle listing and gallery](https://www.etsy.com/ca/listing/4567685571/dopamine-decor-flower-print-set-of-21)
+
+The catalog also includes the single Spider Lily Landscape Japandi print, BW-034, at a provisional CAD 5.49. The hero is the framed olive-brushstroke design on its [Etsy listing](https://www.etsy.com/ca/listing/4567536087/spider-lily-japandi-wall-art-red-flower). Public test orders for each product receive their own sample. The final Spider Lily buyer files still require verification.
 
 Acceptance requires one actual Stripe sandbox purchase to create one paid order,
 deliver the collection's six size ZIPs and two guides through a working
@@ -24,8 +26,8 @@ configuration or real email deliverability.
 ## Runtime and boundaries
 
 - Public Next static pages: `/shop/`, `/shop/dopamine-flower-print-set/`,
-  `/shop/order/`. The existing coming-soon `/shop` remains the default.
-- Build flag: `NEXT_PUBLIC_BLOOM_SHOP_PILOT=true` shows the pilot on `/shop`.
+  `/shop/spider-lily-landscape-japandi/` and `/shop/order/`. The existing coming-soon `/shop` remains the default.
+- Build flag: `NEXT_PUBLIC_BLOOM_SHOP_PILOT=true` shows both products in the catalog at `/shop`.
 - Server flag: `BLOOM_SHOP_PILOT_ENABLED=true` enables shop Functions. Both
   flags default off; missing infrastructure disables checkout.
 - `server/shop/` owns provider requests, payment validation, order persistence,
@@ -57,7 +59,7 @@ It uses the Stripe REST API with a pinned API version and no new runtime package
 3. In the existing Canadian Stripe account's test environment, create a
    one-time CAD 14.99 price for BW-030. Set its `price_*` ID in
    `BLOOM_SHOP_STRIPE_PRICE_BW030`. The server retrieves and verifies it before
-   opening checkout. Browser price/currency/quantity/redirect input is ignored.
+   opening checkout. For Spider Lily, Stripe test Checkout receives the price and product identity from the server catalog; the server verifies the returned line item and saves its exact Stripe price ID on the order. Browser price/currency/quantity/redirect input is ignored.
 4. Configure `STRIPE_SECRET_KEY` using a test key and register
    `https://PREVIEW-HOST/api/shop/webhook` for:
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
@@ -70,8 +72,9 @@ It uses the Stripe REST API with a pinned API version and no new runtime package
    dashboard; do not paste them into chat, Git, public build variables or logs.
 6. For delivery testing, set `BLOOM_SHOP_SAMPLE_FILES=true` and upload
    `commerce-fixtures/delivery-test.txt` to `pilot/v1/delivery-test.txt` in
-   the private bucket. Checkout and receipt clearly identify this sample.
-   The fixture is outside `public` and is not included in the static export.
+   the private bucket. Upload the separate 128-byte `commerce-fixtures/spider-lily-test.txt`
+   to `BW-034/sample/spider-lily-test.txt`. The product recorded on each paid order
+   determines its receipt, delivery email and eligible files. Both fixtures are outside `public`.
 7. Upload the eight approved files to the private bucket under `BW-030/v2/`.
    Each ZIP contains the same 21 designs at the indicated frame size. Keep a
    SHA-256 for each approved file and verify the uploaded bytes against it.
@@ -92,7 +95,7 @@ An order keeps its assigned file set. Legacy sample orders retain
 `pilot/v1/delivery-test.txt`. Legacy artwork orders retain the combined
 `BW-030/v1/print-files.zip` and both PDFs under `BW-030/v1/`. Keep these
 original objects available to existing buyers. Only an explicit
-`BLOOM_SHOP_SAMPLE_FILES=false` selects v2 for all new checkouts.
+`BLOOM_SHOP_SAMPLE_FILES=false` selects the v2 artwork set for new BW-030 checkouts. New BW-034 checkouts in artwork mode remain unavailable until the private Spider Lily files are verified and configured.
 
 ### Rehearse one private artwork order
 

@@ -1,4 +1,4 @@
-import { orderFilesVersion, pilotProduct } from "./catalog.mjs";
+import { orderFilesVersion, requireProduct } from "./catalog.mjs";
 import { ShopError, orderToken, sha256 } from "./security.mjs";
 import { claimDelivery, getOrder, query } from "./store.mjs";
 
@@ -16,14 +16,48 @@ export async function stripe(env, path, form, idempotencyKey) {
   return response.json();
 }
 
-export async function requirePrice(env) {
+// Existing bundle orders use a fixed sandbox price. Other catalog entries can supply
+// a one-time price directly from server-owned catalog data when their session is created.
+export function configuredPriceId(env, product) {
+  if (product.id !== "BW-030") return null;
   const id = env.BLOOM_SHOP_STRIPE_PRICE_BW030;
-  if (!/^price_[A-Za-z0-9]+$/.test(id || "")) throw new ShopError(503, "This collection is being prepared. Please check back soon.");
-  const price = await stripe(env, `prices/${id}`);
-  if (price.id !== id || price.livemode !== false || price.active !== true || price.type !== "one_time"
-    || price.currency !== pilotProduct.currency || price.unit_amount !== pilotProduct.amount || price.recurring)
-    throw new ShopError(503, "This collection is being prepared. Please check back soon.");
-  return price;
+  if (!/^price_[A-Za-z0-9]+$/.test(id || "")) throw new ShopError(503, "This product is being prepared. Please check back soon.");
+  return id;
+}
+
+export async function addSessionPrice(env, product, form) {
+  const id = configuredPriceId(env, product);
+  if (id) {
+    const price = await stripe(env, `prices/${id}`);
+    if (price.id !== id || price.livemode !== false || price.active !== true || price.type !== "one_time"
+      || price.currency !== product.currency || price.unit_amount !== product.amount || price.recurring)
+      throw new ShopError(503, "This product is being prepared. Please check back soon.");
+    form.set("line_items[0][price]", id);
+  } else {
+    form.set("line_items[0][price_data][currency]", product.currency);
+    form.set("line_items[0][price_data][unit_amount]", String(product.amount));
+    form.set("line_items[0][price_data][product_data][name]", product.title);
+    form.set("line_items[0][price_data][product_data][metadata][bloom_product_id]", product.id);
+    form.set("expand[]", "line_items.data.price.product");
+  }
+  return id;
+}
+
+export async function inlinePriceId(env, session, product) {
+  let items = session.line_items;
+  if (!items?.data?.[0]?.price?.product || typeof items.data[0].price.product === "string") {
+    // A Stripe response can omit expanded fields. Retrieve the line from this same
+    // session before returning its URL. Never create a second session as a fallback.
+    items = await stripe(env, `checkout/sessions/${session.id}/line_items?limit=1&expand[]=data.price.product`);
+  }
+  const line = items.data?.[0];
+  const price = line?.price;
+  if (items.has_more !== false || items.data?.length !== 1 || line?.quantity !== 1
+    || !/^price_[A-Za-z0-9]+$/.test(price?.id || "") || price.livemode !== false || price.type !== "one_time"
+    || price.currency !== product.currency || price.unit_amount !== product.amount
+    || price.product?.metadata?.bloom_product_id !== product.id)
+    throw new Error("Stripe returned an unexpected catalog item");
+  return price.id;
 }
 
 export async function receiptUrl(env, order) {
@@ -32,13 +66,14 @@ export async function receiptUrl(env, order) {
 }
 
 async function sendDelivery(env, order, kind) {
+  const product = requireProduct(order.product_id);
   if (kind === "email") {
     const url = await receiptUrl(env, order);
     await providerFetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", "Idempotency-Key": `bloom-shop-${order.id}` },
       body: JSON.stringify({ from: env.BLOOM_SHOP_EMAIL_FROM, to: [order.customer_email],
-        subject: "Your Bloom Whispers test download",
-        text: `Thank you for visiting Bloom Whispers.\n\nThis was a test checkout; no money was charged.\n\n${orderFilesVersion(order) === "sample" ? "Your sample delivery file" : pilotProduct.title}:\n${url}\n\nYour access link is valid for 30 days. Keep this email to return to your downloads. If you need help, reply to this email.\n\nBloom Whispers`,
+        subject: `Your Bloom Whispers test download — ${product.title}`,
+        text: `Thank you for visiting Bloom Whispers.\n\nThis was a test checkout; no money was charged.\n\n${product.title}${orderFilesVersion(order) === "sample" ? " (sample delivery)" : ""}:\n${url}\n\nYour access link is valid for 30 days. Keep this email to return to your downloads. If you need help, reply to this email.\n\nBloom Whispers`,
         reply_to: env.BLOOM_SHOP_SUPPORT_EMAIL || "hello@bloomwhispers.com" }),
     });
     return;
@@ -56,7 +91,7 @@ async function sendDelivery(env, order, kind) {
       events: [{ name: "purchase", params: { transaction_id: order.id, currency: order.currency.toUpperCase(), value: order.amount_subtotal / 100,
         tax: (order.amount_total - order.amount_subtotal) / 100, engagement_time_msec: 1,
         ...(attribution.ga_session_id ? { session_id: attribution.ga_session_id } : {}),
-        items: [{ item_id: pilotProduct.id, item_name: pilotProduct.title, price: order.amount_subtotal / 100, quantity: 1 }] } }],
+        items: [{ item_id: product.id, item_name: product.title, price: order.amount_subtotal / 100, quantity: 1 }] } }],
     }) });
     const result = await response.json();
     if (!Array.isArray(result.validationMessages) || result.validationMessages.length) throw new Error("Analytics validation failed");
@@ -67,12 +102,12 @@ async function sendDelivery(env, order, kind) {
     const response = await providerFetch(`https://api.pinterest.com/v5/ad_accounts/${env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID}/events?test=true`, {
       method: "POST", headers: { authorization: `Bearer ${env.BLOOM_SHOP_PINTEREST_TOKEN}`, "content-type": "application/json" },
       body: JSON.stringify({ data: [{ event_name: "checkout", action_source: "web", event_id: order.id,
-        event_time: order.paid_at, event_source_url: `${new URL(env.BLOOM_SHOP_ORIGIN).origin}/shop/${pilotProduct.slug}/`,
+        event_time: order.paid_at, event_source_url: `${new URL(env.BLOOM_SHOP_ORIGIN).origin}/shop/${product.slug}/`,
         user_data: { em: [await sha256(order.customer_email.trim().toLowerCase())],
           ...(attribution.epik ? { click_id: attribution.epik } : {}),
           ...(attribution.user_agent ? { client_user_agent: attribution.user_agent } : {}) },
         custom_data: { currency: order.currency.toUpperCase(), value: String(order.amount_subtotal / 100), order_id: order.id,
-          content_ids: [pilotProduct.id], num_items: 1 }, opt_out: false }] }),
+          content_ids: [product.id], num_items: 1 }, opt_out: false }] }),
     });
     const result = await response.json();
     if (result.num_events_received !== 1 || result.num_events_processed !== 1) throw new Error("Conversion validation failed");

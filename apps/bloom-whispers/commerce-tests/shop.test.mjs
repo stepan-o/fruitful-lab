@@ -12,6 +12,7 @@ import { hmacKey, orderToken, verifyToken } from "../server/shop/security.mjs";
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const ORIGIN = "https://shop-preview.example";
+const spiderSample = "Bloom Whispers shop test\nSpider Lily Landscape Japandi (BW-034)\nThis sample confirms delivery for this single-print test order.\n";
 const SECRET = "test-only-access-secret-32-characters-minimum";
 const helper = fileURLToPath(new URL("./sqlite-helper.py", import.meta.url));
 const migrationDirectory = fileURLToPath(new URL("../migrations/", import.meta.url));
@@ -56,7 +57,10 @@ class D1 {
 function setup(t, overrides = {}, schema = migrations) {
   const directory = mkdtempSync(join(tmpdir(), "bw-shop-test-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const files = new Map([["pilot/v1/delivery-test.txt", "A Bloom Whispers delivery test."]]);
+  const files = new Map([
+    ["pilot/v1/delivery-test.txt", "A Bloom Whispers delivery test."],
+    ["BW-034/sample/spider-lily-test.txt", spiderSample],
+  ]);
   function object(key) {
     const value = files.get(key);
     if (!value) return null;
@@ -85,26 +89,35 @@ function setup(t, overrides = {}, schema = migrations) {
     BLOOM_SHOP_STRIPE_PRICE_BW030: "price_BW030", RESEND_API_KEY: "re_example", BLOOM_SHOP_EMAIL_FROM: "Bloom Whispers <downloads@example.com>",
     ...overrides,
   };
-  const calls = []; let session; let sessionNumber = 0; let emailFailures = 0; let priceChanges = {}; let sessionChanges = {};
+  const calls = []; let session; let sessionNumber = 0; let emailFailures = 0; let priceChanges = {}; let sessionChanges = {}; let expandAtCreation = true;
   t.mock.method(globalThis, "fetch", async (url, options = {}) => {
     const target = String(url); calls.push({ url: target, options });
     if (target.endsWith("/prices/price_BW030")) return Response.json({ id: "price_BW030", active: true, livemode: false, type: "one_time", currency: "cad", unit_amount: 1499, ...priceChanges });
     if (target.endsWith("/checkout/sessions") && options.method === "POST") {
       const form = options.body;
       const suffix = ++sessionNumber === 1 ? "" : String(sessionNumber);
-      session = { id: "cs_test_pilot" + suffix, livemode: false, mode: "payment", payment_status: "paid", currency: "cad", amount_subtotal: 1499, amount_total: 1499,
+      const inline = form.has("line_items[0][price_data][unit_amount]");
+      const amount = inline ? Number(form.get("line_items[0][price_data][unit_amount]")) : 1499;
+      const price = inline
+        ? { id: `price_Inline${sessionNumber}`, type: "one_time", livemode: false, unit_amount: amount,
+          currency: form.get("line_items[0][price_data][currency]"),
+          product: { metadata: { bloom_product_id: form.get("line_items[0][price_data][product_data][metadata][bloom_product_id]") } }, ...priceChanges }
+        : { id: form.get("line_items[0][price]") };
+      session = { id: "cs_test_pilot" + suffix, livemode: false, mode: "payment", payment_status: "paid", currency: "cad", amount_subtotal: amount, amount_total: amount,
         client_reference_id: form.get("client_reference_id"), metadata: { bloom_order_id: form.get("metadata[bloom_order_id]"), bloom_product_id: form.get("metadata[bloom_product_id]") },
         payment_intent: "pi_pilot" + suffix, customer_details: { email: "buyer@example.com" },
-        line_items: { data: [{ quantity: 1, price: { id: "price_BW030" } }] } };
-      return Response.json({ id: session.id, livemode: false, url: "https://checkout.stripe.com/c/pay/" + session.id });
+        line_items: { data: [{ quantity: 1, price }], has_more: false } };
+      return Response.json({ id: session.id, livemode: false, url: "https://checkout.stripe.com/c/pay/" + session.id,
+        ...(expandAtCreation && form.has("expand[]") ? { line_items: session.line_items } : {}) });
     }
+    if (session && target.includes(`/checkout/sessions/${session.id}/line_items?`)) return Response.json(session.line_items);
     if (session && target.includes(`/checkout/sessions/${session.id}?`)) return Response.json({ ...session, ...sessionChanges });
     if (target === "https://api.resend.com/emails") { if (emailFailures-- > 0) return Response.json({ error: "temporary" }, { status: 503 }); return Response.json({ id: "email_pilot" }); }
     if (target.startsWith("https://www.google-analytics.com/debug/mp/collect")) return Response.json({ validationMessages: [] });
     if (target.includes("api.pinterest.com")) return Response.json({ num_events_received: 1, num_events_processed: 1 });
     throw new Error(`Unexpected provider URL: ${target}`);
   });
-  return { env, files, calls, get session() { return session; }, failEmail(count = 1) { emailFailures = count; }, changePrice(value) { priceChanges = value; }, changeSession(value) { sessionChanges = value; } };
+  return { env, files, calls, get session() { return session; }, omitExpandedLine() { expandAtCreation = false; }, failEmail(count = 1) { emailFailures = count; }, changePrice(value) { priceChanges = value; }, changeSession(value) { sessionChanges = value; } };
 }
 
 function post(path, body = {}, token) {
@@ -507,6 +520,79 @@ test("a private D1 grant changes one test order while other sample orders retain
   assert.equal((await getFile(f, owner.order, buyer.token, "prints-iso")).status, 401);
   const ownerEmail = f.calls.filter(call => call.url === "https://api.resend.com/emails").at(-1);
   assert.doesNotMatch(JSON.parse(ownerEmail.options.body).text, /your sample delivery file/i);
+});
+
+test("both products charge their catalog amounts and only deliver the purchased sample", async t => {
+  const f = setup(t, { BLOOM_SHOP_GA_MEASUREMENT_ID: "G-EXAMPLE", BLOOM_SHOP_GA_API_SECRET: "secret",
+    BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID: "123", BLOOM_SHOP_PINTEREST_TOKEN: "secret" });
+  const bundle = await start(f);
+  await webhook(await eventRequest(f.env), f.env);
+  const lily = await start(f, { productId: "BW-034", amount: 1, currency: "usd", measurementConsent: true });
+  const form = f.calls.filter(c => c.url.endsWith("/checkout/sessions")).at(-1).options.body;
+  assert.equal(form.get("line_items[0][price_data][product_data][name]"), "Spider Lily Landscape Japandi");
+  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "549");
+  assert.equal(form.get("line_items[0][price_data][currency]"), "cad");
+  assert.equal(new URL(form.get("cancel_url")).pathname, "/shop/spider-lily-landscape-japandi/");
+  assert.equal(lily.order.stripe_price_id, "price_Inline2");
+  assert.equal(bundle.order.stripe_price_id, "price_BW030");
+  assert.equal((await webhook(await eventRequest(f.env, "checkout.session.completed", { id: f.session.id }), f.env)).status, 200);
+  for (const [purchase, sample, other, amount, title] of [
+    [bundle, "sample", "spider-lily-sample", 1499, "Dopamine Decor Flower Print Set of 21"],
+    [lily, "spider-lily-sample", "sample", 549, "Spider Lily Landscape Japandi"],
+  ]) {
+    const { order, token } = purchase;
+    const receipt = await (await orderDetails(post("order", {}, token), f.env)).json();
+    assert.equal(receipt.productId, order.product_id);
+    assert.equal(receipt.status, "paid"); assert.equal(receipt.sampleFiles, true);
+    assert.equal(receipt.title, title); assert.equal(receipt.amount, amount);
+    assert.deepEqual(receipt.files.map(f => f.id), [sample]);
+    const email = f.calls.filter(c => c.url.includes("resend.com")).map(c => JSON.parse(c.options.body))
+      .find(email => email.text.includes(token));
+    assert.ok(email.subject.includes(title)); assert.ok(email.text.includes(title));
+    const file = await getFile(f, order, token, sample);
+    assert.equal(file.status, 200);
+    assert.equal(await file.text(), purchase === lily ? spiderSample : "A Bloom Whispers delivery test.");
+    assert.equal((await getFile(f, order, token, other)).status, 404);
+  }
+  assert.equal((await getFile(f, lily.order, bundle.token, "spider-lily-sample")).status, 401);
+  const google = JSON.parse(f.calls.find(c => c.url.includes("google-analytics")).options.body);
+  assert.equal(google.events[0].params.items[0].item_id, "BW-034");
+  const pin = JSON.parse(f.calls.find(c => c.url.includes("api.pinterest.com")).options.body);
+  assert.equal(pin.data[0].event_source_url, ORIGIN + "/shop/spider-lily-landscape-japandi/");
+  assert.deepEqual(pin.data[0].custom_data.content_ids, ["BW-034"]);
+});
+
+test("availability distinguishes staged samples, unverified artwork and unknown products", async t => {
+  const f = setup(t);
+  const lookup = id => availability(new Request(`${ORIGIN}/api/shop/availability?productId=${id}`), f.env);
+  assert.equal((await (await lookup("BW-034")).json()).productId, "BW-034");
+  assert.equal((await lookup("UNKNOWN")).status, 400);
+  f.files.delete("BW-034/sample/spider-lily-test.txt");
+  assert.equal((await lookup("BW-034")).status, 503);
+  assert.equal((await lookup("BW-030")).status, 200);
+  f.files.set("BW-034/sample/spider-lily-test.txt", spiderSample);
+  f.env.BLOOM_SHOP_SAMPLE_FILES = "false";
+  addVersionTwoFiles(f.files);
+  assert.equal((await lookup("BW-034")).status, 503);
+  assert.equal((await checkout(post("checkout", { productId: "BW-034" }), f.env)).status, 503);
+  assert.equal((await lookup("BW-030")).status, 200);
+  assert.equal(f.calls.length, 0);
+});
+
+test("an inline price must match the selected product and remain pinned for settlement", async t => {
+  const f = setup(t);
+  f.changePrice({ product: { metadata: { bloom_product_id: "BW-030" } } });
+  assert.equal((await checkout(post("checkout", { productId: "BW-034" }), f.env)).status, 503);
+  f.changePrice({ unit_amount: 1 });
+  assert.equal((await checkout(post("checkout", { productId: "BW-034" }), f.env)).status, 503);
+  f.changePrice({});
+  f.omitExpandedLine();
+  const { order } = await start(f, { productId: "BW-034" });
+  assert.ok(f.calls.some(c => c.url.includes(`${f.session.id}/line_items?`)));
+  f.changeSession({ line_items: { data: [{ quantity: 1, price: { id: "price_BW030" } }] } });
+  assert.equal((await webhook(await eventRequest(f.env, "checkout.session.completed", { id: f.session.id }), f.env)).status, 400);
+  assert.equal((await getOrder(f.env, order.id)).status, "pending");
+  assert.equal(f.calls.some(c => c.url.includes("resend.com")), false);
 });
 
 test("checkout throttling stops repeated attempts before additional provider requests", async t => {

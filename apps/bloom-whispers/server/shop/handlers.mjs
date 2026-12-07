@@ -1,8 +1,8 @@
-import { checkoutFilesVersion, filesFor, orderFilesVersion, pilotProduct, requireFiles } from "./catalog.mjs";
+import { checkoutFilesVersion, filesFor, orderFilesVersion, requireFiles, requireProduct } from "./catalog.mjs";
 import { fileResponse } from "./file-response.mjs";
 import { config, guard, json, limitedText, orderToken, readJson, requireMethod, requireOrigin, sha256, ShopError, verifyStripe, verifyToken } from "./security.mjs";
 import { confirmOrder, createOrder, getOrder, query, recordRefund } from "./store.mjs";
-import { flushDeliveries, receiptUrl, requirePrice, stripe } from "./providers.mjs";
+import { addSessionPrice, configuredPriceId, flushDeliveries, inlinePriceId, receiptUrl, stripe } from "./providers.mjs";
 
 function requireEmail(env) {
   if (!env.RESEND_API_KEY?.startsWith("re_") || !env.BLOOM_SHOP_EMAIL_FROM || /[\r\n]/.test(env.BLOOM_SHOP_EMAIL_FROM))
@@ -32,10 +32,11 @@ async function limitCheckout(request, env) {
 export function availability(request, env) {
   return guard(async () => {
     requireMethod(request, "GET"); config(env); requireEmail(env);
-    if (!/^price_[A-Za-z0-9]+$/.test(env.BLOOM_SHOP_STRIPE_PRICE_BW030 || "")) throw new ShopError(503, "Checkout is being prepared. Please try again later.");
-    const version = checkoutFilesVersion(env);
-    await requireFiles(env, version);
-    return json({ ok: true, mode: "test", sampleFiles: version === "sample", productId: pilotProduct.id });
+    const product = requireProduct(new URL(request.url).searchParams.get("productId") ?? "BW-030");
+    configuredPriceId(env, product);
+    const version = checkoutFilesVersion(env, product.id);
+    await requireFiles(env, product.id, version);
+    return json({ ok: true, mode: "test", sampleFiles: version === "sample", productId: product.id });
   });
 }
 
@@ -43,22 +44,29 @@ export function checkout(request, env) {
   return guard(async () => {
     requireMethod(request, "POST"); const { origin } = config(env); requireOrigin(request, origin);
     const body = await readJson(request);
-    if (body.productId !== pilotProduct.id) throw new ShopError(400, "Please choose an available collection.");
+    const product = requireProduct(body.productId);
     await limitCheckout(request, env);
     // Prices, currency, quantities and redirect destinations are never accepted from the browser.
-    const version = checkoutFilesVersion(env);
-    requireEmail(env); await requireFiles(env, version); const price = await requirePrice(env);
+    const version = checkoutFilesVersion(env, product.id);
+    requireEmail(env); await requireFiles(env, product.id, version);
+    const form = new URLSearchParams({ mode: "payment", "line_items[0][quantity]": "1" });
+    const fixedPriceId = await addSessionPrice(env, product, form);
     const now = Math.floor(Date.now() / 1000);
-    const order = { id: crypto.randomUUID(), product_id: pilotProduct.id, stripe_price_id: price.id,
-      amount_subtotal: pilotProduct.amount, currency: pilotProduct.currency, sample_files: version === "sample" ? 1 : 0,
+    const order = { id: crypto.randomUUID(), product_id: product.id, stripe_price_id: fixedPriceId ?? "",
+      amount_subtotal: product.amount, currency: product.currency, sample_files: version === "sample" ? 1 : 0,
       files_version: version,
       attribution_json: JSON.stringify(attributionFrom(body, request)), created_at: now, access_expires_at: now + 30 * 86400 };
     await createOrder(env, order);
-    const form = new URLSearchParams({ mode: "payment", "line_items[0][price]": price.id, "line_items[0][quantity]": "1",
-      client_reference_id: order.id, "metadata[bloom_order_id]": order.id, "metadata[bloom_product_id]": pilotProduct.id,
-      success_url: await receiptUrl(env, order), cancel_url: `${origin}/shop/${pilotProduct.slug}/?checkout=cancelled`,
-      billing_address_collection: "required", expires_at: String(now + 1800),
-      "custom_text[submit][message]": order.sample_files ? "Test checkout only. Your download contains a sample file, not the artwork collection." : "Test checkout only. No money will be charged." });
+    form.set("client_reference_id", order.id);
+    form.set("metadata[bloom_order_id]", order.id);
+    form.set("metadata[bloom_product_id]", product.id);
+    form.set("success_url", await receiptUrl(env, order));
+    form.set("cancel_url", `${origin}/shop/${product.slug}/?checkout=cancelled`);
+    form.set("billing_address_collection", "required");
+    form.set("expires_at", String(now + 1800));
+    form.set("custom_text[submit][message]", order.sample_files
+      ? "Test checkout only. Your download contains a sample file, not the artwork collection."
+      : "Test checkout only. No money will be charged.");
     if (env.BLOOM_SHOP_AUTOMATIC_TAX === "true") form.set("automatic_tax[enabled]", "true");
     let session;
     try {
@@ -66,7 +74,9 @@ export function checkout(request, env) {
       if (session.livemode !== false || !/^cs_test_[A-Za-z0-9]+$/.test(session.id || "")) throw new Error("Invalid test session");
       const url = new URL(session.url);
       if (url.origin !== "https://checkout.stripe.com") throw new Error("Invalid checkout destination");
-      await query(env, "UPDATE shop_orders SET stripe_session_id=?1 WHERE id=?2 AND status='pending'", session.id, order.id).run();
+      const priceId = fixedPriceId ?? await inlinePriceId(env, session, product);
+      await query(env, "UPDATE shop_orders SET stripe_session_id=?1, stripe_price_id=?2 WHERE id=?3 AND status='pending'",
+        session.id, priceId, order.id).run();
       return json({ ok: true, url: url.toString(), mode: "test" });
     } catch {
       await query(env, "UPDATE shop_orders SET status='failed' WHERE id=?1 AND status='pending'", order.id).run();
@@ -145,10 +155,10 @@ export function orderDetails(request, env) {
     const headers = { "set-cookie": `${cookieName(order.id)}=${token}; Path=/api/shop; HttpOnly; Secure; SameSite=Strict; Max-Age=1800` };
     const email = await query(env, "SELECT state FROM shop_deliveries WHERE order_id=?1 AND kind='email'", order.id).first();
     const version = orderFilesVersion(order);
-    const files = order.status === "paid" ? filesFor(version).map(({ id, label, kind, ratio, frameSizes, bytes }) => ({
+    const files = order.status === "paid" ? filesFor(order.product_id, version).map(({ id, label, kind, ratio, frameSizes, bytes }) => ({
       id, label, kind, ratio, frameSizes, bytes, url: `/api/shop/download?order=${order.id}&file=${id}`,
     })) : [];
-    return json({ ok: true, orderId: order.id, status: order.status, title: pilotProduct.title,
+    return json({ ok: true, orderId: order.id, status: order.status, productId: order.product_id, title: requireProduct(order.product_id).title,
       sampleFiles: version === "sample", filesVersion: version, amount: order.amount_total, currency: order.currency,
       emailSent: email?.state === "sent", files }, 200, headers);
   });
@@ -161,7 +171,7 @@ export async function download(request, env) {
     const url = new URL(request.url);
     const order = await authorizedOrder(request, env, url.searchParams.get("order"));
     if (order.status !== "paid") throw new ShopError(403, "Downloads are available for paid orders only.");
-    const file = filesFor(orderFilesVersion(order)).find(item => item.id === url.searchParams.get("file"));
+    const file = filesFor(order.product_id, orderFilesVersion(order)).find(item => item.id === url.searchParams.get("file"));
     if (!file) throw new ShopError(404, "We couldn't find that file.");
     return fileResponse(request, env.BLOOM_SHOP_FILES, file);
   });

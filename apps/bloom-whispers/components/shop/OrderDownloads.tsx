@@ -14,7 +14,7 @@ type SizeDownload = Download & (
   | { kind: "guide"; bytes: number }
 );
 type Order = {
-  orderId: string; status: string; title: string; sampleFiles: boolean;
+  orderId: string; productId?: string; status: string; title: string; sampleFiles: boolean;
   amount: number; currency: string; emailSent: boolean;
 } & (
   | { filesVersion: "v2"; files: SizeDownload[] }
@@ -105,7 +105,9 @@ export function OrderDownloads() {
     finally { setRetrying(false); }
   }
 
-  const byFrameSize = order?.status === "paid" && order.filesVersion === "v2";
+  // Receipts issued before multi-product support have no product ID and belong to the bundle.
+  const byFrameSize = order?.status === "paid" && order.filesVersion === "v2"
+    && (order.productId === undefined || order.productId === "BW-030");
   const downloadsHeading = byFrameSize ? "What size is your frame?" : "Your downloads are here.";
 
   return <article className={byFrameSize ? `${styles.receipt} ${styles.sizeReceipt}` : styles.receipt}>
@@ -115,10 +117,10 @@ export function OrderDownloads() {
     {order?.status === "paid" && <>
       {!byFrameSize && <p>{order.title}</p>}
       <p>Test order · {formatPrice(order.amount, order.currency)} · No money charged.</p>
-      {order.sampleFiles && <p className={styles.testNote}>This order contains a sample file for testing delivery, rather than the artwork collection.</p>}
-      {order.filesVersion === "v2" ? <FrameDownloads files={order.files} /> :
+      {order.sampleFiles && <p className={styles.testNote}>This order contains a sample file for testing delivery.</p>}
+      {byFrameSize ? <FrameDownloads files={order.files} /> :
         <ul className={styles.downloads}>{order.files.map(file => <li key={file.id}><a href={file.url} download>{file.label}<span aria-hidden="true">↓</span></a></li>)}</ul>}
-      {order.filesVersion === "v2" && checkDownloads && <DownloadCheck orderId={order.orderId} files={order.files} />}
+      {byFrameSize && checkDownloads && <DownloadCheck orderId={order.orderId} files={order.files} />}
       <p>{order.emailSent ? "We’ve also emailed your access link. Keep it to return to these files for 30 days." : "Your files are ready. Your download email is still being delivered."}</p>
       {!order.emailSent && <button disabled={retrying} onClick={retryEmail}>{retrying ? "Retrying…" : "Retry download email"}</button>}
     </>}

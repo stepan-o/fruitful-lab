@@ -1,4 +1,11 @@
 .page { margin: 0 auto; max-width: 1280px; padding: 44px 40px 90px; }
+.catalogTitle { color: var(--deep-plum); font-size: clamp(2.3rem, 4.2vw, 4.2rem); margin: 0 0 24px; }
+.catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 24px; list-style: none; margin: 0; padding: 0; }
+.catalogCard { display: block; color: var(--night-garden); }
+.catalogCard img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.catalogCard h2 { font-size: 1.45rem; line-height: 1.2; margin: 12px 0 4px; }
+.catalogCard:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
+.catalogCard p { font-size: .94rem; margin: 0; }
 .intro { color: var(--muted); font-size: .78rem; margin-bottom: 35px; }
 .intro a { color: var(--night-garden); text-decoration: underline; text-underline-offset: 4px; }
 .product { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "art details" "art overview" "art purchase"; grid-template-rows: auto auto 1fr; column-gap: clamp(32px, 5vw, 72px); }

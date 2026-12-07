@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { checkoutAttribution } from "@/lib/shop/browser";
-import { pilotProduct } from "@/lib/shop/catalog.mjs";
 import styles from "./Shop.module.css";
 
-export function CheckoutButton() {
+export function CheckoutButton({ productId }: { productId: string }) {
   const [availability, setAvailability] = useState<{ ready: boolean; sampleFiles?: boolean; message?: string }>({ ready: false });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -14,20 +13,20 @@ export function CheckoutButton() {
   const [error, setError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/shop/availability", { signal: controller.signal, cache: "no-store" })
+    fetch(`/api/shop/availability?productId=${encodeURIComponent(productId)}`, { signal: controller.signal, cache: "no-store" })
       .then(async response => {
         const data = await response.json();
-        if (!controller.signal.aborted) setAvailability({ ready: response.ok && data.ok === true && data.mode === "test", sampleFiles: data.sampleFiles, message: data.message });
+        if (!controller.signal.aborted) setAvailability({ ready: response.ok && data.ok === true && data.mode === "test" && data.productId === productId, sampleFiles: data.sampleFiles, message: data.message });
       }).catch(() => { if (!controller.signal.aborted) setAvailability({ ready: false, message: "Checkout is being prepared. Please check back soon." }); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, []);
+  }, [productId]);
 
   async function startCheckout() {
     setBusy(true); setError("");
     try {
       const response = await fetch("/api/shop/checkout", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ productId: pilotProduct.id, measurementConsent: consent, attribution: checkoutAttribution(consent) }) });
+        body: JSON.stringify({ productId, measurementConsent: consent, attribution: checkoutAttribution(consent) }) });
       const data = await response.json();
       if (!response.ok || !data.ok || data.mode !== "test") throw new Error(data.message || "We couldn't open checkout. Please try again.");
       const url = new URL(data.url);

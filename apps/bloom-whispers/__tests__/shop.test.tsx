@@ -1,4 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import ShopPage from "@/app/shop/page";
+import { generateStaticParams, generateMetadata } from "@/app/shop/[slug]/page";
+import { products, getProductById } from "@/lib/shop/catalog.mjs";
 import { CheckoutButton } from "@/components/shop/CheckoutButton";
 import { OrderDownloads } from "@/components/shop/OrderDownloads";
 import { ProductGallery } from "@/components/shop/ProductGallery";
@@ -6,11 +9,52 @@ import { ProductPage } from "@/components/shop/ProductPage";
 
 function reply(ok: boolean, data: object) { return { ok, json: async () => data } as Response; }
 const originalFetch = global.fetch;
+const pilotFlag = process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
 beforeEach(() => { window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/"); });
-afterEach(() => { global.fetch = originalFetch; jest.restoreAllMocks(); });
+afterEach(() => {
+  global.fetch = originalFetch;
+  if (pilotFlag === undefined) delete process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
+  else process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = pilotFlag;
+  jest.restoreAllMocks();
+});
+
+it("lists each product with its price and its own statically exported route", async () => {
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "true";
+  render(<ShopPage />);
+  const links = within(screen.getByRole("list", { name: "Printable wall art" })).getAllByRole("link");
+  expect(links).toHaveLength(2);
+  expect(generateStaticParams()).toEqual(products.map(({ slug }) => ({ slug })));
+  for (const product of products) {
+    const link = screen.getByRole("heading", { name: product.name }).closest("a");
+    expect(link?.getAttribute("href")?.replace(/\/$/, "")).toBe(`/shop/${product.slug}`);
+    expect(link).toHaveTextContent(product.id === "BW-034" ? "CAD 5.49" : "CAD 14.99");
+    const metadata = await generateMetadata({ params: Promise.resolve({ slug: product.slug }) });
+    expect(metadata.title).toBe(product.title);
+    expect(metadata.alternates?.canonical).toBe(`/shop/${product.slug}/`);
+  }
+});
+
+it("keeps the shop waitlist when the pilot is disabled", () => {
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "false";
+  render(<ShopPage />);
+  expect(screen.getByRole("heading", { name: "Something beautiful is growing" })).toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "Printable wall art" })).not.toBeInTheDocument();
+  expect(generateStaticParams()).toEqual([{ slug: "dopamine-flower-print-set" }]);
+});
+
+it("gives the single print its own gallery, price and description", () => {
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "false";
+  render(<ProductPage product={getProductById("BW-034")!} />);
+  expect(screen.getByRole("heading", { name: "Spider Lily Landscape Japandi" })).toBeInTheDocument();
+  expect(screen.getByRole("img")).toHaveAttribute("src", "/assets/shop/bw034-gallery-wall.webp");
+  expect(screen.getByText("CAD 5.49")).toBeInTheDocument();
+  expect(screen.queryByText(/all 21/i)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /test checkout/i })).not.toBeInTheDocument();
+});
 
 it("shows the gallery and all 21 designs in the product description before the price", () => {
-  render(<ProductPage />);
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "false";
+  render(<ProductPage product={getProductById("BW-030")!} />);
   const description = within(screen.getByRole("region", { name: "Dopamine Decor Flower Prints · Set of 21" }));
   const gallery = description.getByRole("region", { name: "Product photos" });
   expect(within(gallery).getByRole("img")).toHaveAttribute("src", "/assets/shop/bw030-gallery-wall.webp");
@@ -62,30 +106,31 @@ it("lets shoppers see every gallery photo with the buttons or keyboard", () => {
 
 it("keeps checkout disabled when required setup is unavailable", async () => {
   global.fetch = jest.fn().mockResolvedValue(reply(false, { message: "Checkout is being prepared." }));
-  render(<CheckoutButton />);
+  render(<CheckoutButton productId="BW-030" />);
   expect(await screen.findByRole("button", { name: "Coming soon" })).toBeDisabled();
   expect(screen.getByRole("status")).toHaveTextContent("Checkout is being prepared.");
 });
 
-it("allows checkout with measurement declined and surfaces a recoverable payment error", async () => {
-  const fetchMock = jest.fn().mockResolvedValueOnce(reply(true, { ok: true, mode: "test" }))
+it.each(["BW-030", "BW-034"])("checks availability and starts checkout for %s when measurement is declined", async (productId) => {
+  const fetchMock = jest.fn().mockResolvedValueOnce(reply(true, { ok: true, mode: "test", productId }))
     .mockResolvedValueOnce(reply(false, { message: "Please try checkout again." }));
   global.fetch = fetchMock;
-  render(<CheckoutButton />);
+  render(<CheckoutButton productId={productId} />);
   const button = await screen.findByRole("button", { name: "Try test checkout →" });
+  expect(fetchMock.mock.calls[0][0]).toBe(`/api/shop/availability?productId=${productId}`);
   expect(screen.getByRole("checkbox")).not.toBeChecked();
   fireEvent.click(button);
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Please try checkout again."));
-  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ productId: "BW-030", measurementConsent: false, attribution: {} });
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ productId, measurementConsent: false, attribution: {} });
   expect(button).toBeEnabled();
 });
 
 it("includes landing-page attribution only after an explicit opt-in", async () => {
   window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/?utm_source=pinterest&gclid=click123");
-  const fetchMock = jest.fn().mockResolvedValueOnce(reply(true, { ok: true, mode: "test", sampleFiles: true }))
+  const fetchMock = jest.fn().mockResolvedValueOnce(reply(true, { ok: true, mode: "test", productId: "BW-030", sampleFiles: true }))
     .mockResolvedValueOnce(reply(false, { message: "Checkout is being prepared." }));
   global.fetch = fetchMock;
-  render(<CheckoutButton />);
+  render(<CheckoutButton productId="BW-030" />);
   await screen.findByRole("button", { name: "Try test checkout →" });
   fireEvent.click(screen.getByRole("checkbox")); fireEvent.click(screen.getByRole("button"));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
@@ -160,4 +205,18 @@ it.each([
   expect(await screen.findByRole("link", { name: label })).toHaveAttribute("href", "/original-file");
   expect(screen.getByRole("button", { name: "Retry download email" })).toBeEnabled();
   expect(screen.queryByRole("heading", { name: "What size is your frame?" })).not.toBeInTheDocument();
+});
+
+it("shows only the single-print download links on a Spider Lily receipt", async () => {
+  window.history.replaceState(null, "", "/shop/order/?order=order456");
+  global.fetch = jest.fn().mockResolvedValue(reply(true, {
+    ok: true, orderId: "order456", productId: "BW-034", title: "Spider Lily Landscape Japandi",
+    status: "paid", filesVersion: "sample", amount: 549, currency: "cad", emailSent: true, sampleFiles: true,
+    files: [{ id: "spider-sample", label: "Spider Lily sample", url: "/sample-spider" }],
+  }));
+  render(<OrderDownloads />);
+  expect(await screen.findByRole("link", { name: /Spider Lily sample/ })).toHaveAttribute("href", "/sample-spider");
+  expect(screen.getByText("Spider Lily Landscape Japandi")).toBeInTheDocument();
+  expect(screen.getByText(/CAD\s+5\.49/)).toBeInTheDocument();
+  expect(screen.queryByText(/all 21 prints|what size is your frame/i)).not.toBeInTheDocument();
 });

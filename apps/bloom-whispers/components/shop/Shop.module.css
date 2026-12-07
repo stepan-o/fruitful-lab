@@ -1,7 +1,7 @@
 .page { margin: 0 auto; max-width: 1280px; padding: 44px 40px 90px; }
 .intro { color: var(--muted); font-size: .78rem; margin-bottom: 35px; }
 .intro a { color: var(--night-garden); text-decoration: underline; text-underline-offset: 4px; }
-.product { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "art details" "art purchase"; grid-template-rows: auto 1fr; column-gap: clamp(32px, 5vw, 72px); }
+.product { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "art details" "art overview" "art purchase"; grid-template-rows: auto auto 1fr; column-gap: clamp(32px, 5vw, 72px); }
 .artwork { grid-area: art; align-self: start; margin: 0; border-radius: 6px; overflow: hidden; }
 .artwork img, .overview img { width: 100%; height: auto; }
 .details { grid-area: details; min-width: 0; padding-top: clamp(0px, 1.5vw, 20px); }
@@ -23,15 +23,15 @@
 .buyButton:focus-visible, .page a:focus-visible, .consent input:focus-visible { outline: 3px solid var(--leaf-sage); outline-offset: 4px; }
 .status { min-height: 24px; font-size: .76rem; color: var(--deep-plum); margin: 8px 0; }
 .included { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px clamp(32px, 5vw, 72px); border-top: 1px solid var(--cream-line); margin-top: 56px; padding-top: 32px; }
-.included h2 { grid-column: 1 / -1; font-size: clamp(1.9rem, 3.3vw, 2.7rem); color: var(--deep-plum); }
-.included h3 { color: var(--night-garden); font-size: 1.55rem; }
+.included h2 { color: var(--night-garden); font-size: 1.55rem; }
+.included p { margin: 8px 0 14px; }
 .included p, .included a { font-size: .9rem; line-height: 1.7; }
 .included a { color: var(--night-garden); text-decoration: underline; text-underline-offset: 3px; }
-.overview { align-self: start; aspect-ratio: 1.6; overflow: hidden; border-radius: 6px; margin: 0; }
+.overview { grid-area: overview; width: min(100%, 416px); margin: 16px 0 0; }
+.overview figcaption { color: var(--night-garden); font-size: .92rem; font-weight: 600; margin-bottom: 5px; }
+.overviewCrop { aspect-ratio: 1.6; overflow: hidden; border-radius: 6px; }
 /* The public listing image places its full art grid below the title and above the Etsy instructions. */
 .overview img { display: block; transform: translateY(-24.5%); }
-.instructions h3:not(:first-child) { margin-top: 24px; }
-.instructions p { margin: 8px 0 14px; }
 .receipt { max-width: 700px; margin: 0 auto; padding: 70px 24px 100px; min-height: 60vh; }
 .receipt h1 { color: var(--deep-plum); font-size: clamp(2.6rem, 8vw, 4rem); }
 .receipt p { font-size: .92rem; }
@@ -54,9 +54,11 @@
 .guideLinks { display: flex; flex-wrap: wrap; gap: 2px 24px; }
 .guideLinks a { align-items: center; color: var(--night-garden); display: inline-flex; font-size: .9rem; gap: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 @media(max-width: 760px) {
-  .page { padding: 26px 20px 60px; }
-  .intro { margin-bottom: 24px; }
-  .product { grid-template-columns: minmax(0, 1fr); grid-template-areas: "details" "art" "purchase"; grid-template-rows: auto; row-gap: 18px; }
+  .page { padding: 16px 20px 60px; }
+  .intro { margin-bottom: 12px; }
+  .product { grid-template-columns: minmax(0, 1fr); grid-template-areas: "details" "art" "overview" "purchase"; grid-template-rows: auto; row-gap: 12px; }
+  .artwork { width: min(100%, 64vw, 360px); justify-self: center; }
+  .overview { width: 100%; margin: 0; }
   .details { padding-top: 0; }
   .details h1 { margin: 6px 0 8px; font-size: clamp(2rem, 6.8vw, 2.8rem); }
   .description { font-size: .93rem; }

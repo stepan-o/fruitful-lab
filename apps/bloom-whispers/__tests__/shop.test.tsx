@@ -1,11 +1,24 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { CheckoutButton } from "@/components/shop/CheckoutButton";
 import { OrderDownloads } from "@/components/shop/OrderDownloads";
+import { ProductPage } from "@/components/shop/ProductPage";
 
 function reply(ok: boolean, data: object) { return { ok, json: async () => data } as Response; }
 const originalFetch = global.fetch;
 beforeEach(() => { window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/"); });
 afterEach(() => { global.fetch = originalFetch; jest.restoreAllMocks(); });
+
+it("shows both collection pictures in the product description before the price", () => {
+  render(<ProductPage />);
+  const description = within(screen.getByRole("region", { name: "Dopamine Decor Flower Prints · Set of 21" }));
+  const photos = description.getAllByRole("img");
+  expect(photos.map(photo => photo.getAttribute("src"))).toEqual([
+    "/assets/shop/bw030-gallery-wall.webp",
+    "/assets/shop/bw030-all-21.webp",
+  ]);
+  expect(photos[1].compareDocumentPosition(description.getByText("Provisional preview price")))
+    .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
 
 it("keeps checkout disabled when required setup is unavailable", async () => {
   global.fetch = jest.fn().mockResolvedValue(reply(false, { message: "Checkout is being prepared." }));

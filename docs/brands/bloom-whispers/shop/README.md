@@ -214,8 +214,8 @@ binaries/CSS** through Next's test response hook. The normal build cannot fetch
 Google Fonts because this session's network cannot resolve the host. No font
 mock/hook is committed. A local preview bind was attempted after the owner's
 permission but blocked by the managed runtime (`Operation not permitted`).
-The original pilot used a 1.98 MB shop illustration. The collection page now loads
-the 144,316-byte gallery preview first and a 208,498-byte overview further down.
+The original pilot used a 1.98 MB shop illustration. The product description now
+shows the 144,316-byte room photo and the 208,498-byte collection overview together before checkout.
 Field Core Web Vitals and final visual approval are separate launch checks.
 
 Hosted v2 acceptance checklist:

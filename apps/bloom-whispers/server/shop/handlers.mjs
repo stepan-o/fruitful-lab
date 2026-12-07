@@ -1,4 +1,5 @@
-import { checkoutFilesVersion, filesFor, matchesFile, orderFilesVersion, pilotProduct, requireFiles } from "./catalog.mjs";
+import { checkoutFilesVersion, filesFor, orderFilesVersion, pilotProduct, requireFiles } from "./catalog.mjs";
+import { fileResponse } from "./file-response.mjs";
 import { config, guard, json, limitedText, orderToken, readJson, requireMethod, requireOrigin, sha256, ShopError, verifyStripe, verifyToken } from "./security.mjs";
 import { confirmOrder, createOrder, getOrder, query, recordRefund } from "./store.mjs";
 import { flushDeliveries, receiptUrl, requirePrice, stripe } from "./providers.mjs";
@@ -153,23 +154,19 @@ export function orderDetails(request, env) {
   });
 }
 
-export function download(request, env) {
-  return guard(async () => {
-    requireMethod(request, "GET"); config(env);
+export async function download(request, env) {
+  const response = await guard(async () => {
+    if (request.method !== "HEAD") requireMethod(request, "GET");
+    config(env);
     const url = new URL(request.url);
     const order = await authorizedOrder(request, env, url.searchParams.get("order"));
     if (order.status !== "paid") throw new ShopError(403, "Downloads are available for paid orders only.");
     const file = filesFor(orderFilesVersion(order)).find(item => item.id === url.searchParams.get("file"));
     if (!file) throw new ShopError(404, "We couldn't find that file.");
-    const object = await env.BLOOM_SHOP_FILES.get(file.key);
-    if (!matchesFile(object, file)) {
-      await object?.body?.cancel?.();
-      throw new ShopError(503, "Your file is temporarily unavailable. Please contact us for help.");
-    }
-    return new Response(object.body, { headers: { "content-type": file.contentType, "content-length": String(object.size),
-      "content-disposition": `attachment; filename="${file.name}"`, "cache-control": "private, no-store",
-      "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "cross-origin-resource-policy": "same-origin" } });
+    return fileResponse(request, env.BLOOM_SHOP_FILES, file);
   });
+  // HEAD also suppresses the JSON body of an authorization or storage error.
+  return request.method === "HEAD" && response.body ? new Response(null, response) : response;
 }
 
 export function retryDelivery(request, env) {

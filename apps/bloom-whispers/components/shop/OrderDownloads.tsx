@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { formatPrice } from "@/lib/shop/catalog.mjs";
 import styles from "./Shop.module.css";
+
+const DownloadCheck = dynamic(() => import("./DownloadCheck").then(module => module.DownloadCheck));
 
 type Download = { id: string; label: string; url: string };
 type SizeDownload = Download & (
@@ -47,10 +50,21 @@ export function OrderDownloads() {
   const [order, setOrder] = useState<Order | null>(null);
   const [message, setMessage] = useState("Finding your downloads…");
   const [retrying, setRetrying] = useState(false);
+  const [checkDownloads, setCheckDownloads] = useState(false);
+  const receiptEntry = useRef<{ access: string | null; order: string; check: boolean } | null>(null);
   useEffect(() => {
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout>; let attempts = 0;
-    const access = new URLSearchParams(window.location.hash.slice(1)).get("access");
-    let orderId = new URLSearchParams(window.location.search).get("order") || "";
+    // Remember the original entry across React's development effect re-run.
+    if (!receiptEntry.current) {
+      const query = new URLSearchParams(window.location.search);
+      receiptEntry.current = {
+        access: new URLSearchParams(window.location.hash.slice(1)).get("access"),
+        order: query.get("order") || "",
+        check: window.location.origin === "https://bloom-whispers-shop-pilot.pages.dev" && query.get("check") === "downloads",
+      };
+    }
+    const { access, check } = receiptEntry.current;
+    let orderId = receiptEntry.current.order;
     // Receipt tokens never enter localStorage, analytics, API URLs, or the DOM.
     window.history.replaceState(null, "", `/shop/order/${orderId ? `?order=${encodeURIComponent(orderId)}` : ""}`);
     async function loadOrder() {
@@ -62,8 +76,10 @@ export function OrderDownloads() {
         if (!response.ok || !data.ok) throw new Error(data.message || "We couldn't open your downloads.");
         if (controller.signal.aborted) return;
         orderId = data.orderId;
+        receiptEntry.current = { access: null, order: orderId, check };
         window.history.replaceState(null, "", `/shop/order/?order=${encodeURIComponent(orderId)}`);
         setOrder(data);
+        setCheckDownloads(check);
         if (data.status === "pending" && attempts++ < 10) { setMessage("Your payment is being confirmed. Your downloads will appear here shortly."); timer = setTimeout(loadOrder, 2000); }
         else if (data.status === "pending") setMessage("Payment confirmation is taking a little longer. Please check your download email or refresh this page shortly.");
         else if (data.status === "refunded") setMessage("This order was refunded. Its download access has been closed.");
@@ -102,6 +118,7 @@ export function OrderDownloads() {
       {order.sampleFiles && <p className={styles.testNote}>This order contains a sample file for testing delivery, rather than the artwork collection.</p>}
       {order.filesVersion === "v2" ? <FrameDownloads files={order.files} /> :
         <ul className={styles.downloads}>{order.files.map(file => <li key={file.id}><a href={file.url} download>{file.label}<span aria-hidden="true">↓</span></a></li>)}</ul>}
+      {order.filesVersion === "v2" && checkDownloads && <DownloadCheck orderId={order.orderId} files={order.files} />}
       <p>{order.emailSent ? "We’ve also emailed your access link. Keep it to return to these files for 30 days." : "Your files are ready. Your download email is still being delivered."}</p>
       {!order.emailSent && <button disabled={retrying} onClick={retryEmail}>{retrying ? "Retrying…" : "Retry download email"}</button>}
     </>}

@@ -119,6 +119,18 @@ original objects available to existing buyers. Only an explicit
    After the download checks, a full sandbox refund should close access for
    that order. Keep the preview in sample mode throughout.
 
+### Check the hosted files over a slow connection
+
+Open the paid v2 receipt on `bloom-whispers-shop-pilot.pages.dev`. Once the
+receipt shows the six frame sizes and its address ends in `?order=…`, append
+`&check=downloads` to that address and load it. The extra parameter disappears
+after loading. The private check uses the receipt's existing session.
+
+Compare the displayed SHA-256 values with the same bytes from the approved files.
+The check reads the first 4 KiB and last 32 KiB of each ZIP and all bytes of both
+PDFs. It verifies the file length, exact partial responses and matching version
+across requests. A complete ZIP hash still requires reading every byte of that ZIP.
+
 ## Payment, access and recovery contracts
 
 - Checkout is a same-origin JSON POST with a capped body and six attempts per

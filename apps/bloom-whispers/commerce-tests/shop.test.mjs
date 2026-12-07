@@ -5,7 +5,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { webcrypto } from "node:crypto";
+import { createHash, webcrypto } from "node:crypto";
 import { availability, checkout, download, orderDetails, retryDelivery, webhook } from "../server/shop/handlers.mjs";
 import { getOrder } from "../server/shop/store.mjs";
 import { hmacKey, orderToken, verifyToken } from "../server/shop/security.mjs";
@@ -59,15 +59,28 @@ function setup(t, overrides = {}, schema = migrations) {
   const files = new Map([["pilot/v1/delivery-test.txt", "A Bloom Whispers delivery test."]]);
   function object(key) {
     const value = files.get(key);
-    return typeof value === "string" ? { body: value, size: value.length } : value ?? null;
+    if (!value) return null;
+    const item = typeof value === "string" ? { body: value, size: Buffer.byteLength(value) } : value;
+    const etag = createHash("sha256").update(item.body).digest("hex");
+    return { ...item, etag, httpEtag: `"${etag}"` };
   }
   const env = {
     BLOOM_SHOP_PILOT_ENABLED: "true", BLOOM_SHOP_ORIGIN: ORIGIN, STRIPE_SECRET_KEY: "sk_test_example",
     STRIPE_WEBHOOK_SECRET: "whsec_example", BLOOM_SHOP_ACCESS_SECRET: SECRET,
     BLOOM_SHOP_DB: new D1(join(directory, "shop.db"), schema), BLOOM_SHOP_SAMPLE_FILES: "true",
     BLOOM_SHOP_FILES: {
-      async head(key) { const value = object(key); return value && { size: value.size }; },
-      async get(key) { return object(key); },
+      async head(key) {
+        const value = object(key);
+        return value && { size: value.size, etag: value.etag, httpEtag: value.httpEtag };
+      },
+      async get(key, options = {}) {
+        const value = object(key);
+        if (!value) return null;
+        if (options.onlyIf && options.onlyIf.etagMatches !== value.etag) return this.head(key);
+        if (!options.range) return value;
+        const { offset, length } = options.range;
+        return { ...value, range: { offset, length }, body: Buffer.from(value.body).subarray(offset, offset + length) };
+      },
     },
     BLOOM_SHOP_STRIPE_PRICE_BW030: "price_BW030", RESEND_API_KEY: "re_example", BLOOM_SHOP_EMAIL_FROM: "Bloom Whispers <downloads@example.com>",
     ...overrides,
@@ -283,6 +296,110 @@ function getFile(f, order, token, id) {
   url.searchParams.set("file", id);
   return download(new Request(url, { headers: { authorization: `Bearer ${token}` } }), f.env);
 }
+
+test("a paid buyer can inspect a file and resume at the first missing byte", async t => {
+  const f = setup(t);
+  const { order, token } = await start(f);
+  await webhook(await eventRequest(f.env), f.env);
+  const url = `${ORIGIN}/api/shop/download?order=${order.id}&file=sample`;
+  const fetchFile = (extra = {}, method = "GET") => download(new Request(url, {
+    method, headers: { authorization: `Bearer ${token}`, ...extra },
+  }), f.env);
+  const sample = f.files.get("pilot/v1/delivery-test.txt");
+  const get = t.mock.method(f.env.BLOOM_SHOP_FILES, "get");
+  const head = await fetchFile({ range: "bytes=3-4" }, "HEAD");
+  assert.equal(head.status, 200);
+  assert.equal(head.body, null);
+  assert.equal(head.headers.get("content-length"), String(sample.length));
+  assert.equal(head.headers.get("accept-ranges"), "bytes");
+  const etag = head.headers.get("etag");
+  assert.match(etag, /^"[\da-f]+"$/);
+  assert.equal(get.mock.callCount(), 0);
+
+  async function part(range, start, end, validator) {
+    const response = await fetchFile({ range, ...(validator ? { "if-range": validator } : {}) });
+    assert.equal(response.status, 206);
+    assert.equal(response.headers.get("content-range"), `bytes ${start}-${end}/${sample.length}`);
+    assert.equal(response.headers.get("content-length"), String(end - start + 1));
+    assert.equal(response.headers.get("etag"), etag);
+    assert.match(response.headers.get("cache-control"), /private, no-store/);
+    assert.deepEqual(get.mock.calls.at(-1).arguments[1], {
+      range: { offset: start, length: end - start + 1 }, onlyIf: { etagMatches: etag.slice(1, -1) },
+    });
+    const text = await response.text();
+    assert.equal(text, sample.slice(start, end + 1));
+    return text;
+  }
+  const first = await part("bytes=0-6", 0, 6);
+  assert.equal(first + await part("bytes=7-", 7, sample.length - 1, etag), sample);
+  await part("bytes=-4", sample.length - 4, sample.length - 1);
+  await part("bytes=7-999999", 7, sample.length - 1);
+  for (const range of ["bytes=-0", `bytes=${sample.length}-`]) {
+    const response = await fetchFile({ range });
+    assert.equal(response.status, 416);
+    assert.equal(response.headers.get("content-range"), `bytes */${sample.length}`);
+    assert.equal(await response.text(), "");
+  }
+  for (const extra of [
+    { range: "items=0-2" }, { range: "bytes=0-2,3-5" }, { range: "bytes=-" },
+    { range: "bytes=1-", "if-range": '"old"' }, { range: "bytes=1-", "if-range": `W/${etag}` },
+  ]) {
+    const full = await fetchFile(extra);
+    assert.equal(full.status, 200);
+    assert.equal(full.headers.get("content-range"), null);
+    assert.equal(await full.text(), sample);
+  }
+});
+
+test("a file replaced during a conditional range read restarts with its new contents", async t => {
+  const f = setup(t);
+  const { order, token } = await start(f);
+  await webhook(await eventRequest(f.env), f.env);
+  const bucket = f.env.BLOOM_SHOP_FILES;
+  const originalGet = bucket.get.bind(bucket);
+  const key = "pilot/v1/delivery-test.txt";
+  const before = await bucket.head(key);
+  const replacement = "X".repeat(before.size);
+  t.mock.method(bucket, "get", async (id, options) => {
+    if (options?.range) f.files.set(key, replacement);
+    return originalGet(id, options);
+  });
+  const response = await download(new Request(`${ORIGIN}/api/shop/download?order=${order.id}&file=sample`, {
+    headers: { authorization: `Bearer ${token}`, range: "bytes=5-", "if-range": before.httpEtag },
+  }), f.env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-range"), null);
+  assert.notEqual(response.headers.get("etag"), before.httpEtag);
+  assert.equal(await response.text(), replacement);
+});
+
+test("range and metadata reads require a current paid order before accessing storage", async t => {
+  const f = setup(t);
+  const { order, token } = await start(f);
+  const url = `${ORIGIN}/api/shop/download?order=${order.id}&file=sample`;
+  const head = t.mock.method(f.env.BLOOM_SHOP_FILES, "head");
+  const get = t.mock.method(f.env.BLOOM_SHOP_FILES, "get");
+  async function denied(capability, status) {
+    for (const method of ["HEAD", "GET"]) {
+      const headers = { range: "bytes=0-9" };
+      if (capability) headers.authorization = `Bearer ${capability}`;
+      const response = await download(new Request(url, { method, headers }), f.env);
+      assert.equal(response.status, status);
+      assert.equal(response.headers.get("etag"), null);
+      assert.equal(response.headers.get("content-range"), null);
+      if (method === "HEAD") assert.equal(response.body, null);
+    }
+  }
+  await denied(null, 401);
+  await denied(token, 403);
+  await webhook(await eventRequest(f.env), f.env);
+  const expired = await orderToken({ ...order, access_expires_at: Math.floor(Date.now() / 1000) - 1 }, SECRET);
+  await denied(expired, 401);
+  await webhook(await eventRequest(f.env, "charge.refunded", { payment_intent: "pi_pilot", amount_refunded: 1499 }), f.env);
+  await denied(token, 403);
+  assert.equal(head.mock.callCount(), 0);
+  assert.equal(get.mock.callCount(), 0);
+});
 
 test("migrating existing paid orders preserves their sample or full v1 downloads", async t => {
   const f = setup(t, {}, migrations.slice(0, 1));

@@ -127,4 +127,6 @@ Restore **Missing ID**, inspect the held queue, issue a pass and watch jo take t
 
 ## Delivery and continuity
 
+For asset delivery, agree with [INFRA](/stepanoskin/loopforge/design/studio/infra) on versioned URLs, manifest validation and pointer revalidation, and expected response headers. ENGINE and INFRA verify the ordinary player entry and the asset review bench in a browser, then restore the previous manifest through the pointer and repeat the same views to prove rollback.
+
 Ship a scoped PR, verified live preview and normal-speed game capture with exact build/context. Include the supported KVP profile, real BDI behavior versus stubs, Rust migration seam, measured performance and remaining findings. Update the engine boundary page and this brief with the actual delivered interfaces and evidence. A successful build alone is not the finish line.

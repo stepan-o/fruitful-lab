@@ -1,3 +1,7 @@
+## Loopforge · INFRA commissioning — 7 December 2026
+
+The Studio board and overview link to INFRA at `/stepanoskin/loopforge/design/studio/infra`. Its [maintained brief](loopforge/studio-briefs/infra.md) and downloadable kickoff commission a read-only deployment-storage investigation and reversible LIMEN delivery pilot proposal. PRODUCER identifies releases to retain, SECURITY reviews access evidence, and ENGINE MASTER verifies browser delivery and rollback with INFRA.
+
 ## Loopforge · Public SECURITY role brief — 23 November 2026
 
 ## Loopforge supervised studio sessions · 24 November 2026

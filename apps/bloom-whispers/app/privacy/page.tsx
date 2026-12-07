@@ -24,7 +24,7 @@ export default function PrivacyPage() {
 
       <div className={styles.contentShell}>
         <div className={styles.legalCard}>
-          <p className={styles.updated}>Last updated May 28, 2026</p>
+          <p className={styles.updated}>Last updated December 7, 2026</p>
 
           <section>
             <h2>Our privacy promise</h2>
@@ -53,6 +53,17 @@ export default function PrivacyPage() {
               <li>To improve the site, content, quiz experience, and future shop direction.</li>
               <li>To keep the site working, secure, and easier to use.</li>
             </ul>
+          </section>
+
+          <section id="purchase-measurement">
+            <h2>Optional purchase measurement</h2>
+            <p>
+              At checkout, you can choose to share purchase information with Google Analytics and Pinterest. This helps
+              us understand which visits and ads lead to sales. If you opt in, we share the item purchased, order ID,
+              amount, and currency. Google may link the purchase to your website visit. Pinterest may also use a coded
+              version of your email address to match the purchase to an ad interaction. You can leave the box unchecked
+              and still buy and download your art.
+            </p>
           </section>
 
           <section>

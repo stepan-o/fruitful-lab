@@ -28,6 +28,10 @@ Studio services perform routine publication. The private operating record identi
 
 The [AI Lab proposal](/stepanoskin/loopforge/design/studio/ai-lab) describes the provider and evaluation choices. [AI ARCHITECT](/stepanoskin/loopforge/design/studio/ai-architect) owns those design decisions. SECURITY verifies their access and cost implications.
 
+### Asset delivery access
+
+For an asset-delivery pilot, [INFRA](/stepanoskin/loopforge/design/studio/infra) proposes who can read from the origin, who can publish objects and which viewers can fetch them. SECURITY reviews the access policies, publisher scope, credential handling and evidence that approved reads work and direct origin reads and unauthorized writes are denied. For a restricted release, review denied viewer requests as well. Keep policies with account details and raw test records in the private handoff.
+
 ## Current handoff
 
 **26 November 2026 · Verified publishing boundary.** The owner approved the local guest draft for [PR #202](https://github.com/stepan-o/fruitful-lab/pull/202) at `775a22fac1b1c821f7b2fba039c2da34c40fb58d`. Scoped branch delivery published that immutable head. The GitHub App opened the draft and the owner merged it. Vercel recorded a READY preview for the same commit. PRODUCER checked both hosted diagram pages against their reviewed Git HTML.

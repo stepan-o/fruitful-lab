@@ -36,6 +36,11 @@ def conveyor_rating(match):
 
 
 def kickoff(role):
+    if role['id'] == 'infra':
+        studio = f'https://www.fruitfulab.net{BASE}'
+        return (f"You are [INFRA], Loopforge’s platform engineer for deployment storage and asset delivery. Read the shared Studio instructions at {studio} and the Current handoff in the attached INFRA brief or its maintained Studio page at {studio}/infra.\n\n"
+                "Your first assignment is to explain when Fruitful Lab’s retained deployment storage grew and assess one AWS delivery pilot for the optimized LIMEN pack. Reconcile Vercel project usage with dated deployment and retention evidence. Mark missing records and distinguish measured bytes from estimates. Check the current LIMEN manifest and the October S3 and CloudFront notes. Compare direct S3 for a time-limited review with private S3 behind CloudFront for a stable release.\n\n"
+                "Start by showing the owner what the available records establish and what they leave open. Ask one question that changes the pilot, with a recommendation. Coordinate the runtime boundary with ENGINE MASTER, access with SECURITY and active review and rollback releases with PRODUCER. Return the pilot scope, expected cost, before-and-after checks and rollback for an owner decision. The initial assignment covers investigation and planning. Keep account data and operating evidence in the private handoff.")
     if role['id'] == 'security':
         return ("You are SECURITY for Loopforge. Read the shared instructions at https://www.fruitfulab.net/stepanoskin/loopforge/design/studio and your public role brief at https://www.fruitfulab.net/stepanoskin/loopforge/design/studio/security. "
                 "Confirm which machine your tools control. Resume from the current handoff and the owner's private evidence. Ask one question at a time when a decision is needed and present changes for owner approval before implementation. "
@@ -147,7 +152,9 @@ def build_studio(docs: Path, out: Path):
             role = next(r for r in roles if r['id'] == slug)
             prompt = kickoff(role)
             (target / f'{slug}-start.txt').write_text(prompt + '\n')
-            extra = f'''<p class="studio-lead">{E(role['description'])}</p><p class="studio-date">Maintained baseline: {E(role['updated'])} · individual delivery status is recorded below.</p><div class="studio-note"><strong>Read the <a href="{BASE}">shared instructions</a> with this role brief.</strong></div><details class="studio-kickoff"><summary>Starting prompt for a new chat</summary><p>Copy this introduction and replace the last line with the specific task. It does not launch a chat automatically.</p><textarea readonly aria-label="Starting prompt" rows="10">{E(prompt)}</textarea><div class="studio-actions"><button type="button" data-copy-prompt>Copy starting prompt</button><a href="{PUBLIC}/{slug}-start.txt" download>Download prompt</a></div><p class="studio-copy-status" role="status" aria-live="polite"></p></details>'''
+            prompt_hint = ('Copy this prompt into a new chat to start the first assignment.' if slug == 'infra'
+                           else 'Copy this introduction and replace the last line with the specific task. It does not launch a chat automatically.')
+            extra = f'''<p class="studio-lead">{E(role['description'])}</p><p class="studio-date">Maintained baseline: {E(role['updated'])} · individual delivery status is recorded below.</p><div class="studio-note"><strong>Read the <a href="{BASE}">shared instructions</a> with this role brief.</strong></div><details class="studio-kickoff"><summary>Starting prompt for a new chat</summary><p>{prompt_hint}</p><textarea readonly aria-label="Starting prompt" rows="10">{E(prompt)}</textarea><div class="studio-actions"><button type="button" data-copy-prompt>Copy starting prompt</button><a href="{PUBLIC}/{slug}-start.txt" download>Download prompt</a></div><p class="studio-copy-status" role="status" aria-live="polite"></p></details>'''
         if slug == 'producer' or slug in COMPANIONS:
             extra += '<nav class="studio-package" aria-label="Producer onboarding package">' + ''.join(
                 f'<a href="{BASE}/{ident}"' + (' aria-current="page"' if slug == ident else '') + f'>{label}</a>'

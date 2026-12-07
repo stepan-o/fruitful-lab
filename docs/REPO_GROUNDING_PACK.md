@@ -1,3 +1,7 @@
+## Loopforge · INFRA Studio route — 7 December 2026
+
+`/stepanoskin/loopforge/design/studio/infra` rewrites to the generated INFRA brief with Markdown and starting-prompt downloads. Maintain [infra.md](loopforge/studio-briefs/infra.md) and `roles.json` in the Studio brief sources and use `studio_briefs.py --refresh-board` to refresh the onboarding panel. The brief links the retention, access and browser-delivery handoffs with PRODUCER, SECURITY and ENGINE MASTER.
+
 ## Loopforge · Public SECURITY role brief — 23 November 2026
 
 ## Loopforge supervised studio sessions · 24 November 2026

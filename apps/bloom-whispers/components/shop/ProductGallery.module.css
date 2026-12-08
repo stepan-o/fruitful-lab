@@ -1,0 +1,223 @@
+.gallery {
+  --thumbnail-size: clamp(48px, 4.5vw, 64px);
+  display: grid;
+  grid-template-columns: var(--thumbnail-size) minmax(0, 1fr);
+  grid-template-areas: "thumbs photo";
+  gap: 12px;
+  min-width: 0;
+  align-self: start;
+}
+
+.galleryFigure {
+  grid-area: photo;
+  min-width: 0;
+  margin: 0;
+}
+
+.galleryFigure:only-child { grid-column: 1 / -1; }
+
+.photoStage {
+  position: relative;
+  aspect-ratio: 1.2;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #faf6ef;
+  touch-action: pan-y pinch-zoom;
+}
+
+.photoFrame, .photoFrame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.photoFrame img { object-fit: contain; }
+
+.photoCaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.photoCaption span:first-child {
+  order: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.photoCaption span + span { color: var(--ink); font-weight: 600; }
+
+.stepOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  pointer-events: none;
+}
+
+.galleryStep {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(60 39 28 / 16%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 96%);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgb(33 23 19 / 12%);
+  pointer-events: auto;
+}
+
+.galleryStep:hover { background: white; border-color: var(--ink); }
+
+.galleryNav { grid-area: thumbs; position: relative; min-width: 0; min-height: 0; }
+
+.thumbnails {
+  position: absolute;
+  inset: 0 0 27px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.thumbnails::-webkit-scrollbar { display: none; }
+
+.thumbnail {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--thumbnail-size);
+  height: var(--thumbnail-size);
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+}
+
+.thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #faf6ef;
+}
+
+.thumbnail:hover { border-color: var(--cream-line); }
+.thumbnail[aria-current="true"] { border-color: var(--night-garden); }
+.galleryStep:focus-visible, .thumbnail:focus-visible { outline: 3px solid var(--night-garden); outline-offset: -2px; }
+
+@media (max-width: 760px) {
+  .gallery {
+    --thumbnail-size: 46px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "photo" "thumbs";
+    gap: 6px;
+  }
+  .thumbnails {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    gap: 4px;
+    overscroll-behavior: auto;
+  }
+  .stepOverlay { padding: 0 4px; }
+  .photoCaption { font-size: .74rem; margin-top: 6px; }
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #241e22;
+}
+
+.enlarge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.zoomIcon, .playBadge {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 1px 5px rgb(33 23 19 / 18%);
+}
+
+.zoomIcon { width: 34px; height: 34px; }
+.thumbnail { position: relative; }
+.playBadge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 23px;
+  height: 23px;
+  font-size: 11px;
+  text-indent: 1px;
+}
+
+.zoomDialog {
+  width: min(95vw, 1280px);
+  max-width: 100%;
+  max-height: 95dvh;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  border-radius: 12px;
+  background: #faf6ef;
+  color: var(--ink);
+}
+.zoomDialog::backdrop { background: rgb(26 20 23 / 78%); }
+.zoomHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px 6px 18px;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 600;
+}
+.zoomHeader button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--night-garden);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.zoomScroll {
+  max-height: calc(95dvh - 58px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.zoomScroll img {
+  display: block;
+  width: 100%;
+  min-width: min(960px, 220vw);
+  height: auto;
+  max-width: none;
+}

@@ -1,0 +1,51 @@
+import { monarchMedia, poppiesMedia } from "./review-media.mjs";
+
+// Rendered by the local listing review build. Neither product is in the checkout catalog.
+export const reviewProducts = [
+  {
+    id: "BW-036",
+    approvedForSale: false,
+    slug: "monarch-butterfly-on-flower",
+    name: "Monarch Butterfly on Flower Print, Moody Botanical Wall Art",
+    title: "Monarch Butterfly on Flower Print, Moody Botanical Wall Art, Dark Academia Printable, Gothic Floral Decor",
+    description: "A monarch butterfly perched on small white flowers against a warm cream ground. Printable botanical wall art from Bloom Whispers.",
+    amount: 549,
+    currency: "cad",
+    license: "Personal use",
+    photos: monarchMedia.photos,
+    listing: {
+      breadcrumb: "Monarch Butterfly on Flower",
+      buyLabel: "Buy the print",
+      benefit: "A monarch rests on clusters of tiny white flowers. Print this botanical illustration at home or at a local print shop.",
+      contents: "One Monarch butterfly design. The digital package lists two ZIP archives and one JPG.",
+      frameExample: "For an 8 × 10 inch frame, unzip BW-MONARCHONFLOWER1.zip.",
+      sizing: "Choose 6_BW-MONARCH ON FLOWER (4000 x 5000 px).jpg and set the print size to 8 × 10 inches. It fits without cropping.",
+      delivery: "Open your private download page after payment or follow the link in your email. Save the JPG and unzip the archives to see the files inside.",
+      video: monarchMedia.video,
+      finalVideo: monarchMedia.finalVideo,
+    },
+  },
+  {
+    id: "BW-013",
+    approvedForSale: false,
+    slug: "moody-vintage-poppies",
+    name: "Moody Poppies Print, Dark Academia Floral Wall Art",
+    title: "Moody Poppies Print, Dark Academia Floral Wall Art (Digital Download)",
+    description: "Deep red poppies under a crescent moon. Printable floral wall art in 8 × 10 and 5 × 7 inches.",
+    amount: 599,
+    currency: "cad",
+    license: "Personal use",
+    photos: poppiesMedia.photos,
+    listing: {
+      breadcrumb: "Moody Poppies print",
+      buyLabel: "Buy the print",
+      benefit: "Frame these deep red poppies in an 8 × 10 or 5 × 7 inch frame. Print at home or at a print shop.",
+      contents: "One poppy design in two sizes. The ZIP contains JPG and PDF versions for printing. A separate thank-you PDF is also included.",
+      frameExample: "For an 8 × 10 inch frame, open DarkAcademiaPoppiesPoster.zip and choose the 8 × 10 version. For a 5 × 7 inch frame, choose the 5 × 7 version.",
+      sizing: "Select the matching paper size and print at 100% or Actual Size.",
+      delivery: "Open your private download page after payment or use the link in your email. Unzip DarkAcademiaPoppiesPoster.zip to find the printable artwork.",
+      video: poppiesMedia.video,
+      finalVideo: poppiesMedia.finalVideo,
+    },
+  },
+];

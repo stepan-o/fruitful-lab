@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GlitterField } from "@/components/GlitterField";
-import { SITE_NAME } from "@/lib/site";
+import { SHOP_LINK, SITE_NAME } from "@/lib/site";
 
 const exploreLinks = [
   { label: "Flower Meaning Guide", href: "/flower-meaning-guide" },
   { label: "Journal", href: "/journal" },
   { label: "Podcast", href: "/podcast" },
   { label: "Quiz", href: "/flower-message-quiz" },
-  { label: "Shop Soon", href: "/shop" },
+  SHOP_LINK,
 ] as const;
 
 const connectLinks = [

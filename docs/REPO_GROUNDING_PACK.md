@@ -1,3 +1,7 @@
+## Bloom Whispers checkout · December 8, 2026
+
+The production 21-print set (BW-030) uses an inclusive USD 10.53 Stripe price. The sandbox retains its CAD test price. Shared-account payment notifications must match an existing shop order before fulfillment or refund processing. See [shop setup](brands/bloom-whispers/shop/README.md).
+
 # Repo Grounding Pack - Fruitful Lab
 
 Status: refreshed from local repo scan and planning updates on 2026-05-21.

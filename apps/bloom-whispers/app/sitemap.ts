@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllJournalPosts } from "@/lib/journalPosts";
 import { CANONICAL_URL } from "@/lib/site";
+import { shopIndexable, storefrontProducts } from "@/lib/shop/storefront";
 
 export const dynamic = "force-static";
 
@@ -25,7 +26,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...post.legacyPaths,
   ]);
 
-  return [...STATIC_ROUTES, ...journalRoutes].map((route) => ({
+  const shopRoutes = shopIndexable() ? storefrontProducts().map(product => `/shop/${product.slug}/`) : [];
+
+  return [...STATIC_ROUTES, ...journalRoutes, ...shopRoutes].map((route) => ({
     url: `${CANONICAL_URL}${route}`,
     lastModified: now,
   }));

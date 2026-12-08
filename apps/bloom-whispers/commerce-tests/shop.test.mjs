@@ -113,7 +113,11 @@ function setup(t, overrides = {}, schema = migrations) {
     if (session && target.includes(`/checkout/sessions/${session.id}/line_items?`)) return Response.json(session.line_items);
     if (session && target.includes(`/checkout/sessions/${session.id}?`)) return Response.json({ ...session, ...sessionChanges });
     if (target === "https://api.resend.com/emails") { if (emailFailures-- > 0) return Response.json({ error: "temporary" }, { status: 503 }); return Response.json({ id: "email_pilot" }); }
-    if (target.startsWith("https://www.google-analytics.com/debug/mp/collect")) return Response.json({ validationMessages: [] });
+    if (target.startsWith("https://www.google-analytics.com/debug/mp/collect")) {
+      const { client_id } = JSON.parse(options.body);
+      const validationMessages = /^[1-9]\d*\.[1-9]\d*$/.test(client_id) ? [] : [{ fieldPath: "client_id", validationCode: "VALUE_INVALID" }];
+      return Response.json({ validationMessages });
+    }
     if (target.includes("api.pinterest.com")) return Response.json({ num_events_received: 1, num_events_processed: 1 });
     throw new Error(`Unexpected provider URL: ${target}`);
   });
@@ -285,6 +289,7 @@ test("consented purchases validate GA4 and Pinterest test events with stable ord
   const { order, token } = await start(f, { measurementConsent: true, attribution: { utm_source: "pinterest", epik: "click-example", ga_client_id: "123.456" } });
   await webhook(await eventRequest(f.env), f.env); await webhook(await eventRequest(f.env), f.env);
   const google = f.calls.filter(call => call.url.includes("google-analytics")); assert.equal(google.length, 1);
+  assert.equal(JSON.parse(google[0].options.body).client_id, "123.456");
   assert.match(google[0].url, /debug\/mp\/collect/); assert.equal(JSON.parse(google[0].options.body).events[0].params.transaction_id, order.id);
   const pinterest = f.calls.find(call => call.url.includes("api.pinterest.com")); assert.match(pinterest.url, /test=true/);
   const payload = JSON.parse(pinterest.options.body).data[0]; assert.equal(payload.event_id, order.id); assert.equal(payload.user_data.em[0].length, 64);
@@ -556,6 +561,9 @@ test("both products charge their catalog amounts and only deliver the purchased 
   }
   assert.equal((await getFile(f, lily.order, bundle.token, "spider-lily-sample")).status, 401);
   const google = JSON.parse(f.calls.find(c => c.url.includes("google-analytics")).options.body);
+  assert.match(google.client_id, /^[1-9]\d*\.[1-9]\d*$/);
+  const recoveredOrderHex = google.client_id.split(".").map(part => BigInt(part).toString(16).padStart(16, "0")).join("");
+  assert.equal(recoveredOrderHex, lily.order.id.replaceAll("-", ""));
   assert.equal(google.events[0].params.items[0].item_id, "BW-034");
   const pin = JSON.parse(f.calls.find(c => c.url.includes("api.pinterest.com")).options.body);
   assert.equal(pin.data[0].event_source_url, ORIGIN + "/shop/spider-lily-landscape-japandi/");

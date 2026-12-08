@@ -65,6 +65,15 @@ export async function receiptUrl(env, order) {
   return `${new URL(env.BLOOM_SHOP_ORIGIN).origin}/shop/order/#${fragment}`;
 }
 
+function purchaseClientId(browserClientId, orderId) {
+  if (/^[1-9]\d*\.[1-9]\d*$/.test(browserClientId)) return browserClientId;
+  // With no browser ID, use two stable decimal numbers scoped to this order.
+  const hex = orderId.replaceAll("-", "");
+  const first = BigInt("0x" + hex.slice(0, 16));
+  const second = BigInt("0x" + hex.slice(16));
+  return `${first}.${second}`;
+}
+
 async function sendDelivery(env, order, kind) {
   const product = requireProduct(order.product_id);
   if (kind === "email") {
@@ -86,7 +95,7 @@ async function sendDelivery(env, order, kind) {
     url.searchParams.set("measurement_id", env.BLOOM_SHOP_GA_MEASUREMENT_ID);
     url.searchParams.set("api_secret", env.BLOOM_SHOP_GA_API_SECRET);
     const response = await providerFetch(url.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
-      client_id: attribution.ga_client_id || `bloom.${order.id.replaceAll("-", "")}`,
+      client_id: purchaseClientId(attribution.ga_client_id, order.id),
       validation_behavior: "ENFORCE_RECOMMENDATIONS",
       events: [{ name: "purchase", params: { transaction_id: order.id, currency: order.currency.toUpperCase(), value: order.amount_subtotal / 100,
         tax: (order.amount_total - order.amount_subtotal) / 100, engagement_time_msec: 1,

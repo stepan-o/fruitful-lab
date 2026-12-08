@@ -24,7 +24,7 @@ export function SiteHeader() {
         <nav className="primary-nav" aria-label="Main navigation">
           {PRIMARY_NAV.map((item) => (
             <Link
-              className={item.label === "Shop Soon" ? "nav-link nav-link--featured" : "nav-link"}
+              className={item.href === "/shop" ? "nav-link nav-link--featured" : "nav-link"}
               key={`${item.href}-${item.label}`}
               href={item.href}
             >

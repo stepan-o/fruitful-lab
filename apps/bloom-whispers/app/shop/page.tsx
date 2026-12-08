@@ -3,6 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { EmailSignupForm } from "@/components/EmailSignupForm";
 import styles from "./ShopPage.module.css";
+import shop from "@/components/shop/Shop.module.css";
+import { formatPrice } from "@/lib/shop/catalog.mjs";
+import { shopIndexable, storefrontMode, storefrontProducts } from "@/lib/shop/storefront";
 
 const shopCategories = [
   {
@@ -27,13 +30,33 @@ const shopCategories = [
   },
 ] as const;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = storefrontMode() ? {
+  title: "The Bloom Shop",
+  description: "Browse printable botanical wall art by Bloom Whispers.",
+  alternates: { canonical: "/shop/" },
+  robots: { index: shopIndexable(), follow: shopIndexable() },
+} : {
   title: "Shop Coming Soon",
   description:
     "Join the Bloom Whispers shop waitlist for flower-inspired goods, ritual pieces, printables, jewelry, and meaningful gifts.",
 };
 
 export default function ShopPage() {
+  if (storefrontMode()) {
+    return <article className={shop.page}>
+      <h1 className={shop.catalogTitle}>The Bloom Shop</h1>
+      <ul className={shop.catalog} aria-label="Printable wall art">
+        {storefrontProducts().map(product => <li key={product.id}>
+          <Link href={`/shop/${product.slug}/`} className={shop.catalogCard}>
+            <Image src={product.photos[0].src} alt="" width={600} height={600}
+              sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1280px) 45vw, 575px" />
+            <h2>{product.name}</h2>
+            <p>{formatPrice(product.amount, product.currency)}</p>
+          </Link>
+        </li>)}
+      </ul>
+    </article>;
+  }
   return (
     <article className={styles.shopPage}>
       <section className={styles.hero} aria-labelledby="shop-heading">

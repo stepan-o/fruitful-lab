@@ -34,6 +34,12 @@ export async function addSessionPrice(env, product, form) {
       throw new ShopError(503, "This product is being prepared. Please check back soon.");
     form.set("line_items[0][price]", id);
   } else {
+    if (product.taxBehavior === "inclusive") {
+      form.set("line_items[0][price_data][tax_behavior]", "inclusive");
+      form.set("line_items[0][price_data][product_data][tax_code]", "txcd_10000000");
+      form.set("adaptive_pricing[enabled]", "false");
+      form.set("currency", product.currency);
+    }
     form.set("line_items[0][price_data][currency]", product.currency);
     form.set("line_items[0][price_data][unit_amount]", String(product.amount));
     form.set("line_items[0][price_data][product_data][name]", product.title);

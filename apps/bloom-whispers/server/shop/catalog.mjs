@@ -1,8 +1,15 @@
+import { botanicalFiles } from "./botanical-files.mjs";
 import { getProductById } from "../../lib/shop/catalog.mjs";
 import { ShopError } from "./security.mjs";
 
+const ownerTestProducts = [
+  { id: "BW-4570908587", title: "Blue Butterfly with Yellow Flower", slug: "blue-butterfly-yellow-flower" },
+  { id: "BW-4570899691", title: "Eucalyptus Vase", slug: "eucalyptus-vase" },
+  { id: "BW-014", title: "Calm Botanical Wreath", slug: "calm-botanical-wreath" },
+].map(product => ({ ...product, amount: 489, currency: "usd", taxBehavior: "inclusive" }));
+
 export function requireProduct(id) {
-  const product = getProductById(id);
+  const product = getProductById(id) ?? ownerTestProducts.find(entry => entry.id === id);
   if (!product) throw new ShopError(400, "Please choose an available product.");
   return product;
 }
@@ -70,12 +77,13 @@ const spiderLilyFiles = new Map([
 ]);
 
 const delivery = new Map([
+  ...Object.entries(botanicalFiles).map(([id, files]) => [id, { versions: new Map([["sample", dopamineFiles.get("sample")], ["v1", files]]), fullVersion: "v1" }]),
   ["BW-030", { versions: dopamineFiles, fullVersion: "v2" }],
   ["BW-034", { versions: spiderLilyFiles, fullVersion: "v2" }],
 ]);
 
 export function checkoutFilesVersion(env, productId) {
-  if (env.BLOOM_SHOP_SAMPLE_FILES !== "false") return "sample";
+  if (Object.hasOwn(botanicalFiles, productId) || env.BLOOM_SHOP_SAMPLE_FILES !== "false") return "sample";
   const version = delivery.get(productId)?.fullVersion;
   if (!version) throw new ShopError(503, "This artwork is being prepared. Please check back soon.");
   return version;

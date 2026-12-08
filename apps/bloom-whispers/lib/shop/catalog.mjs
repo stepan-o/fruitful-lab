@@ -20,6 +20,7 @@ export const products = Object.freeze([
     ratios: 6,
     license: "Personal use",
     photos: dopaminePhotos,
+    catalogPhoto: dopaminePhotos[1],
     listing: {
       breadcrumb: "21-print flower set",
       buyLabel: "Buy the print set",

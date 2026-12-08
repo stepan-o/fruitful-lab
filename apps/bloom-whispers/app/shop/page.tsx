@@ -43,17 +43,25 @@ export const metadata: Metadata = storefrontMode() ? {
 
 export default function ShopPage() {
   if (storefrontMode()) {
-    return <article className={shop.page}>
+    return <article className={shop.catalogPage}>
       <h1 className={shop.catalogTitle}>The Bloom Shop</h1>
       <ul className={shop.catalog} aria-label="Printable wall art">
-        {storefrontProducts().map(product => <li key={product.id}>
-          <Link href={`/shop/${product.slug}/`} className={shop.catalogCard}>
-            <Image src={product.photos[0].src} alt="" width={600} height={600}
-              sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1280px) 45vw, 575px" />
-            <h2>{product.name}</h2>
-            <p>{formatPrice(product.amount, product.currency)}</p>
-          </Link>
-        </li>)}
+        {storefrontProducts().map(product => {
+          const photo = "catalogPhoto" in product && product.catalogPhoto ? product.catalogPhoto : product.photos[0];
+          return (
+            <li key={product.id}>
+              <Link href={`/shop/${product.slug}/`} className={shop.catalogCard}>
+                <Image src={photo.src} alt="" width={300} height={300}
+                  sizes="(max-width: 480px) 224px, 240px" />
+                <div className={shop.catalogDetails}>
+                  <h2>{product.name}</h2>
+                  <p>{formatPrice(product.amount, product.currency)}</p>
+                  <span className={shop.catalogAction}>View print details <span aria-hidden="true">→</span></span>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </article>;
   }

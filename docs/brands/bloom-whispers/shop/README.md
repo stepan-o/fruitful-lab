@@ -4,6 +4,20 @@ The hosted pilot uses Stripe test mode. The launch candidate supports the existi
 
 See the [Q4 shop handoff](q4-2026-handoff.md) for the owner’s December 7 decision, completed buyer tests, and outstanding launch checks.
 
+## Private batch review, December 8, 2026
+
+Build the four-listing review with `BLOOM_SHOP_LISTING_REVIEW=true` and both public shop flags off. This view shows the USD prices and disables purchases.
+
+| Print | USD | Buyer package |
+| --- | ---: | --- |
+| Spider Lily (BW-034) | 4.49 | Six JPGs in two ZIPs plus the separate Spider Lily printing PDF. For 8 × 10, use the JPG marked 4x5 in the first ZIP. |
+| Monarch (BW-036) | 4.49 | Six JPGs in two ZIPs. For 8 × 10, use `6_BW-MONARCH ON FLOWER (4000 x 5000 px).jpg` in `BW-MONARCHONFLOWER1.zip`. The separate Hellebore-named Etsy thank-you image is unverified and omitted from this proposed package. |
+| Moody Poppies (BW-013) | 4.89 | Preview only. The Etsy-listed `DarkAcademiaPoppiesPoster.zip` and accompanying thank-you PDF still need verification. |
+
+The private checkout rehearsal used the real Spider Lily and Monarch files with simulated Stripe, object storage and email. Each receipt showed USD 4.49 and streamed every original byte after following the generated email link. Each repeated payment event produced one email total. This batch has no hosted order or inbox verification.
+
+After owner approval, stage each ready product's private files at the exact keys in `server/shop/catalog.mjs`. Configure one active, one-time USD 4.49 inclusive Stripe Price per print, with `bloom_product_id` metadata on the Price itself. Set the corresponding `BLOOM_SHOP_STRIPE_PRICE_BW034` and `BLOOM_SHOP_STRIPE_PRICE_BW036` bindings. The checkout Functions read the comma-separated `BLOOM_SHOP_RELEASE_PRODUCTS` selection. After verifying the hosted checkout sessions, set `BLOOM_SHOP_PUBLISHED_PRODUCTS` to the verified product IDs and rebuild to list them publicly. With empty selections, only the established 21-print set is available. Poppies has no purchase or fulfillment configuration. Preserve the existing account tax settings and verify the hosted price and private files before announcing the new listings.
+
 ## Test catalog and acceptance
 
 Pilot: BW-030, the existing 21-print Dopamine Decor flower collection, six print

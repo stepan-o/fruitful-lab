@@ -1,4 +1,4 @@
-import { storefrontMode } from "./shop/storefront";
+import { isListingReview, storefrontMode } from "./shop/storefront";
 
 export const SITE_NAME = "Bloom Whispers";
 export const CANONICAL_URL = "https://bloomwhispers.com";
@@ -6,7 +6,7 @@ export const SITE_DESCRIPTION =
   "A magical editorial flower world for flower meanings, symbolism, folklore, rituals, and future floral treasures.";
 export const CONTACT_EMAIL = "hello@bloomwhispers.com";
 
-export const SHOP_LINK = { label: storefrontMode() === "live" ? "Shop" : "Shop Soon", href: "/shop" } as const;
+export const SHOP_LINK = { label: storefrontMode() === "live" || isListingReview() ? "Shop" : "Shop Soon", href: "/shop" } as const;
 
 export const PRIMARY_NAV = [
   { label: "Flower Meaning Guide", href: "/flower-meaning-guide" },

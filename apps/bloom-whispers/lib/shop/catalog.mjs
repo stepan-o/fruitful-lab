@@ -1,3 +1,4 @@
+import { monarch } from "./review-products.mjs";
 import { dopaminePhotos, spiderLilyPhotos } from "./product-photos.mjs";
 
 const setGallery = "/assets/shop/bw030-gallery";
@@ -8,6 +9,7 @@ const promoVideo = `${setGallery}/etsy-listing.mp4`;
 export const products = Object.freeze([
   {
     id: "BW-030",
+    cardName: "Dopamine Decor Flower Prints",
     approvedForSale: true,
     slug: "dopamine-flower-print-set",
     name: "Dopamine Decor Flower Prints · Set of 21",
@@ -47,6 +49,8 @@ export const products = Object.freeze([
   },
   {
     id: "BW-034",
+    cardName: "Spider Lily",
+    livePrice: { amount: 449, currency: "usd" },
     approvedForSale: false,
     slug: "spider-lily-landscape-japandi",
     name: "Spider Lily Landscape Japandi",
@@ -84,7 +88,17 @@ export const products = Object.freeze([
   },
 ]);
 
-/** @param {(typeof products)[number]} product */
+// Ready candidates still require a per-product release decision. Existing orders
+// keep resolving even if an item is subsequently removed from sale.
+export const saleCandidates = [...products, monarch];
+
+export function offeredLive(product, releaseIds = "") {
+  return product.approvedForSale || (
+    saleCandidates.some(item => item.id === product.id)
+    && releaseIds.split(",").map(id => id.trim()).includes(product.id)
+  );
+}
+
 export function liveProduct(product) {
   return product.livePrice ? { ...product, ...product.livePrice } : product;
 }

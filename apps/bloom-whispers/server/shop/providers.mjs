@@ -18,22 +18,22 @@ export async function stripe(env, path, form, idempotencyKey) {
 
 // Existing bundle orders use a fixed Stripe price. Other catalog entries can supply
 // a one-time price directly from server-owned catalog data when their session is created.
-export function configuredPriceId(env, product) {
-  if (product.id !== "BW-030") return null;
-  const id = env.BLOOM_SHOP_STRIPE_PRICE_BW030;
+export function configuredPriceId(env, product, mode) {
+  if (product.id !== "BW-030" && mode !== "live") return null;
+  const id = env["BLOOM_SHOP_STRIPE_PRICE_" + product.id.replace("-", "")];
   if (!/^price_[A-Za-z0-9]+$/.test(id || "")) throw new ShopError(503, "This product is being prepared. Please check back soon.");
   return id;
 }
 
 export async function addSessionPrice(env, product, form, mode) {
-  const id = configuredPriceId(env, product);
+  const id = configuredPriceId(env, product, mode);
   if (id) {
     const price = await stripe(env, `prices/${id}`);
     if (price.id !== id || price.livemode !== (mode === "live") || price.active !== true || price.type !== "one_time"
       || price.currency !== product.currency || price.unit_amount !== product.amount || price.recurring)
       throw new ShopError(503, "This product is being prepared. Please check back soon.");
     if (mode === "live") {
-      if (price.tax_behavior !== "inclusive")
+      if (price.tax_behavior !== "inclusive" || (product.id !== "BW-030" && price.metadata?.bloom_product_id !== product.id))
         throw new ShopError(503, "This product is being prepared. Please check back soon.");
       // Keep the advertised currency and total even if the account enables local pricing.
       form.set("currency", product.currency);
@@ -98,7 +98,7 @@ async function sendDelivery(env, order, kind, mode, session) {
   const product = requireProduct(order.product_id);
   if (kind === "email") {
     const url = await receiptUrl(env, order);
-    const message = live ? "Thank you for your purchase. Your prints and guides are ready to download." : "Thank you for visiting Bloom Whispers.\n\nThis was a test checkout; no money was charged.";
+    const message = live ? "Thank you for your purchase. Your files are ready to download." : "Thank you for visiting Bloom Whispers.\n\nThis was a test checkout; no money was charged.";
     await providerFetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", "Idempotency-Key": `bloom-shop-${order.id}` },
       body: JSON.stringify({ from: env.BLOOM_SHOP_EMAIL_FROM, to: [order.customer_email],

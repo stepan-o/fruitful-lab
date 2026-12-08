@@ -1,4 +1,4 @@
-import { liveProduct, products } from "./catalog.mjs";
+import { liveProduct, offeredLive, products, saleCandidates } from "./catalog.mjs";
 import { reviewProducts } from "./review-products.mjs";
 
 export type CheckoutMode = "test" | "live";
@@ -10,18 +10,24 @@ export function storefrontMode(): CheckoutMode | null {
   return live ? "live" : "test";
 }
 
+export function isListingReview() {
+  return process.env.BLOOM_SHOP_LISTING_REVIEW === "true"
+    && process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE !== "true"
+    && process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT !== "true";
+}
+
 export function storefrontProducts() {
   // Review builds export closed listing pages without enabling either checkout mode.
-  if (process.env.BLOOM_SHOP_LISTING_REVIEW === "true"
-    && process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE !== "true"
-    && process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT !== "true") {
-    return [...products, ...reviewProducts];
+  if (isListingReview()) {
+    return [...products, ...reviewProducts].map(liveProduct);
   }
   // Keep the existing disabled bundle URL on the waitlist site.
   const mode = storefrontMode();
   if (mode === "test") return products;
   const approved = products.filter(product => product.approvedForSale);
-  return mode === "live" ? approved.map(liveProduct) : approved;
+  return mode === "live"
+    ? saleCandidates.filter(p => offeredLive(p, process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS)).map(liveProduct)
+    : approved;
 }
 
 export function shopIndexable() {

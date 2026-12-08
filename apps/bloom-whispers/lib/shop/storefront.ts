@@ -26,7 +26,7 @@ export function storefrontProducts() {
   if (mode === "test") return products;
   const approved = products.filter(product => product.approvedForSale);
   return mode === "live"
-    ? saleCandidates.filter(p => offeredLive(p, process.env.BLOOM_SHOP_RELEASE_PRODUCTS)).map(liveProduct)
+    ? saleCandidates.filter(p => offeredLive(p, process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS)).map(liveProduct)
     : approved;
 }
 

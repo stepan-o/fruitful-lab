@@ -2,7 +2,7 @@
 
 The production 21-print set (BW-030) uses an inclusive USD 10.53 Stripe price. The sandbox retains its CAD test price. Shared-account payment notifications must match an existing shop order before fulfillment or refund processing. See [shop setup](brands/bloom-whispers/shop/README.md).
 
-The private print batch uses `BLOOM_SHOP_RELEASE_PRODUCTS` on the storefront build and checkout backend. Each additional released print requires its own fixed USD Stripe Price tagged with the matching Bloom product ID and its complete private buyer package. See the December 8 private batch section in the shop setup above.
+The private print batch uses `BLOOM_SHOP_PUBLISHED_PRODUCTS` for public listings and `BLOOM_SHOP_RELEASE_PRODUCTS` for checkout. Each additional released print requires its own fixed USD Stripe Price tagged with the matching Bloom product ID and its complete private buyer package. See the December 8 private batch section in the shop setup above.
 
 # Repo Grounding Pack - Fruitful Lab
 

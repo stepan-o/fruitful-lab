@@ -9,7 +9,7 @@ type Product = ReturnType<typeof storefrontProducts>[number];
 
 export function ProductPage({ product }: { product: Product }) {
   const mode = storefrontMode();
-  const enabled = mode === "test" || (mode === "live" && offeredLive(product, process.env.BLOOM_SHOP_RELEASE_PRODUCTS));
+  const enabled = mode === "test" || (mode === "live" && offeredLive(product, process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS));
   const { listing } = product;
   return <article className={styles.page}>
     <nav className={styles.breadcrumbs} aria-label="Breadcrumb">

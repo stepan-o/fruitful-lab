@@ -24,7 +24,7 @@ export default function TermsPage() {
 
       <div className={styles.contentShell}>
         <div className={styles.legalCard}>
-          <p className={styles.updated}>Last updated May 28, 2026</p>
+          <p className={styles.updated}>Last updated December 8, 2026</p>
 
           <section>
             <h2>Using Bloom Whispers</h2>
@@ -44,11 +44,10 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2>Future products and waitlists</h2>
+            <h2>The Bloom Shop</h2>
             <p>
-              The Bloom Shop is currently a coming-soon experience. Category clicks, waitlists, and product language may
-              be used to understand interest before final products are created. Product details, pricing, and availability
-              may change before launch.
+              Each digital print listing describes the artwork, file formats, sizes, and price. After payment,
+              you can access your files on the download page or through the link in your order email.
             </p>
           </section>
 
@@ -63,7 +62,7 @@ export default function TermsPage() {
           <section>
             <h2>Links and outside platforms</h2>
             <p>
-              This site may link to outside platforms such as podcast players, social media, email tools, or future shop
+              This site may link to outside platforms such as podcast players, social media, email tools, or shop
               systems. Those platforms have their own policies and terms.
             </p>
           </section>
@@ -71,7 +70,7 @@ export default function TermsPage() {
           <section>
             <h2>Questions</h2>
             <p className={styles.plainNote}>
-              This page is a plain-language V1 draft and should be reviewed before public launch. Questions can be sent
+              Questions about these terms can be sent
               to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
             </p>
           </section>

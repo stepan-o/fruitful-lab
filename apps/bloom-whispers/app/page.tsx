@@ -5,11 +5,17 @@ import { GlitterField } from "@/components/GlitterField";
 import { EmailSignupForm } from "@/components/EmailSignupForm";
 import { PodcastPlayer } from "@/components/PodcastPlayer";
 import { TrackedLink } from "@/components/TrackedLink";
+import { formatPrice } from "@/lib/shop/catalog.mjs";
+import { storefrontMode, storefrontProducts } from "@/lib/shop/storefront";
+import styles from "./HomeShop.module.css";
+
+const liveShop = storefrontMode() === "live";
+const featuredSet = liveShop ? storefrontProducts().find(product => product.id === "BW-030") : undefined;
 
 export const metadata: Metadata = {
   title: "Flower Meanings, Folklore & the Flower Message Quiz",
   description:
-    "Step into Bloom Whispers for flower meanings, folklore, the Bloom Journal, the flower-message quiz, podcast conversations, and the coming-soon Bloom Shop.",
+    "Step into Bloom Whispers for flower meanings, folklore, the Bloom Journal, the flower-message quiz, podcast conversations, and the Bloom Shop.",
 };
 
 const discoveryCards = [
@@ -646,7 +652,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="shop-teaser-section" id="shop-waitlist">
+      <section className={featuredSet ? `shop-teaser-section ${styles.liveSection}` : "shop-teaser-section"} id="shop-waitlist">
         <Image
           className="shop-floral-frame shop-floral-frame--left"
           src="/assets/shop-floral-left-frame.png"
@@ -675,102 +681,130 @@ export default function Home() {
         </div>
         <GlitterField className="site-glitter--section" />
 
-        <div className="shop-inner">
-          <div className="shop-copy">
-            <p className="eyebrow">
-              <span aria-hidden="true">✦</span>
-              The Bloom Shop
-              <span aria-hidden="true">✦</span>
-            </p>
-            <h2>
-              Something beautiful
-              <span>is growing</span>
-            </h2>
-            <p>
-              The Bloom Whispers Shop is coming soon, curated treasures for flower lovers, daydreamers, and garden
-              souls. Thoughtful pieces inspired by nature, made to bring more beauty into your everyday.
-            </p>
-            <div className="shop-actions" aria-label="Shop actions">
-              <TrackedLink
-                className="shop-button shop-button--primary"
-                href="/shop"
-                eventName="shop_waitlist_click"
-                eventProperties={{ source: "homepage_shop_teaser" }}
-              >
-                Join the Waitlist
-                <span aria-hidden="true">✦</span>
-              </TrackedLink>
-              <TrackedLink
-                className="shop-button shop-button--secondary"
-                href="/shop"
-                eventName="shop_see_whats_coming_click"
-                eventProperties={{ source: "homepage_shop_teaser" }}
-              >
-                See What&apos;s Coming
-                <span aria-hidden="true">→</span>
-              </TrackedLink>
-            </div>
-          </div>
-
-          <div className="shop-world-grid" id="shop-categories" aria-label="Bloom shop coming soon categories">
-            {shopCards.map((card) => (
-              <article className="shop-world-card" key={card.title}>
-                <div className="shop-card-image">
-                  <Image src={card.image} alt="" fill sizes="(max-width: 900px) 86vw, 330px" />
-                </div>
-                <div className="shop-card-icon">
-                  <ShopCategoryIcon type={card.icon} />
-                </div>
-                <h3>{card.title}</h3>
-                <p>{card.body}</p>
+        {featuredSet ? (
+          <div className={styles.feature}>
+            <div className="shop-copy">
+              <p className="eyebrow">The Bloom Shop</p>
+              <h2>Flower prints <span>for your walls</span></h2>
+              <p>Build a gallery wall with 21 colorful flower prints. Choose the files for your frames and print them at home or at a print shop.</p>
+              <div className="shop-actions">
                 <TrackedLink
-                  className="shop-card-link"
-                  href="/shop"
-                  data-shop-category={card.title}
-                  eventName="shop_category_interest_click"
-                  eventProperties={{ category: card.title, source: "homepage_shop_card" }}
+                  className="shop-button shop-button--primary"
+                  href={`/shop/${featuredSet.slug}/`}
+                  eventName="shop_product_click"
+                  eventProperties={{ source: "homepage", product_id: featuredSet.id }}
                 >
-                  Explore
+                  Shop the 21-print set · {formatPrice(featuredSet.amount, featuredSet.currency)}
+                </TrackedLink>
+              </div>
+            </div>
+            <Image
+              className={styles.artwork}
+              src={featuredSet.photos[0].src}
+              alt={featuredSet.photos[0].alt}
+              width={600}
+              height={600}
+              sizes="(max-width: 760px) 90vw, (max-width: 1200px) 44vw, 530px"
+            />
+          </div>
+        ) : (
+          <div className="shop-inner">
+            <div className="shop-copy">
+              <p className="eyebrow">
+                <span aria-hidden="true">✦</span>
+                The Bloom Shop
+                <span aria-hidden="true">✦</span>
+              </p>
+              <h2>
+                Something beautiful
+                <span>is growing</span>
+              </h2>
+              <p>
+                The Bloom Whispers Shop is coming soon, curated treasures for flower lovers, daydreamers, and garden
+                souls. Thoughtful pieces inspired by nature, made to bring more beauty into your everyday.
+              </p>
+              <div className="shop-actions" aria-label="Shop actions">
+                <TrackedLink
+                  className="shop-button shop-button--primary"
+                  href="/shop"
+                  eventName="shop_waitlist_click"
+                  eventProperties={{ source: "homepage_shop_teaser" }}
+                >
+                  Join the Waitlist
+                  <span aria-hidden="true">✦</span>
+                </TrackedLink>
+                <TrackedLink
+                  className="shop-button shop-button--secondary"
+                  href="/shop"
+                  eventName="shop_see_whats_coming_click"
+                  eventProperties={{ source: "homepage_shop_teaser" }}
+                >
+                  See What&apos;s Coming
                   <span aria-hidden="true">→</span>
                 </TrackedLink>
-              </article>
-            ))}
-          </div>
-
-          <div className="shop-waitlist-ribbon">
-            <Image
-              className="shop-ribbon-floral shop-ribbon-floral--left"
-              src="/assets/shop-ribbon-floral-accent.png.png"
-              alt=""
-              width={1755}
-              height={2194}
-              sizes="230px"
-            />
-            <div className="shop-ribbon-title">
-              <span className="shop-ribbon-icon" aria-hidden="true">
-                <ShopCategoryIcon type="sprout" />
-              </span>
-              <p>The shop is in progress</p>
+              </div>
             </div>
-            <p className="shop-ribbon-copy">New arrivals and updates, delivered to your inbox first.</p>
-            <EmailSignupForm
-              buttonLabel="Join the Waitlist"
-              className="shop-waitlist-form"
-              group="shop-waitlist"
-              inputId="shop-email"
-              layout="plain"
-              source="homepage_shop_waitlist"
-            />
-            <Image
-              className="shop-ribbon-floral shop-ribbon-floral--right"
-              src="/assets/shop-ribbon-floral-accent1.png.png"
-              alt=""
-              width={1755}
-              height={2194}
-              sizes="230px"
-            />
+
+            <div className="shop-world-grid" id="shop-categories" aria-label="Bloom shop coming soon categories">
+              {shopCards.map((card) => (
+                <article className="shop-world-card" key={card.title}>
+                  <div className="shop-card-image">
+                    <Image src={card.image} alt="" fill sizes="(max-width: 900px) 86vw, 330px" />
+                  </div>
+                  <div className="shop-card-icon">
+                    <ShopCategoryIcon type={card.icon} />
+                  </div>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                  <TrackedLink
+                    className="shop-card-link"
+                    href="/shop"
+                    data-shop-category={card.title}
+                    eventName="shop_category_interest_click"
+                    eventProperties={{ category: card.title, source: "homepage_shop_card" }}
+                  >
+                    Explore
+                    <span aria-hidden="true">→</span>
+                  </TrackedLink>
+                </article>
+              ))}
+            </div>
+
+            <div className="shop-waitlist-ribbon">
+              <Image
+                className="shop-ribbon-floral shop-ribbon-floral--left"
+                src="/assets/shop-ribbon-floral-accent.png.png"
+                alt=""
+                width={1755}
+                height={2194}
+                sizes="230px"
+              />
+              <div className="shop-ribbon-title">
+                <span className="shop-ribbon-icon" aria-hidden="true">
+                  <ShopCategoryIcon type="sprout" />
+                </span>
+                <p>The shop is in progress</p>
+              </div>
+              <p className="shop-ribbon-copy">New arrivals and updates, delivered to your inbox first.</p>
+              <EmailSignupForm
+                buttonLabel="Join the Waitlist"
+                className="shop-waitlist-form"
+                group="shop-waitlist"
+                inputId="shop-email"
+                layout="plain"
+                source="homepage_shop_waitlist"
+              />
+              <Image
+                className="shop-ribbon-floral shop-ribbon-floral--right"
+                src="/assets/shop-ribbon-floral-accent1.png.png"
+                alt=""
+                width={1755}
+                height={2194}
+                sizes="230px"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </section>
     </>
   );

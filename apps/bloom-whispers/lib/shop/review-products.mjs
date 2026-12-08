@@ -1,9 +1,10 @@
 import { monarchMedia, poppiesMedia } from "./review-media.mjs";
 
-// Rendered by the local listing review build. Neither product is in the checkout catalog.
-export const reviewProducts = [
-  {
+// Monarch can be released individually. Moody Poppies remains a preview.
+export const monarch = {
     id: "BW-036",
+    cardName: "Monarch Butterfly on Flower",
+    livePrice: { amount: 449, currency: "usd" },
     approvedForSale: false,
     slug: "monarch-butterfly-on-flower",
     name: "Monarch Butterfly on Flower Print, Moody Botanical Wall Art",
@@ -17,16 +18,19 @@ export const reviewProducts = [
       breadcrumb: "Monarch Butterfly on Flower",
       buyLabel: "Buy the print",
       benefit: "A monarch rests on clusters of tiny white flowers. Print this botanical illustration at home or at a local print shop.",
-      contents: "One Monarch butterfly design. The digital package lists two ZIP archives and one JPG.",
+      contents: "One Monarch butterfly design in six printable JPGs, delivered in two ZIPs.",
       frameExample: "For an 8 × 10 inch frame, unzip BW-MONARCHONFLOWER1.zip.",
       sizing: "Choose 6_BW-MONARCH ON FLOWER (4000 x 5000 px).jpg and set the print size to 8 × 10 inches. It fits without cropping.",
-      delivery: "Open your private download page after payment or follow the link in your email. Save the JPG and unzip the archives to see the files inside.",
+      delivery: "Open your private download page after payment or follow the link in your email. Unzip your selected archive and print the JPG for your frame.",
       video: monarchMedia.video,
       finalVideo: monarchMedia.finalVideo,
     },
-  },
-  {
+  };
+
+export const reviewProducts = [monarch, {
     id: "BW-013",
+    cardName: "Moody Poppies",
+    livePrice: { amount: 489, currency: "usd" },
     approvedForSale: false,
     slug: "moody-vintage-poppies",
     name: "Moody Poppies Print, Dark Academia Floral Wall Art",

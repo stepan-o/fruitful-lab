@@ -10,12 +10,15 @@ import { ProductPage } from "@/components/shop/ProductPage";
 
 function reply(ok: boolean, data: object) { return { ok, json: async () => data } as Response; }
 const originalFetch = global.fetch;
+const releaseIds = process.env.BLOOM_SHOP_RELEASE_PRODUCTS;
 const pilotFlag = process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
 const liveFlag = process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE;
 const reviewFlag = process.env.BLOOM_SHOP_LISTING_REVIEW;
 beforeEach(() => { window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/"); });
 afterEach(() => {
   global.fetch = originalFetch;
+  if (releaseIds === undefined) delete process.env.BLOOM_SHOP_RELEASE_PRODUCTS;
+  else process.env.BLOOM_SHOP_RELEASE_PRODUCTS = releaseIds;
   if (reviewFlag === undefined) delete process.env.BLOOM_SHOP_LISTING_REVIEW;
   else process.env.BLOOM_SHOP_LISTING_REVIEW = reviewFlag;
   if (pilotFlag === undefined) delete process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
@@ -360,4 +363,20 @@ it("uses the regular list for Spider Lily's full v2 package", async () => {
   expect(screen.getByRole("link", { name: /ISO A-series/ })).toHaveAttribute("href", "/first");
   expect(screen.getByRole("link", { name: /11:14/ })).toHaveAttribute("href", "/second");
   expect(screen.queryByText(/all 21 prints|what size is your frame/i)).not.toBeInTheDocument();
+});
+
+it("shows four USD prices for review and exports only verified candidates after a release", () => {
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "false";
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "false";
+  process.env.BLOOM_SHOP_LISTING_REVIEW = "true";
+  const { unmount } = render(<ShopPage />);
+  const cards = within(screen.getByRole("list", { name: "Printable wall art" })).getAllByRole("link");
+  expect(cards).toHaveLength(4);
+  ["USD 10.53", "USD 4.49", "USD 4.49", "USD 4.89"].forEach((amount, i) => expect(cards[i]).toHaveTextContent(amount));
+  unmount();
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
+  process.env.BLOOM_SHOP_RELEASE_PRODUCTS = "BW-034,BW-036,BW-013";
+  expect(generateStaticParams().map(item => item.slug)).toEqual([
+    "dopamine-flower-print-set", "spider-lily-landscape-japandi", "monarch-butterfly-on-flower",
+  ]);
 });

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, webcrypto } from "node:crypto";
 import { availability, checkout, download, orderDetails, retryDelivery, webhook } from "../server/shop/handlers.mjs";
+import { filesFor } from "../server/shop/catalog.mjs";
 import { getOrder } from "../server/shop/store.mjs";
 import { hmacKey, orderToken, verifyToken } from "../server/shop/security.mjs";
 
@@ -94,12 +95,19 @@ function setup(t, overrides = {}, schema = migrations) {
   t.mock.method(globalThis, "fetch", async (url, options = {}) => {
     const target = String(url); calls.push({ url: target, options });
     const liveStripe = /^Bearer (sk|rk)_live_/.test(options.headers?.authorization ?? "");
+    const singlePrices = { price_BW034: "BW-034", price_BW036: "BW-036" };
+    const single = singlePrices[new URL(target).pathname.split("/").pop()];
+    if (single && target.includes("/prices/")) return Response.json({
+      id: "price_" + single.replace("-", ""), active: true, livemode: liveStripe, type: "one_time",
+      currency: "usd", unit_amount: 449, tax_behavior: "inclusive", metadata: { bloom_product_id: single }, ...priceChanges,
+    });
     if (target.endsWith("/prices/price_BW030")) return Response.json({ id: "price_BW030", active: true, livemode: liveStripe, type: "one_time", currency: liveStripe ? "usd" : "cad", unit_amount: liveStripe ? 1053 : 1499, ...(liveStripe ? { tax_behavior: "inclusive" } : {}), ...priceChanges });
     if (target.endsWith("/checkout/sessions") && options.method === "POST") {
       const form = options.body;
       const suffix = ++sessionNumber === 1 ? "" : String(sessionNumber);
       const inline = form.has("line_items[0][price_data][unit_amount]");
-      const amount = inline ? Number(form.get("line_items[0][price_data][unit_amount]")) : (liveStripe ? 1053 : 1499);
+      const fixedAmount = singlePrices[form.get("line_items[0][price]")] ? 449 : (liveStripe ? 1053 : 1499);
+      const amount = inline ? Number(form.get("line_items[0][price_data][unit_amount]")) : fixedAmount;
       const price = inline
         ? { id: `price_Inline${sessionNumber}`, type: "one_time", livemode: false, unit_amount: amount,
           currency: form.get("line_items[0][price_data][currency]"),
@@ -879,4 +887,24 @@ test("checkout throttling stops repeated attempts before additional provider req
   const calls = f.calls.length;
   assert.equal((await checkout(post("checkout", { productId: "BW-030" }), f.env)).status, 429);
   assert.equal(f.calls.length, calls);
+});
+
+test("a matching price is required for each individually released print and Poppies stays closed", async t => {
+  const f = liveFixture(t, {
+    BLOOM_SHOP_RELEASE_PRODUCTS: "BW-034,BW-036,BW-013",
+    BLOOM_SHOP_STRIPE_PRICE_BW034: "price_BW034", BLOOM_SHOP_STRIPE_PRICE_BW036: "price_BW036",
+  });
+  for (const [productId, version] of [["BW-034", "v2"], ["BW-036", "v1"]]) {
+    for (const file of filesFor(productId, version)) f.files.set(file.key, { body: file.key, size: file.bytes, etag: file.md5 });
+    const { order } = await start(f, { productId });
+    assert.equal(order.amount_subtotal, 449);
+    assert.equal(order.files_version, version);
+    assert.equal(order.product_id, productId);
+  }
+  f.env.BLOOM_SHOP_STRIPE_PRICE_BW036 = "price_BW034";
+  const purchase = id => checkout(post("checkout", { productId: id }, undefined, LIVE_ORIGIN), f.env);
+  assert.equal((await purchase("BW-036")).status, 503);
+  assert.equal((await purchase("BW-013")).status, 400);
+  f.env.BLOOM_SHOP_RELEASE_PRODUCTS = "";
+  assert.equal((await purchase("BW-034")).status, 400);
 });

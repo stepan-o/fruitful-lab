@@ -42,8 +42,8 @@ async function limitCheckout(request, env) {
 export function availability(request, env) {
   return guard(async () => {
     requireMethod(request, "GET"); const { mode } = config(env, request); requireCheckoutSettings(env, mode);
-    const product = requireProduct(new URL(request.url).searchParams.get("productId") ?? "BW-030", mode);
-    configuredPriceId(env, product);
+    const product = requireProduct(new URL(request.url).searchParams.get("productId") ?? "BW-030", mode, env.BLOOM_SHOP_RELEASE_PRODUCTS);
+    configuredPriceId(env, product, mode);
     const version = checkoutFilesVersion(env, product.id, mode);
     await requireFiles(env, product.id, version);
     return json({ ok: true, mode, sampleFiles: version === "sample", productId: product.id });
@@ -54,7 +54,7 @@ export function checkout(request, env) {
   return guard(async () => {
     requireMethod(request, "POST"); const { origin, mode } = config(env, request); requireOrigin(request, origin);
     const body = await readJson(request);
-    const product = requireProduct(body.productId, mode);
+    const product = requireProduct(body.productId, mode, env.BLOOM_SHOP_RELEASE_PRODUCTS);
     await limitCheckout(request, env);
     // Prices, currency, quantities and redirect destinations are never accepted from the browser.
     const version = checkoutFilesVersion(env, product.id, mode);

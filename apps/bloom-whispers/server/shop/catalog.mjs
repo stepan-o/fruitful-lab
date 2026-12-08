@@ -1,9 +1,9 @@
-import { getProductById, liveProduct } from "../../lib/shop/catalog.mjs";
+import { getProductById, liveProduct, offeredLive, saleCandidates } from "../../lib/shop/catalog.mjs";
 import { ShopError } from "./security.mjs";
 
-export function requireProduct(id, mode) {
-  const product = getProductById(id);
-  if (!product || (mode === "live" && product.approvedForSale !== true)) throw new ShopError(400, "Please choose an available product.");
+export function requireProduct(id, mode, releaseIds) {
+  const product = mode === "test" ? getProductById(id) : saleCandidates.find(item => item.id === id);
+  if (!product || (mode === "live" && !offeredLive(product, releaseIds))) throw new ShopError(400, "Please choose an available product.");
   return mode === "live" ? liveProduct(product) : product;
 }
 
@@ -69,7 +69,17 @@ const spiderLilyFiles = new Map([
   ]],
 ]);
 
+const monarchFiles = new Map([["v1", [
+  { id: "bw036-part-1", key: "BW-036/v1/BW-MONARCHONFLOWER.zip", name: "BW-MONARCHONFLOWER.zip",
+    label: "ISO A-series, 5:7 and 11:14 (ZIP)", bytes: 10587421,
+    md5: "8954c25b48ca03cedd118c168578eb13", contentType: "application/zip" },
+  { id: "bw036-part-2", key: "BW-036/v1/BW-MONARCHONFLOWER1.zip", name: "BW-MONARCHONFLOWER1.zip",
+    label: "2:3, 3:4 and 4:5 (ZIP) · For 8 × 10, print JPG 6 (4000 × 5000)", bytes: 10583896,
+    md5: "8978eec5df7bd9171ddddbfca4fe2fa7", contentType: "application/zip" },
+]]]);
+
 const delivery = new Map([
+  ["BW-036", { versions: monarchFiles, fullVersion: "v1" }],
   ["BW-030", { versions: dopamineFiles, fullVersion: "v2" }],
   ["BW-034", { versions: spiderLilyFiles, fullVersion: "v2" }],
 ]);

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { formatPrice } from "@/lib/shop/catalog.mjs";
-import { storefrontMode, type storefrontProducts } from "@/lib/shop/storefront";
+import { formatPrice, offeredLive } from "@/lib/shop/catalog.mjs";
+import { isListingReview, storefrontMode, type storefrontProducts } from "@/lib/shop/storefront";
 import { CheckoutButton } from "./CheckoutButton";
 import { ProductGallery } from "./ProductGallery";
 import styles from "./ProductListing.module.css";
@@ -9,6 +9,7 @@ type Product = ReturnType<typeof storefrontProducts>[number];
 
 export function ProductPage({ product }: { product: Product }) {
   const mode = storefrontMode();
+  const enabled = mode === "test" || (mode === "live" && offeredLive(product, process.env.BLOOM_SHOP_RELEASE_PRODUCTS));
   const { listing } = product;
   return <article className={styles.page}>
     <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
@@ -27,14 +28,14 @@ export function ProductPage({ product }: { product: Product }) {
           <h1 id="product-title">{product.name}</h1>
           <p className={styles.byline}>Designed by <Link href="/about">Bloom Whispers</Link></p>
           <p className={styles.price}>{formatPrice(product.amount, product.currency)}</p>
-          {!product.approvedForSale && <p className={styles.priceNote}>Provisional preview price</p>}
+          {!product.approvedForSale && !enabled && !isListingReview() && <p className={styles.priceNote}>Provisional preview price</p>}
           <p className={styles.benefit}>{listing.benefit}</p>
         </header>
-        {mode && (mode === "test" || product.approvedForSale)
+        {enabled && mode
           ? <CheckoutButton productId={product.id} mode={mode} buyLabel={listing.buyLabel} listing />
           : <div className={styles.checkout}>
               <button className={styles.buy} type="button" disabled aria-describedby="listing-closed">{listing.buyLabel}</button>
-              <p id="listing-closed" className={styles.status}>Checkout is closed. <Link href="/shop">Join the shop waitlist</Link></p>
+              <p id="listing-closed" className={styles.status}>{isListingReview() ? "Private listing preview." : "Checkout is closed."} <Link href="/shop">Back to the shop</Link></p>
             </div>}
         <div className={styles.disclosures}>
           <details open>

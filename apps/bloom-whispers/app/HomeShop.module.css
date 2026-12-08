@@ -1,0 +1,34 @@
+.liveSection {
+  min-height: 0;
+}
+
+.feature {
+  align-items: center;
+  display: grid;
+  gap: clamp(32px, 6vw, 88px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 auto;
+  max-width: 1120px;
+  position: relative;
+  z-index: 2;
+}
+
+.feature :global(.shop-copy) {
+  margin: 0;
+}
+
+.feature h2 {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+}
+
+.artwork {
+  border-radius: 12px;
+  height: auto;
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .feature {
+    grid-template-columns: 1fr;
+  }
+}

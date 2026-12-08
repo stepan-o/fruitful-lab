@@ -18,9 +18,15 @@ export async function stripe(env, path, form, idempotencyKey) {
 
 // Existing bundle orders use a fixed Stripe price. Other catalog entries can supply
 // a one-time price directly from server-owned catalog data when their session is created.
+const botanicalLivePrices = {
+  "BW-4570908587": "price_1UkViQLhC745dbuPOGLbGpFY",
+  "BW-4570899691": "price_1UkVibLhC745dbuPbpYGJYkj",
+  "BW-014": "price_1UkVigLhC745dbuPdR7Pzkvc"
+};
+
 export function configuredPriceId(env, product, mode) {
   if (product.id !== "BW-030" && mode !== "live") return null;
-  const id = env["BLOOM_SHOP_STRIPE_PRICE_" + product.id.replace("-", "")];
+  const id = env["BLOOM_SHOP_STRIPE_PRICE_" + product.id.replace("-", "")] ?? (mode === "live" ? botanicalLivePrices[product.id] : undefined);
   if (!/^price_[A-Za-z0-9]+$/.test(id || "")) throw new ShopError(503, "This product is being prepared. Please check back soon.");
   return id;
 }

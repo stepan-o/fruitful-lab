@@ -1,4 +1,5 @@
 import { liveProduct, offeredLive, products, saleCandidates } from "./catalog.mjs";
+import { botanicalPrints } from "./botanical-prints.mjs";
 import { reviewProducts } from "./review-products.mjs";
 
 export type CheckoutMode = "test" | "live";
@@ -19,7 +20,7 @@ export function isListingReview() {
 export function storefrontProducts() {
   // Review builds export closed listing pages without enabling either checkout mode.
   if (isListingReview()) {
-    return [...products, ...reviewProducts].map(liveProduct);
+    return [...products, ...reviewProducts, ...botanicalPrints].map(liveProduct);
   }
   // Keep the existing disabled bundle URL on the waitlist site.
   const mode = storefrontMode();

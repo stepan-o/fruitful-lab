@@ -1,3 +1,4 @@
+import { botanicalFiles } from "./botanical-files.mjs";
 import { getProductById, liveProduct, offeredLive, saleCandidates } from "../../lib/shop/catalog.mjs";
 import { ShopError } from "./security.mjs";
 
@@ -79,6 +80,7 @@ const monarchFiles = new Map([["v1", [
 ]]]);
 
 const delivery = new Map([
+  ...Object.entries(botanicalFiles).map(([id, files]) => [id, { versions: new Map([["v1", files]]), fullVersion: "v1" }]),
   ["BW-036", { versions: monarchFiles, fullVersion: "v1" }],
   ["BW-030", { versions: dopamineFiles, fullVersion: "v2" }],
   ["BW-034", { versions: spiderLilyFiles, fullVersion: "v2" }],

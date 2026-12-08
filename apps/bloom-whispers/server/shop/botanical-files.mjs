@@ -11,12 +11,12 @@ export const botanicalFiles = {
     },
     {
       "id": "bw-4570908587-2",
-      "key": "BW-4570908587/v1/BW-BLUEBUTTERFLYYELLOWFLOWER_THANKYOU.jpg",
-      "name": "BW-BLUEBUTTERFLYYELLOWFLOWER_THANKYOU.jpg",
-      "label": "Thank-you guide",
-      "bytes": 387010,
-      "md5": "6f27553b3cb6c89c8a029ff52e929349",
-      "contentType": "image/jpeg"
+      "key": "direct-shop-print-files/Blue-Butterfly-Printing-Guide.pdf",
+      "name": "Blue-Butterfly-Printing-Guide.pdf",
+      "label": "Thank-you and printing guide (PDF)",
+      "bytes": 3377243,
+      "md5": "275ba45a42e285ab67cb7cdd0ed831de",
+      "contentType": "application/pdf"
     }
   ],
   "BW-4570899691": [
@@ -31,31 +31,31 @@ export const botanicalFiles = {
     },
     {
       "id": "bw-4570899691-2",
-      "key": "BW-4570899691/v1/BW-EUCALYPTUSVASE_THANKYOU.jpg",
-      "name": "BW-EUCALYPTUSVASE_THANKYOU.jpg",
-      "label": "Thank-you guide",
-      "bytes": 380030,
-      "md5": "16ec20fc68e856713c92ebc3cd3f7dad",
-      "contentType": "image/jpeg"
+      "key": "direct-shop-print-files/Eucalyptus-Vase-Printing-Guide.pdf",
+      "name": "Eucalyptus-Vase-Printing-Guide.pdf",
+      "label": "Thank-you and printing guide (PDF)",
+      "bytes": 3332755,
+      "md5": "4cf79351facb9a8a653ad0e3a6a096b8",
+      "contentType": "application/pdf"
     }
   ],
   "BW-014": [
     {
       "id": "bw-014-1",
-      "key": "BW-014/v1/BWEtsyCalmwreath5x7.pdf",
-      "name": "BWEtsyCalmwreath5x7.pdf",
+      "key": "direct-shop-print-files/Calm-Wreath-5x7.pdf",
+      "name": "Calm-Wreath-5x7.pdf",
       "label": "5 × 7 inch print (PDF)",
-      "bytes": 20732219,
-      "md5": "39d28c2fa62745cc7f1d93875ce1d9ba",
+      "bytes": 20724158,
+      "md5": "d45413e3ef1a502ea5abfd2c4e877c9d",
       "contentType": "application/pdf"
     },
     {
       "id": "bw-014-2",
-      "key": "BW-014/v1/BWEtsyCalmwreath8x10.pdf",
-      "name": "BWEtsyCalmwreath8x10.pdf",
+      "key": "direct-shop-print-files/Calm-Wreath-8x10.pdf",
+      "name": "Calm-Wreath-8x10.pdf",
       "label": "8 × 10 inch print (PDF)",
-      "bytes": 20731601,
-      "md5": "99d3b7a6704d3fd3a970231f7196e0fc",
+      "bytes": 20723580,
+      "md5": "66dea7bd65187fd82c7947756328732e",
       "contentType": "application/pdf"
     },
     {
@@ -78,11 +78,11 @@ export const botanicalFiles = {
     },
     {
       "id": "bw-014-5",
-      "key": "BW-014/v1/CalmwreathListing-ThankYou-PDF.pdf",
-      "name": "CalmwreathListing-ThankYou-PDF.pdf",
-      "label": "Thank-you guide",
-      "bytes": 2292843,
-      "md5": "9f0bba7c25bb31cc0f0465a06be71edd",
+      "key": "direct-shop-print-files/Calm-Wreath-Printing-Guide.pdf",
+      "name": "Calm-Wreath-Printing-Guide.pdf",
+      "label": "Thank-you and printing guide (PDF)",
+      "bytes": 2326222,
+      "md5": "72c634cdbd381349ad07a92e7e0c6445",
       "contentType": "application/pdf"
     }
   ]

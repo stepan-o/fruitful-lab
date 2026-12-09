@@ -402,7 +402,7 @@ export class TruckRun {
         explicit([actor.p,...at.slice(0,-1).reverse()],false,[s.week === 2 ? 'theatreDoor' : 'logisticsDoor']);
         break;
       }
-      case 'accept-receipt': place(d.logisticsSeat); break;
+      case 'accept-receipt': place(j.seat ?? d.logisticsSeat); break;
       case 'carry-wait': explicit([actor.p,d.theatreReceive,...d.toWait.slice(1)],true); break;
       case 'seat-wait': place(g.waitSeat); break;
       case 'walk-wait': open(g.waitSeat); break;
@@ -635,7 +635,7 @@ export class TruckRun {
         break;
       }
       case 'accept-receipt':
-        this.place(actor,id,'delivered',d.logisticsSeat); break;
+        this.place(actor,id,'delivered',task.grip); break;
       case 'seat-wait':
         s.waiting = id; this.place(actor,id,'theatre-wait',g.waitSeat); this.emit('cradle-wait',id,{actor:actor.id}); break;
       case 'lift-wait':
@@ -704,8 +704,8 @@ export class TruckRun {
     }
   }
 
-  west() {
-    const {s,g} = this;
+  advanceTruck() {
+    const {s} = this;
     const truck = s.truck;
     if (!truck) return;
     if (truck.phase === 'approaching' && this.tick>=truck.due) {
@@ -717,7 +717,13 @@ export class TruckRun {
       s.truck = null;
       return;
     }
-    if (truck.phase!=='docked') return;
+  }
+
+  west() {
+    this.advanceTruck();
+    const {s,g} = this;
+    const truck = s.truck;
+    if (truck?.phase!=='docked') return;
     const aboard = truck.ids.map(id => this.piece(id)).filter(p => p.owner==='truck');
     const workers = intake.map(id => this.actors[id]);
     const unloading = () => workers.filter(a => a.job?.type==='unload' || a.bed).length;
@@ -809,7 +815,7 @@ export class TruckRun {
           this.transfer(p.id,'rack',g.slots[slot].p,'press',{slot:slot+1});
           this.emit('slot-seated',p.id,{slot:slot+1,p:p.p});
         }
-      } else if (!p.finished && p.metres>=end && s.press===null && this.free('max') && distance(this.actors.max.p,d.cp.pressControl.foot)<.05) {
+      } else if (!p.finished && p.metres>=end && s.press===null && s.autoPress!==false && this.free('max') && distance(this.actors.max.p,d.cp.pressControl.foot)<.05) {
         s.press = p.id;
         this.transfer(p.id,'press',p.p,'max');
         this.assign('max','press',p.id,{},['press']);
@@ -1045,8 +1051,8 @@ export class TruckRun {
   projection() {
     const {s,g} = this;
     const t = s.truck, truck = t ? {
-      ...t,offset:t.phase==='docked' ? 0 : -(this.data.obj.truck.w+.65)*
-        (t.phase==='approaching' ? 1-clamp((this.tick-t.start)/ticks(tuning.dock)) :
+      ...t,offset:t.phase==='docked' ? 0 : -(t.reverseDistance ?? this.data.obj.truck.w+.65)*
+        (t.phase==='approaching' ? 1-clamp((this.tick-(t.turnUntil ?? t.start))/(t.due-(t.turnUntil ?? t.start))) :
           clamp((this.tick-t.start)/ticks(tuning.depart))),
     } : null;
     const stock = this.pieces.flatMap(p => {

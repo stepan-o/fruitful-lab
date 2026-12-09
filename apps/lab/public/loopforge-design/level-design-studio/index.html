@@ -14,6 +14,7 @@
   <nav class="studio-modes" aria-label="Level studio mode">
     <button type="button" data-mode="conveyor" aria-pressed="true">Conveyor study</button>
     <button type="button" data-mode="intercoms" aria-pressed="false">Room intercoms</button>
+    <button type="button" data-mode="day-one-shift" aria-pressed="false">Day 1 shift</button>
     <button type="button" data-mode="day-one" aria-pressed="false">Day 1 blocking</button>
   </nav>
   <header class="top">
@@ -106,6 +107,48 @@
         <button id="day-export" type="button">Download handoff JSON</button>
       </div>
     </aside>
+  </section>
+
+  <section id="shift-panel" class="card shift-panel" aria-labelledby="shift-heading" hidden>
+    <header class="card-head">
+      <div><span class="eyebrow">SYSTEMS REHEARSAL</span><h2 id="shift-heading">Day 1 shift</h2></div>
+      <a id="shift-permalink" hidden href="?mode=day-one-shift" target="_blank" rel="noopener">Open checkpoint ↗</a>
+    </header>
+    <div class="shift-status">
+      <output id="shift-clock" aria-label="Elapsed presentation time"></output>
+      <output id="shift-gate"></output><output id="shift-drive"></output>
+      <output id="shift-tally"></output><output id="shift-deadline" hidden></output>
+    </div>
+    <div id="shift-stage" class="shift-stage">
+      <svg id="shift-camera" aria-label="Day 1 shift camera on the reviewed floor"></svg>
+      <div id="shift-console" class="shift-console" hidden>
+        <span class="eyebrow">OPERATOR CONSOLE</span>
+        <div class="shift-receiver" aria-hidden="true">☎</div>
+        <strong>Incoming call · Conveyor</strong>
+        <p id="shift-incoming">you have an incoming call from conveyor</p>
+        <button id="shift-answer" class="primary" type="button" aria-describedby="shift-incoming">Pick up</button>
+      </div>
+    </div>
+    <output id="shift-shot" class="shift-shot"></output>
+    <div id="shift-captions" class="shift-captions" aria-live="polite"></div>
+    <div class="shift-controls">
+      <div class="tool-row">
+        <button id="shift-call-truck" class="primary" type="button" aria-describedby="shift-help" hidden>Call truck</button>
+        <button id="shift-medium" class="primary" type="button" aria-describedby="shift-help" hidden>Medium</button>
+        <button id="shift-new-truck" type="button" title="Send four more raw brains to the clear west gate." hidden>New truck</button>
+        <span id="shift-help"></span>
+      </div>
+      <div class="tool-row shift-transport">
+        <button id="shift-play" type="button" disabled>Play shift</button><button id="shift-restart" type="button" disabled>Restart</button>
+        <label>Checkpoint <select id="shift-checkpoint" disabled></select></label>
+        <label>Playback <select id="shift-rate"><option value="1">1×</option><option value="4">4×</option></select></label>
+      </div>
+      <details id="shift-inventory">
+        <summary>Tray inventory</summary><ol id="shift-pieces"></ol>
+        <button id="shift-export" type="button">Download shift trace</button>
+      </details>
+      <p id="shift-error" role="status"></p>
+    </div>
   </section>
 
   <div class="station-grid" id="editor" hidden>

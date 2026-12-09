@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {resolve, join, extname} from 'node:path';
@@ -27,7 +28,7 @@ const previousConveyor = previousConveyorFloor(proposal);
 const historical = process.env.LOOPFORGE_HISTORICAL_PLAN &&
   await readFile(process.env.LOOPFORGE_HISTORICAL_PLAN,'utf8');
 const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json',
-  '.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg'};
+  '.mp4':'video/mp4','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg'};
 const browser = await chromium.launch({args:['--no-sandbox']});
 if (output) await mkdir(output,{recursive:true});
 
@@ -169,7 +170,7 @@ async function resize(width, embedded) {
   assert.match(await clockText($),/^0\.00 s/);
   assert.equal(await $('truck-call').isEnabled(),true);
   if (embedded && width===1366) {
-    await page.locator('#level-design-studio a[href*="level-design-studio/index.html"]').click();
+    await page.getByRole('link',{name:'Open the studio full screen ↗',exact:true}).click();
     await page.waitForURL(preview+dayOne);
     await page.locator('#day-camera[data-phase=ready]').waitFor();
   }
@@ -716,8 +717,487 @@ async function intercomMigration() {
   }
 }
 
+async function checkIdEntrance(width, real) {
+  const url = studio+'?mode=day-one-shift';
+  const {page,context,faults} = await open(width,board+'#floor-layout',{virtual:!real});
+  const $ = lookup(page), map = $('shift-camera'), play = $('shift-play');
+  try {
+    await page.frameLocator('#floor-viewer iframe').locator('#shift-camera [data-worker="bob"]').waitFor();
+    await $('floor-standalone').click();
+    await page.waitForURL(preview+url);
+    await map.locator('[data-worker="bob"]').waitFor();
+    assert.equal(await $('shift-rate').inputValue(),'1');
+    assert(await widthFits($));
+    const record = () => map.evaluate(svg => {
+      const doc = svg.ownerDocument, rows = [];
+      window.idFrames = rows;
+      const draw = () => {
+        const bounds = svg.getBoundingClientRect();
+        const node = id=>svg.querySelector(`[data-worker="${id}"]`);
+        const body = id=>node(id)?.querySelector('.robot');
+        const inside = (el,whole=false) => {
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          return whole ? r.left>=bounds.left && r.right<=bounds.right &&
+            r.top>=bounds.top && r.bottom<=bounds.bottom :
+            r.right>bounds.left && r.left<bounds.right && r.bottom>bounds.top && r.top<bounds.bottom;
+        };
+        const feet = id => node(id)?.firstElementChild.transform.baseVal.getItem(0).matrix;
+        const where = id => feet(id) && [feet(id).e,feet(id).f].join(',');
+        const card = svg.querySelector('[data-card="bob"]');
+        const bar = svg.querySelector('[data-lift]');
+        const [minutes,seconds] = doc.querySelector('#shift-clock').textContent.split(':').map(Number);
+        rows.push({
+          time:minutes*60+seconds, view:svg.getAttribute('viewBox'),
+          shot:doc.querySelector('#shift-shot').textContent, caption:doc.querySelector('#shift-captions').textContent,
+          visible:inside(body('STILETTO')), label:inside(node('STILETTO')?.querySelector('.actor-label')),
+          fullyIn:inside(body('STILETTO'),true), moving:node('STILETTO')?.dataset.moving==='true',
+          feet:where('STILETTO'), bob:where('bob'), limen:where('LIMEN'),
+          deskFits:['bob','LIMEN','sam','jo','kit'].every(id=>inside(body(id),true)),
+          holder:card?.dataset.holder, cardFits:inside(card,true),
+          lift:Number(bar?.dataset.lift), barWidth:bar?.getBBox().width,
+        });
+      };
+      window.idObserver?.disconnect();
+      window.idObserver = new MutationObserver(draw);
+      window.idObserver.observe(svg.lastElementChild,{childList:true});
+      draw();
+    });
+    const advance = async (test,limit) => {
+      if (real) await page.waitForFunction(test,null,{timeout:limit});
+      else {
+        for (let elapsed=0; elapsed<limit && !await page.evaluate(test); elapsed+=75) await page.clock.runFor(75);
+        assert(await page.evaluate(test));
+      }
+    };
+    const still = async name => {
+      if (!output) return;
+      await map.evaluate(el=>el.scrollIntoView({block:'center'}));
+      await page.screenshot({path:join(output,`day-one-id-${width}-${name}.png`)});
+    };
+    const verify = async (ordinary) => {
+      await record();
+      if (width<800) await play.tap();
+      else await play.press('Enter');
+      await advance(()=>window.idFrames.some(f=>f.holder==='LIMEN' && f.fullyIn && !f.caption),45000);
+      await still(ordinary ? 'silent-approach' : 'replay-approach');
+      await advance(()=>window.idFrames.some(f=>f.caption.includes('shut up.')),5000);
+      await still(ordinary ? 'at-the-desk' : 'replay-line');
+      await advance(()=>window.idFrames.some(f=>f.time>=38.1),5000);
+      await still(ordinary ? 'reaction' : 'replay-reaction');
+      await advance(()=>window.idFrames.some(f=>f.caption.includes('Brain Wash. A dirty brain')),5000);
+      const rows = await page.evaluate(()=>window.idFrames);
+      const request = rows.find(f=>f.caption.includes('Then pass me your ID card.'));
+      const stare = rows.find(f=>f.time>=request.time && f.caption==='');
+      const entrance = rows.find(f=>f.visible);
+      const line = rows.find(f=>f.caption.includes('shut up.'));
+      const exit = rows.find(f=>f.time>line.time && !f.visible);
+      const resumed = rows.find(f=>f.caption.includes('Brain Wash. A dirty brain'));
+      const desk = rows.slice(rows.indexOf(request),rows.indexOf(resumed));
+      assert(request.time>=29.4 && request.time<=29.6);
+      assert(stare.time>=31.6 && stare.time<=31.8);
+      assert(entrance.time>stare.time && entrance.time<line.time-1,JSON.stringify({width,stare,entrance,line}));
+      assert(rows.filter(f=>f.time<stare.time).every(f=>!f.visible && !f.label));
+      const displaced = desk.find(f=>f.view!==request.view || f.shot!==request.shot || !f.deskFits ||
+        f.bob!==request.bob || f.limen!==request.limen);
+      assert(!displaced,JSON.stringify({width,request,displaced}));
+      assert(rows.slice(rows.indexOf(stare),rows.indexOf(line)).every(f=>!f.caption));
+      assert(desk.some(f=>f.holder==='bob' && f.cardFits));
+      assert(desk.filter(f=>f.time>=32.2).every(f=>f.holder==='LIMEN' && f.cardFits));
+      assert(line.fullyIn && line.moving && line.feet!==entrance.feet);
+      assert(desk.some(f=>f.lift===1 && f.barWidth<.08 && f.moving && f.feet!==line.feet));
+      assert(desk.some(f=>f.time>=37 && f.lift===0 && f.barWidth>=2.8));
+      assert(exit.time-line.time>=1.4 && exit.time-line.time<=2.8,JSON.stringify({width,line,exit}));
+      assert(Math.abs(resumed.time-line.time-5)<=.11);
+      assert(resumed.holder==='LIMEN' && resumed.cardFits);
+      console.log('Security ID entrance',width,ordinary?'ordinary':'checkpoint',
+        JSON.stringify({request:request.time,silent:stare.time,firstBody:entrance.time,line:line.time,
+          leaves:exit.time,resumes:resumed.time}));
+    };
+    await verify(true);
+    await advance(()=>window.idFrames.some(f=>f.caption.includes('YOU THERE!') && f.visible),52500);
+    await still('conveyor');
+    await $('shift-restart').click();
+    assert.equal(await $('shift-clock').innerText(),'0:00.0');
+    await page.goto(preview+url+'&checkpoint=id-check');
+    await map.locator('[data-worker="bob"]').waitFor();
+    assert.equal(await $('shift-checkpoint').inputValue(),'id-check');
+    assert.equal(await $('shift-clock').innerText(),'0:29.3');
+    assert.equal(await map.locator('[data-card]').count(),0);
+    await verify(false);
+    await $('shift-restart').click();
+    assert.equal(await $('shift-clock').innerText(),'0:29.3');
+    assert.equal(await map.locator('[data-card]').count(),0);
+    assert.deepEqual(faults,[]);
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkShift(width, dispatch, {real = false} = {}) {
+  const url = studio+'?mode=day-one-shift';
+  const capture = width+'-'+dispatch;
+  const state = await open(width,dispatch==='one' ? board+'#floor-layout' : url,{virtual:!real});
+  const {page,context} = state, $ = lookup(page);
+  if (dispatch==='one') {
+    const frame = page.frameLocator('#floor-viewer iframe');
+    await frame.locator('#shift-camera [data-worker="max"]').waitFor();
+    assert.equal(await $('floor-standalone').getAttribute('href'),preview+url);
+    await $('proposed-layout').click();
+    assert.match(await $('floor-viewer').locator('iframe').getAttribute('src'),/factory-layout-proposal/);
+    await $('floor-rehearsal').click();
+    await frame.locator('#shift-camera [data-worker="max"]').waitFor();
+    await $('floor-standalone').click();
+    await page.waitForURL(preview+url);
+  }
+  const panel = $('shift-panel'), map = $('shift-camera');
+  await panel.locator('[data-worker="max"]').waitFor();
+  const wait = ms => real ? new Promise(resolve=>setTimeout(resolve,ms)) : page.clock.runFor(ms);
+  const advance = async (until, limit, interval=900) => {
+    for (let elapsed=0; elapsed<limit; elapsed+=interval) {
+      if (await until()) return;
+      if (state.faults.length) break;
+      await wait(interval);
+    }
+    assert(await until(),'Shift cue timed out at '+await $('shift-clock').innerText()+' · '+await $('shift-shot').innerText()+' · '+state.faults.join(', '));
+  };
+  const held = key => () => panel.getAttribute('data-waiting').then(value=>value===key);
+  const shot = label => () => $('shift-shot').innerText().then(value=>value.startsWith(label));
+  const caption = text => () => $('shift-captions').textContent().then(value=>value.includes(text));
+  const seconds = async () => {
+    const [minutes,seconds] = (await $('shift-clock').innerText()).split(':').map(Number);
+    return minutes*60+seconds;
+  };
+  const frozen = async () => {
+    const time = await $('shift-clock').innerText();
+    await wait(real ? 700 : 2500);
+    assert.equal(await $('shift-clock').innerText(),time);
+  };
+  const inFrame = async (...ids) => {
+    const failures = await map.evaluate((svg,ids)=>{
+      const bounds = svg.getBoundingClientRect();
+      return ids.filter(id=>{
+        const figure = svg.querySelector('[data-worker="'+id+'"] .robot')?.getBoundingClientRect();
+        return !figure || figure.left<bounds.left+4 || figure.right>bounds.right-4 ||
+          figure.top<bounds.top+4 || figure.bottom>bounds.bottom-4 || figure.height<13;
+      });
+    },ids);
+    assert.deepEqual(failures,[],(await $('shift-shot').innerText())+' at '+width+' px');
+  };
+  const save = async name => {
+    if (output) await panel.screenshot({path:join(output,'day-one-shift-'+name+'-'+capture+'.png')});
+  };
+  const atShot = async (label, ids, limit=100000) => {
+    await advance(shot(label),limit);
+    await inFrame(...ids);
+  };
+  const arrival = async (label, worker, text, limit, ...others) => {
+    await advance(shot(label),limit,real ? 125 : 275);
+    const walker = map.locator('[data-worker="'+worker+'"]');
+    const feet = () => walker.locator(':scope > g').first().getAttribute('transform');
+    const approach = await feet();
+    assert.equal(await walker.getAttribute('data-moving'),'true',label);
+    assert.equal(await caption(text)(),false,label);
+    await inFrame(worker,'STILETTO',...others);
+    await advance(caption(text),1200,65);
+    assert.notEqual(await feet(),approach,label);
+    assert.equal(await walker.getAttribute('data-moving'),'true',label);
+    await inFrame(worker,'STILETTO',...others);
+    assert(await $('shift-captions').locator('p').evaluate(p=>{
+      const caption = p.getBoundingClientRect(), panel = p.closest('.shift-panel').getBoundingClientRect();
+      return caption.width>0 && caption.height>0 && caption.left>=panel.left && caption.right<=panel.right;
+    }),label);
+    await save('arrival-'+worker);
+  };
+  const dock = map.locator('[data-truck="1"]');
+  const dockFrame = async () => {
+    assert.equal(await map.locator('[data-carrier][data-owner="truck"]').count(),4);
+    const geometry = await map.evaluate(svg=>{
+      const camera = svg.getBoundingClientRect();
+      const truck = svg.querySelector('[data-truck="1"]');
+      // The static floor's west freight aperture, at Forge-local x = 0.
+      const sill = svg.querySelector('path.freight-door[d^="M0,"][d*=" L0,"]');
+      const trays = [...svg.querySelectorAll('[data-carrier][data-owner="truck"]')];
+      const fits = el=>{
+        if (!el) return false;
+        const box = el.getBoundingClientRect();
+        return box.left>=camera.left+4 && box.right<=camera.right-4 &&
+          box.top>=camera.top+4 && box.bottom<=camera.bottom-4;
+      };
+      return {truck:fits(truck),sill:fits(sill),trays:trays.every(fits),
+        contact:sill && Math.abs(truck.getBoundingClientRect().right-sill.getBoundingClientRect().left)};
+    });
+    assert(geometry.truck && geometry.sill && geometry.trays,JSON.stringify(geometry));
+    assert(geometry.contact<2,JSON.stringify(geometry));
+  };
+  assert(await $('shift-new-truck').isHidden());
+  assert(await widthFits($));
+  assert.equal(await $('shift-rate').inputValue(),'1');
+  assert.equal(await $('shift-clock').innerText(),'0:00.0');
+  await inFrame('max','bob','jo','lou');
+  await $('shift-play').click();
+  await wait(1100);
+  await $('shift-play').click();
+  await frozen();
+  await $('shift-restart').click();
+  assert.equal(await $('shift-clock').innerText(),'0:00.0');
+  await $('shift-play').click();
+  await atShot('Security register',['bob','LIMEN']);
+  await save('security');
+  await advance(caption('Brain Wash. A dirty brain'),35000,175);
+  const washLineStart = await seconds();
+  await advance(caption('You see my difficulty?'),13000,125);
+  assert(Math.abs(await seconds()-washLineStart-12.35)<.26);
+  await arrival('The empty line','bob','YOU THERE!',38000);
+  await advance(held('pickup'),85000);
+  assert.equal(await $('shift-answer').getAttribute('title'),'you have an incoming call from conveyor');
+  assert(await $('shift-console').isVisible());
+  assert(await map.isHidden());
+  assert.match(await $('shift-gate').innerText(),/Gate clear/);
+  await frozen();
+  if (width<800) await $('shift-answer').tap();
+  else await $('shift-answer').press('Enter');
+  await advance(held('dispatch'),5000,150);
+  assert.match(await $('shift-captions').innerText(),/STILETTO[\s\S]*Where’s my fucking truck/);
+  assert.equal(await map.locator('.shift-active-receiver').count(),1);
+  await inFrame('STILETTO');
+  await $('shift-call-truck').click();
+  await $('shift-call-truck').evaluate(button=>button.click());
+  assert.equal(await map.locator('.shift-lamp-lit').count(),0);
+  assert.equal(await dock.getAttribute('data-phase'),'approaching');
+  const reverse = await dock.getAttribute('transform');
+  await advance(async()=>await dock.getAttribute('data-phase')==='docked',5000,125);
+  assert(await shot('West gate')());
+  assert.notEqual(await dock.getAttribute('transform'),reverse);
+  await dockFrame();
+  await save('first-dock');
+  await advance(shot('sam’s ID'),1200,100);
+  await arrival('Intake order','sam','Unload first tray',26000);
+  await atShot('Prep · the first',['bob','STILETTO','sam']);
+  await save('prep');
+  await atShot('The queue answers',['LIMEN','lou','ben','max','gus','ed']);
+  await advance(async()=>await $('shift-captions').locator('p').count()===4,3000,100);
+  await save('volunteers');
+  await arrival('Local drive order','kit','Where the fuck have you been?',40000,'bob');
+  await advance(held('pickup'),75000);
+  await frozen();
+  await $('shift-answer').click();
+  await advance(held('medium'),11000,150);
+  const stationary = map.locator('[data-carrier="1"][data-owner="belt"]');
+  const position = await stationary.getAttribute('transform');
+  await frozen();
+  assert.equal(await stationary.getAttribute('transform'),position);
+  await $('shift-medium').dblclick();
+  assert(await held('')());
+  assert.equal(await $('shift-hangup').count(),0);
+  assert.match(await $('shift-drive').innerText(),/Drive stopped · Medium set/);
+  await atShot('max · fifth clearance',['ed','max','LIMEN']);
+  await save('id-check');
+  await arrival('#1 waits under','max','That brain beat you here',40000);
+  const waitingBrain = map.locator('[data-carrier="1"][data-owner="belt"]');
+  const underDie = await waitingBrain.getAttribute('transform');
+  await wait(250);
+  assert.equal(await waitingBrain.getAttribute('transform'),underDie);
+  assert.equal(await waitingBrain.locator('.cortex.washed').count(),1);
+  await advance(async()=>await waitingBrain.locator('.cortex.pressed').count()===1,12000,150);
+  assert(await shot('#1 waits under')());
+  await save('first-die-reveal');
+  await atShot('Security · raise the bar',['STILETTO','LIMEN','mae']);
+  const newTruck = async () => {
+    if (width<800) await $('shift-new-truck').tap();
+    else await $('shift-new-truck').click();
+    await $('shift-new-truck').evaluate(button=>button.click());
+  };
+  if (dispatch==='immediate') {
+    await advance(()=> $('shift-new-truck').isVisible(),20000,100);
+    assert.match(await $('shift-tally').innerText(),/^1 received/);
+    assert.match(await $('shift-gate').innerText(),/Gate clear/);
+    await newTruck();
+  }
+  await atShot('Parallel run · #2',['max','bob','lou']);
+  await advance(async()=>await map.locator('[data-worker="max"][data-job="press"]').count()===1,4000,100);
+  assert.equal(await map.locator('[data-carrier="2"][data-owner="press"]').count(),1);
+  assert.equal(await map.locator('[data-carrier="3"][data-owner="wash"]').count(),1);
+  await save('wash-press');
+  await atShot('Parallel run · lou lifts',['lou','bob'],12000);
+  assert.equal(await map.locator('[data-carrier="2"][data-owner="lou"]').count(),1);
+  await save('wash-lift');
+  await atShot('Bell lead-in',['bob','sam','jo','kit','max','mae','ben','lou','STILETTO']);
+  if (dispatch==='late') await newTruck();
+  await atShot('Checkout · four voices',['STILETTO','jo','max','lou','sam','ed','gus']);
+  await advance(async()=>await $('shift-captions').locator('p').count()===4,3000,50);
+  await save('checkout');
+  await atShot('Outside · the crew disperses',['max','bob','ed','gus']);
+  await save('yard');
+  await advance(()=>panel.getAttribute('data-ended').then(value=>value==='true'),20000);
+  assert(await map.isHidden());
+  if (!await $('shift-export').isVisible()) await $('shift-inventory').locator('summary').click();
+  const trace = await download(state,$('shift-export'),/^day-one-shift-trace\.json$/);
+  if (output) await writeFile(join(output,'day-one-shift-'+capture+'.json'),JSON.stringify(trace,null,2));
+  const {marks,counts,events,pieces} = trace;
+  const two = dispatch!=='one';
+  assert.equal(counts.admitted,two ? 8 : 4);
+  assert.equal(counts.delivered,2);
+  assert.equal(counts.onRack,1);
+  assert.equal(counts.pressDamage+counts.discarded,0);
+  assert.deepEqual(pieces.map(p=>p.id),Array.from({length:counts.admitted},(_,i)=>i+1));
+  const owners = ['delivered','delivered','rack','shelf',
+    ...Array(two ? 4 : 0).fill(dispatch==='late' ? 'truck' : 'shelf')];
+  assert.deepEqual(pieces.map(p=>p.owner),owners);
+  assert.deepEqual(trace.bellInventory.map(p=>p.owner),owners);
+  assert.deepEqual(trace.cleared,['bob','sam','jo','kit','max','mae','ben','lou']);
+  assert.deepEqual(trace.exited,['jo','max','lou','sam','bob','ben','mae','kit','ed','gus']);
+  assert(Object.entries(trace.cards).every(([id,holder])=>id===holder));
+  assert.equal(Object.keys(trace.positions).length,12);
+  const near = (actual,expected) => assert(Math.abs(actual-expected)<.051,`${actual} vs ${expected}`);
+  const all = name => events.filter(e => e.event===name);
+  const event = (name,test=()=>true) => all(name).find(test);
+  const speech = part => event('speech',e=>e.line.startsWith(part));
+  const relative = e => Math.round((e.presentation-marks.bell)*100)/100;
+  near(trace.duration,362);
+  const readings = [
+    ['Brain Wash. A dirty brain',12.35],['You see my difficulty?',7.75],
+    ['And when you put one back',7.4],['sam. Difficult name',9],
+    ['Cleared for Intake, Tortoise',5.2],['How can you tell',7.1],
+    ['Hang on, jo.',6.75],['Shall I start a fresh page, sir? Only',8.35],
+    ['A very fair likeness',6.75],['YOU THERE! That brain beat you',8.35],
+  ];
+  const speechCues = all('speech');
+  for (const [text,duration] of readings) {
+    const cue = speech(text);
+    assert.equal(cue.duration,duration,text);
+    assert(speechCues[speechCues.indexOf(cue)+1].presentation-cue.presentation>=duration-.001,text);
+  }
+  const approachShots = [
+    ['The empty line','YOU THERE!',.55],['Intake order','YOU THERE! Unload',.55],
+    ['Local drive order','You there! Where',.6],['#1 waits under','YOU THERE! That brain beat',.55],
+  ];
+  for (const [label,text,lead] of approachShots) {
+    const camera = event('camera',e=>e.label.startsWith(label));
+    const firstWords = speechCues.find(e=>e.line.startsWith(text) && e.presentation>=camera.presentation);
+    near(firstWords.presentation-camera.presentation,lead);
+  }
+  const firstDispatch = event('operator-input',e=>e.key==='dispatch');
+  const docking = event('truck-docked',e=>e.truck===1);
+  near(docking.time-firstDispatch.time,4.05);
+  near(docking.presentation-marks['first-dock'],2.45);
+  near(speech('Next in line.').presentation-docking.presentation,.6);
+  assert.equal(marks['yard-cut'],12.5);
+  assert(event('jaw-click').presentation<marks['yard-cut']);
+  near(marks['desk-resumes']-marks['stiletto-pass'],5);
+  near(marks['fifteen-end']-marks['fifteen-start'],1.1);
+  assert.deepEqual(all('phone-ring').map(e=>[e.call,e.fixture,e.contact]),
+    [[1,'intercom.conveyor',true],[2,'intercom.conveyor',true]]);
+  assert.equal(all('gate-call').length,two ? 2 : 1);
+  assert.equal(all('truck-docked').length,two ? 2 : 1);
+  assert.equal(all('truck-egress').length,dispatch==='immediate' ? 8 : 4);
+  assert.deepEqual(all('logistics-receipt').map(e=>[e.id,e.actor]),[[1,'max'],[2,'lou']]);
+  assert.deepEqual(all('operator-input').map(e=>e.key),['pickup','dispatch','pickup','medium']);
+  assert(event('belt-speed').tick<event('start-contact').tick);
+  assert(event('hangup').tick<event('start-contact').tick);
+  assert(marks['kit-ready']<marks['medium-call']);
+  assert(event('walk-start',e=>e.actor==='kit' && e.bridge?.length));
+  const clean = event('clean-return',e=>e.id===1);
+  assert(clean.tick<event('start-contact').tick);
+  assert(clean.presentation>=speech('Security. They’ve').presentation);
+  assert(event('door-crossing',e=>e.id===1 && e.door==='logisticsDoor' && e.loaded));
+  const press2 = event('press-start',e=>e.id===2);
+  const lift2 = event('shipment-lift',e=>e.id===2);
+  const wash3 = event('wash-start',e=>e.id===3);
+  const ready3 = event('wash-ready',e=>e.id===3);
+  assert.notEqual(wash3.slot,event('wash-start',e=>e.id===2).slot);
+  near(ready3.time-wash3.time,17);
+  assert(wash3.time<press2.time && ready3.time>press2.time && lift2.time-ready3.time<2);
+  assert(event('prep-start',e=>e.id===2).presentation<speech('Just make').presentation);
+  assert(event('prep-start',e=>e.id===3).time<event('logistics-receipt',e=>e.id===1).time);
+  assert(event('job-commit',e=>e.job==='unload' && e.id===2).presentation<speech('I usually').presentation);
+  near(relative(event('feed-off')),1);
+  near(relative(event('stop-contact')),1.2);
+  near(relative(event('departure')),.15);
+  near(relative(speech('WHO SAID')),3);
+  assert.deepEqual(['The bell.','Nobody,','Don’t look','Feed’s off.'].map(text=>relative(speech(text))),
+    [4.3,4.45,4.6,4.75]);
+  assert.equal(all('departure').filter(e=>e.presentation<marks.dismissal).length,8);
+  assert(all('exit-forge-gate').some(e=>e.presentation<marks.dismissal));
+  near(marks.dismissal-marks.bell,7.9);
+  assert.equal(trace.crosses.length,8);
+  near(relative(event('checkout-crossing')),6.3);
+  near(relative(all('checkout-crossing').at(-1)),9.9);
+  assert(trace.crosses.every(c=>c.p[1]<-4.25 && Math.abs(c.p[0]-9.6)<1.45));
+  near(marks.exit-marks.bell,24.2);
+  assert.equal(event('laugh').actor,'ed');
+  assert(trace.supervisorsMoving && trace.positions.LIMEN[1]<0 && trace.positions.STILETTO[1]<0);
+  const spoken = all('speech').map(({speaker,line})=>[speaker,line]);
+  assert.equal(spoken.length,96);
+  assert.equal(createHash('sha256').update(JSON.stringify(spoken)).digest('hex'),
+    'ef702bcecdb1058eba44fedfd3af466d910047032afa43cdfd0c51397420d288');
+  assert(await widthFits($));
+
+  for (const [marker,key] of [['id-check',''],['first-call','pickup'],['first-dock',''],['sam-arrival',''],
+    ['medium-call','pickup'],['parallel-run',''],['bell-lead-in',''],['first-receipt','']]) {
+    await $('shift-checkpoint').selectOption(marker);
+    assert(await held(key)());
+    assert.match(await $('shift-permalink').getAttribute('href'),new RegExp('checkpoint='+marker));
+    await frozen();
+    if (marker==='first-receipt') {
+      assert.match(await $('shift-tally').innerText(),/^1 received/);
+      assert(await $('shift-new-truck').isEnabled());
+      await $('shift-new-truck').click();
+      await $('shift-restart').click();
+      assert.match(await $('shift-gate').innerText(),/Gate clear/);
+      assert.equal(await $('shift-pieces').locator('li').count(),4);
+    }
+  }
+  await page.reload();
+  await map.locator('[data-carrier="1"][data-owner="delivered"]').waitFor();
+  assert.equal(await $('shift-checkpoint').inputValue(),'first-receipt');
+  assert.deepEqual(state.faults,[]);
+  console.log('Day 1 shift',width,dispatch,JSON.stringify({marks,owners,
+    wash3:wash3.presentation,press2:press2.presentation,washReady3:ready3.presentation,lift2:lift2.presentation,
+    firstMotion:event('departure').presentation,feedOff:event('feed-off').presentation,
+    driveOff:event('stop-contact').presentation,crossings:trace.crosses.map(({id,time})=>[id,time])}));
+  await context.close();
+}
+
 try {
-  if (process.argv.includes('--intercom-markers')) {
+  if (process.argv.includes('--id-check')) {
+    const real = process.argv.includes('--real-time');
+    await Promise.all([1366,390,...(real ? [] : [768,320])].map(width=>checkIdEntrance(width,real)));
+  } else if (process.argv.includes('--day-one-shift')) {
+    const real = process.argv.includes('--real-time');
+    const cases = real ? [[1366,'one'],[320,'one']] :
+      [[1366,'one'],[320,'one'],[1366,'immediate'],[320,'late']];
+    const selected = process.env.LOOPFORGE_SHIFT_CASE;
+    await Promise.all([...cases.filter(([width,take])=>!selected || selected===width+'-'+take)
+      .map(([width,take])=>checkShift(width,take,{real})),...[320,768].map(async width => {
+      const state = await open(width,studio+'?mode=day-one-shift&checkpoint=first-call');
+      const $ = lookup(state.page);
+      await $('shift-answer').waitFor();
+      assert(await widthFits($));
+      assert.equal(await $('shift-checkpoint').inputValue(),'first-call');
+      if (width===320) assert.equal(await state.page.locator('.shift-receiver')
+        .evaluate(el=>getComputedStyle(el).animationName),'none');
+      for (const [checkpoint,subject,attribute,value] of [
+        ['first-dock','[data-truck="1"]','data-phase','approaching'],
+        ['sam-arrival','[data-worker="sam"]','data-moving','true'],
+      ]) {
+        await state.page.goto(preview+studio+'?mode=day-one-shift&checkpoint='+checkpoint);
+        const figure = $('shift-camera').locator(subject);
+        await figure.waitFor();
+        assert.equal(await figure.getAttribute(attribute),value);
+        assert.equal(await $('shift-checkpoint').inputValue(),checkpoint);
+        const clock = await $('shift-clock').innerText();
+        await $('shift-play').click();
+        await state.page.clock.runFor(1050);
+        assert.notEqual(await $('shift-clock').innerText(),clock);
+        await $('shift-restart').click();
+        assert.equal(await $('shift-clock').innerText(),clock);
+        assert.equal(await figure.getAttribute(attribute),value);
+      }
+      assert.deepEqual(state.faults,[]);
+      await state.context.close();
+    })]);
+  } else if (process.argv.includes('--intercom-markers')) {
     assert(output,'Set LOOPFORGE_CAPTURES to a private or temporary directory.');
     await Promise.all([1366,390].map(width=>intercomChecks(width,{real:true})));
     console.log('Normal-speed Day 1 markers captured on desktop and phone.');

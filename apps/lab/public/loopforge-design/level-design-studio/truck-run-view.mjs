@@ -8,12 +8,12 @@ const short = s => s.replaceAll('-',' ');
 const params = new URLSearchParams(location.search);
 const fixture = params.get('fixture');
 
-function art(data,frame,focus,paths,pixels) {
+export function truckRunArt(data,frame,focus,paths,pixels,{rehearsal=false}={}) {
   const {stock,truck,g,actors,tick} = frame;
   const {wash,drive,press,rack,bridge,intake} = data.obj;
   const t = tick/HZ;
   const point = stock.find(p => p.id===focus)?.point;
-  const showIds = pixels>13 || Boolean(focus);
+  const showIds = rehearsal || pixels>13 || Boolean(focus);
   const labels = (p,label) => text(p,label,'truck-floor-label','middle');
   const tags = labels([intake.x-.30,intake.y+intake.h/2+1.43],'INTAKE') +
     labels(plus(g.prep[0].p,1.08,-.68),pixels<13 ? 'A' : 'PREP A') +
@@ -38,7 +38,8 @@ function art(data,frame,focus,paths,pixels) {
     dot(g.dirty.p,.27,'dirty-mark') + dot(g.clean.p,.27,'clean-mark') + dot(g.load.p,.20,'load-mark') +
     dot(data.cp.washControl.p,.135,frame.wash.some(id => stock.some(p=>p.id===id && !p.washed)) ? 'wash-timer' : 'truck-rail') +
     dot(plus(data.cp.driveControl.p,.25,0),.15,frame.on ? 'truck-live-mark' : 'truck-stop');
-  const body = truck ? translate([data.obj.truck.x+truck.offset,data.obj.truck.y],truckArt(data.obj.truck)) +
+  const body = truck ? translate([data.obj.truck.x+truck.offset,data.obj.truck.y],truckArt(data.obj.truck),
+    rehearsal ? `data-truck="${truck.number}" data-phase="${truck.phase}"` : '') +
     labels([data.obj.truck.x+truck.offset,data.obj.truck.y+2.05],'TRUCK '+truck.number) :
     line(plus(data.truckEnd,0,-1.40),plus(data.truckEnd,0,1.40),'truck-closed');
   const piles = new Map();
@@ -57,7 +58,7 @@ function art(data,frame,focus,paths,pixels) {
     const angle = Math.atan2(p.heading[1],p.heading[0])*180/Math.PI;
     const bed = p.owner==='belt' ? box(rect([0,0],.96,1.12),'loaded-rollers','rx=".08"') : '';
     return translate(p.point,`<g transform="rotate(${angle})">${bed}${cargo([0,0],p.appearance,'',p.owner==='shelf' ? .48 : p.owner==='discard' ? .46 : .76)}</g>`+
-      (showIds && p.owner!=='shelf' ? text([0,-.43],name(p.id),'cargo-id','middle') : '')+
+      (showIds && (p.owner!=='shelf' || rehearsal) ? text([0,-.43],name(p.id),'cargo-id','middle') : '')+
       (p.owner==='lost' ? line([-.46,-.46],[.46,.46],'loss-stroke') + line([-.46,.46],[.46,-.46],'loss-stroke') : ''),
     `data-carrier="${p.id}" data-owner="${p.owner}"`);
   }).join('');
@@ -74,6 +75,7 @@ function art(data,frame,focus,paths,pixels) {
       worker.job?.recipient===a.id && worker.task.grip);
     const tPoint = task?.grip;
     const blade = task?.kind==='blade';
+    const pedal = rehearsal && task?.phase==='press';
     const grip = handling?.point ?? receiver?.task.grip;
     if (tPoint && ['contact','blade'].includes(task.kind)) {
       marks.push(dot(tPoint,blade ? .56 : .22,blade ? 'blade-flash' : 'truck-contact'));
@@ -87,10 +89,13 @@ function art(data,frame,focus,paths,pixels) {
     if (order) marks.push(labels(plus(a.p,.7,-2.22),'KIT, RETRIEVE!'));
     const motion = ['recover','inspect-line','recover-cutoff'].includes(a.job?.type) && a.task?.walk ? dot(a.p,.45,'truck-ring') : '';
     const relative = p => p?.map((x,i) => x-a.p[i]+(i===1 ? (a.elevation??0)*.40 : 0));
-    return `<g class="truck-role-${a.id}" data-worker="${a.id}" data-job="${a.job?.type??'idle'}">`+
-      robot(a.id==='theatre' ? 'ben' : a.id,a.p,{heading:a.heading,t,move:Boolean(task?.walk),
-        elevation:a.elevation,label:pixels>11 || ['bob','kit','lou','ed','STILETTO','theatre'].includes(a.id),
-        poseCarry:Boolean(grip),trayGrip:relative(grip),toolContact:!grip && relative(tPoint),exactTool:true,
+    const moving = Boolean(task?.walk || a.move);
+    return `<g class="truck-role-${a.id}${a.laugh ? ' shift-laugh' : ''}" data-worker="${a.id}" data-job="${a.job?.type??'idle'}"`+
+      (rehearsal ? ` data-moving="${moving}">` : '>')+
+      robot(a.id==='theatre' ? 'ben' : a.id,a.p,{heading:a.heading,t,move:moving,
+        elevation:a.elevation,label:rehearsal || pixels>11 || ['bob','kit','lou','ed','STILETTO','theatre'].includes(a.id),
+        bend:a.bend, back:a.back, poseCarry:Boolean(grip),trayGrip:relative(grip),toolContact:!grip && !pedal && relative(tPoint ?? a.reach),pedalContact:pedal ? relative(tPoint) : null,
+        lean:a.lean,grin:a.grin,freeHand:a.freeHand,exactTool:true,
         displayName:a.id==='theatre'?'Theatre tech':a.id})+motion+'</g>';
   }).join('');
   const stroke = actors.max.task?.phase==='press' ? Math.sin(Math.PI*(tick-actors.max.task.start)/
@@ -169,7 +174,7 @@ export function truckController(camera) {
       camera.innerHTML = '<g>'+svgGround(plan,d,roomy,{play:true,truckTrial:true})+'</g><g></g>';
       drawing = camera.lastElementChild;
     }
-    drawing.innerHTML = art(d,p,focus,paths,pixels).markup;
+    drawing.innerHTML = truckRunArt(d,p,focus,paths,pixels).markup;
     $('camera-width').textContent = (tracking ? 'FOLLOW · ' : 'NORTH UP · ')+pixels.toFixed(0)+' px/m';
   }
 

@@ -286,7 +286,9 @@
     if (!panel) return;
     const revealTarget = panel.hidden && target !== panel;
     openPanel(panel.id, false);
-    if (revealTarget || location.hash === '#level-design-studio') target.scrollIntoView({block: 'start'});
+    if (revealTarget || ['#level-design-studio', '#floor-layout'].includes(location.hash)) {
+      target.scrollIntoView({block: 'start'});
+    }
   }
   window.addEventListener('hashchange',openFromHash);
   renderStage('line',false);renderRoute('order',false);renderPerson('limen',false);renderRumor('accident',false);renderBDI('blame',false);renderBeat('mandate',false);renderHorizon('minute',false);renderMechanic('flow',false);renderScreen('factory',false);renderAdviser('limen',false);

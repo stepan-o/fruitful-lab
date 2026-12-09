@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parents[2] / "apps/lab/public/loopforge-design"
 STUDIO = "level-design-studio"
 URL = f"/loopforge-design/{STUDIO}/index.html?mode=day-one"
+SHIFT = f"/loopforge-design/{STUDIO}/index.html?mode=day-one-shift"
 
 
 def marked(name, html):
@@ -22,8 +23,9 @@ def add_entry(page):
     panel = (
         '<section class="panel" id="level-design-studio" aria-label="Level design studio" hidden>'
         '<header class="section-head"><h2>Level design studio</h2>'
-        '<p>Rehearse the Day 1 truck call and follow sam to Intake at 1×. Edit the floor and room intercoms, or open the separate Conveyor study.</p></header>'
-        f'<p><a class="link-button" href="{URL}">Open the studio full screen ↗</a></p>'
+        '<p>Play the Day 1 systems rehearsal from the staff march to the yard exit. The studio also has the truck-call blocking, Conveyor study and floor editor.</p></header>'
+        f'<p><a class="link-button" href="{SHIFT}">Play Day 1 shift ↗</a> '
+        f'<a class="link-button" href="{URL}">Open the studio full screen ↗</a></p>'
         f'<iframe id="level-design-frame" title="Level design studio editor" data-src="{URL}" '
         'style="width:100%;height:780px;border:0;display:block"></iframe></section>'
     )
@@ -36,6 +38,18 @@ def add_entry(page):
                               count=1, flags=re.S)
         if count != 1:
             raise ValueError(f"Missing floor-layout {name} anchor")
+    # Normalize both the previous generated board and the full generator's markup.
+    for key, label in (("floor-rehearsal", "Day 1 shift"), ("floor-standalone", "Open rehearsal full screen ↗")):
+        page, count = re.subn(rf'<a id="({key})" href="[^"]*">([^<]*)</a>',
+                              lambda m: f'<a id="{m[1]}" href="{SHIFT}">{label}</a>', page, count=1)
+        if count != 1:
+            raise ValueError(f"Missing {key} link")
+    page = re.sub(r"<!-- level-design-studio:checkpoints -->.*?<!-- /level-design-studio:checkpoints -->",
+                  "", page, flags=re.S)
+    page = page.replace('<div id="floor-viewer">', marked("checkpoints",
+        f'<div class="floor-tools"><a href="{SHIFT}&amp;checkpoint=parallel-run">Parallel run ↗</a>'
+        f'<a href="{SHIFT}&amp;checkpoint=bell-lead-in">Bell lead-in ↗</a></div>') +
+        '<div id="floor-viewer">', 1)
     return page
 
 
@@ -50,7 +64,8 @@ def publish_studio(out):
     destination.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json",
                  "legacy-plan.mjs", "truck-run.mjs", "truck-run-view.mjs", "run-geometry.mjs", "run-tuning.mjs",
-                 "intercoms.json", "intercom-layout.mjs", "intercom-rehearsal.mjs", "intercom-view.mjs"):
+                 "intercoms.json", "intercom-layout.mjs", "intercom-rehearsal.mjs", "intercom-view.mjs",
+                 "day-one-shift.mjs", "day-one-score.mjs", "day-one-shift-view.mjs"):
         shutil.copyfile(ROOT / STUDIO / name, destination / name)
     shutil.copyfile(ROOT.parent / "maps/factory-floor-plan.svg", destination / "approved-factory.svg")
     canonical = ROOT.parents[2] / "apps/lab/lib/loopforge/spatial/approved-factory.json"
@@ -60,11 +75,13 @@ def publish_studio(out):
 def main():
     page_path = OUT / "index.html"
     page = add_entry(page_path.read_text())
-    fingerprint = hashlib.sha256((ROOT / "board.js").read_bytes()).hexdigest()[:12]
-    page, count = re.subn(r'src="((?:/loopforge-design/)?board\.js)(?:\?v=[a-f0-9]+)?"',
-                          lambda match: f'src="{match[1]}?v={fingerprint}"', page, count=1)
-    if count != 1:
-        raise ValueError("Missing board.js entry")
+    # Match the full generator's script references while keeping the scoped write set.
+    for name, asset in (("board.js", ROOT / "board.js"), ("sound-library.js", OUT / "sound-library.js")):
+        fingerprint = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+        page, count = re.subn(rf'src="((?:/loopforge-design/)?{re.escape(name)})(?:\?v=[a-f0-9]+)?"',
+                              lambda match: f'src="{match[1]}?v={fingerprint}"', page, count=1)
+        if count != 1:
+            raise ValueError(f"Missing {name} entry")
     publish_studio(OUT)
     shutil.copyfile(ROOT / "board.js", OUT / "board.js")
     page_path.write_text(page)

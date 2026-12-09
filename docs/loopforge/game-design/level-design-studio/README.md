@@ -144,3 +144,114 @@ LOOPFORGE_CAPTURES=/tmp/loopforge-day-one-review \
 The marker command uses the browser’s real clock on desktop and touch-emulated phone. It saves ordinary camera frames and measured event traces to the supplied private directory. Set `LOOPFORGE_PREVIEW_URL` to use a running local board.
 
 The local audit played the reviewed marks at 1× in Chromium at 1366 px and on a 390 px touch-emulated phone. Both waited unanswered for 15 seconds and matched the relative times above on one dispatch. The two `*-day-one.json` traces record the threshold and pass. The `*-intercom-nearby-order.png` and `*-intercom-truck-docked.png` frames show the pass and dock at ordinary camera size. The browser replay suite exercised the editor, withdrawal, pause and reset at dock and during the desk exchange, saved floors, and the separate Conveyor controls.
+
+## Day 1 in motion · SYSTEMS review
+
+Open the [2D floor & approved layout](/stepanoskin/loopforge/design#floor-layout) tab. **Day 1 shift** is its default and **Open rehearsal full screen** plays the same shift. The **Approved layout** subtab and **Level design studio** editor remain separate entry points.
+
+- [Start in the yard](/loopforge-design/level-design-studio/index.html?mode=day-one-shift)
+- [First Security ID check](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=id-check)
+- [First call](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=first-call) and [second call](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=medium-call)
+- [First truck backing into the west shutter](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=first-dock) and [sam’s walking arrival](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=sam-arrival)
+- [First Logistics receipt](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=first-receipt)
+- [Parallel run](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=parallel-run) and [bell lead-in](/loopforge-design/level-design-studio/index.html?mode=day-one-shift&checkpoint=bell-lead-in)
+
+At 1×, use **Pick up → Call truck → Pick up → Medium**. Both clocks hold on required inputs. Medium closes the call and kit starts the belt from the switch after the local shout. **New truck** becomes available at #1's Logistics receipt with the west gate clear. **Restart** restores the selected checkpoint, replaying any required actions that precede it.
+
+### Timing polish · 9 December 2026
+
+Times below are presentation seconds from **Play shift** at 1×, excluding operator holds. The baseline is the carried 352.20 s cut from `6dca2fa74192e31e3772604b131cdf003a12559a`. Caption lifetimes are measured on the 20 Hz presentation clock.
+
+| Caption | Baseline visible s | Revised visible s |
+| --- | ---: | ---: |
+| LIMEN recounts the dirty brain on the belt | 11.50 | 12.35 |
+| LIMEN explains why bob lifts brains off the belt | 7.15 | 7.75 |
+| LIMEN explains what belongs back on the belt | 6.85 | 7.40 |
+| LIMEN gives sam the name Tortoise | 8.30 | 9.00 |
+| LIMEN clears sam for Intake | 4.80 | 5.20 |
+| bob asks how to judge a brain at Prep | 6.55 | 7.10 |
+| kit recalls guessing the drive speed | 6.25 | 6.75 |
+| max imitates ed at the desk | 7.70 | 8.35 |
+| LIMEN replies about the likeness and photograph | 6.25 | 6.75 |
+| STILETTO directs max at the press | 7.70 | 8.35 |
+
+The old west shot cut after **1.20 s**, 2.85 s before contact. The revised cut skips the turn and first 0.95 s of reverse. The stable shot holds the sill and all four trays through the final **2.45 s** of reverse, with the full truck in frame at contact. The actual dock is **4.05 simulation seconds** after dispatch, at **89.80 presentation seconds**. The truck sits flush with the sill for **0.60 s** before the cut to sam’s ID at **90.40 s**. The first press keeps the raised die and finished #1 in view for 0.55 s as the rollers carry it toward Output.
+
+| Arrival shot | First words at s | Cut before first words | Walk remaining at first words |
+| --- | ---: | ---: | ---: |
+| bob at the empty rollers and Wash | 74.05 | 0.55 s | 0.85 s |
+| sam at the Intake approach | 111.25 | 0.55 s | 0.80 s |
+| kit on the direct route across the bridge | 206.25 | 0.60 s | 21.10 s |
+| max at the raised die with #1 already waiting | 267.85 | 0.55 s | 0.85 s |
+
+The arrival shots frame STILETTO and the worker together before and during the order. Bob turns toward Wash as he plants his feet, then looks back to answer. Kit reaches the switch 1.90 s before the second ring. The dock framing includes the full truck and sill at contact, with all four tray silhouettes visible. Desktop and phone checks use the rendered SVG bodies, truck, trays and caption bounds.
+
+| Event | Baseline s | Revised s |
+| --- | ---: | ---: |
+| Yard cut | 12.50 | 12.50 |
+| “shut up.” / desk resumes | 32.50 / 37.50 | 32.50 / 37.50 |
+| Kit at switch / second ring / physical start | 224.10 / 225.50 / 237.95 | 227.35 / 229.25 / 241.70 |
+| Demand / bar raised for crew release | 294.65 / 295.75 | 301.30 / 302.40 |
+| #1 Logistics receipt / earliest repeat dispatch | 301.65 | 308.30 |
+| #3 enters Wash / #2 begins Press | 310.20 / 312.15 | 316.85 / 318.80 |
+| #3 Wash ready / lou lifts #2 | 318.65 / 319.95 | 325.30 / 326.60 |
+| Widen / bell | 326.90 / 328.00 | 333.55 / 334.65 |
+| First worker motion / feed off / drive off | 328.15 / 329.00 / 329.20 | 334.80 / 335.65 / 335.85 |
+| Shout / running resumes / four overlapping replies | 331.00 / 332.20 / 332.30–332.75 | 337.65 / 338.85 / 338.95–339.40 |
+| Dismissal | 335.90 | 342.55 |
+| Blackout | 352.20 | 358.85 |
+| Bell to blackout | 24.20 | 24.20 |
+
+#3 washes for 17 simulation seconds in a separate bay. It enters 10.50 simulation seconds before #2 reaches the press and is ready 1.30 seconds before lou lifts #2. All eight workers start their exit before dismissal. The eight inspection crossings are **6.30, 6.80, 7.30, 7.80, 8.30, 8.80, 9.35 and 9.90 seconds after the bell**. Ed counts the physical crossings, offers the ledger and pockets the pen. He laughs first after max's final imitation. Both supervisors are still walking inside at blackout, 24.20 seconds after the bell.
+
+| Dispatch | Logistics | Output | Intake | On the truck |
+| --- | --- | --- | --- | --- |
+| One truck | #1 and #2 | #3 | #4 | — |
+| Repeat at first receipt | #1 and #2 | #3 | #4–8 | — |
+| Repeat at the bell lead-in | #1 and #2 | #3 | #4 | #5–8 |
+
+The late truck docks and keeps the four raw trays aboard. Intake stops taking new optional unload jobs at the parallel-run checkpoint so already committed jobs can clear their hands ahead of the bell. Checkout timing stays the same across these takes. **Download shift trace** records all 96 cues, original ID custody, worker crossings, gate work, presentation cuts and tray ownership at the bell and blackout.
+
+### Final opening edit · 9 December 2026
+
+The **First Security ID check** checkpoint pauses at 29.25 s, 0.20 s before the request. At 1×, the ten workers complete their approach before STILETTO follows from Lobby. She takes the aisle beside the queue through Dispatch and Security. The register shot holds bob, LIMEN, the card and the front of the queue until LIMEN resumes. Bob hands over the card as the request clears. LIMEN compares the photo, looks back at bob and keeps the card through STILETTO’s passage.
+
+| Beat | Presentation s |
+| --- | ---: |
+| Yard cut | 12.50 |
+| ID request begins / caption clears | 29.45 / 31.65 |
+| LIMEN has bob’s card | 32.10 |
+| “shut up.” / bar starts rising | 35.65 |
+| STILETTO crosses the fully raised bar | 36.20 |
+| Bar starts closing / STILETTO crosses the Conveyor door | 36.45 / 38.35 |
+| “Brain Wash. A dirty brain…” | 40.65 |
+| Blackout | 362.00 |
+
+The stare runs **4.00 s** from the end of the request to STILETTO’s line. The shot holds for **5.00 s** from the onset of her line. The opening adds **3.15 s** to the timing-polish cut above. The other caption lifetimes and all subsequent cues relative to desk resumption match that cut, including the bell-to-blackout interval.
+
+From the floor tab’s ordinary entry in Chromium at 1× on the browser’s real clock, the first body appeared at **32.0 s** on the 1366 px desktop and **33.7 s** on the 390 px touch viewport. The body left the steady shot at **37.5 s** on both, about **1.8 s** after the line began. The browser check samples the rendered bodies, captions, card and bar. The approach, line, reaction and next Conveyor scene are available as temporary captures from the command below. The focused model check also samples wall, register and queue clearances, verifies both threshold crossings and compares the cue timings with the carried score.
+
+The checkpoint replay and restart passed at both sizes on the real clock. The editor and full-shift browser checks passed, including the existing checkpoints and the one-truck, early-repeat and late-repeat runs through blackout.
+
+### Reproduce
+
+```sh
+export PATH=/opt/loopforge-game/bin:$PATH
+export PLAYWRIGHT_BROWSERS_PATH=/opt/loopforge-game/browsers
+python3 docs/loopforge/game-design/level_design_studio.py
+studio=docs/loopforge/game-design/level-design-studio
+node "$studio/check.mjs"
+node "$studio/check-intercoms.mjs"
+node "$studio/check-truck-run.mjs"
+node "$studio/check-id-entrance.mjs"
+node "$studio/check.browser.mjs"
+node "$studio/check.browser.mjs" --id-check
+LOOPFORGE_CAPTURES=/tmp/loopforge-id-review \
+  node "$studio/check.browser.mjs" --id-check --real-time
+LOOPFORGE_CAPTURES=/tmp/loopforge-shift-captures \
+  node "$studio/check.browser.mjs" --day-one-shift
+```
+
+The shift suite uses Chromium’s virtual clock with the player set to **1×**. The timing pass replayed at 1366 and 320 CSS px, including early and late second dispatches, and the two new checkpoints also played on the browser’s real clock at 1366 and 390 CSS px. Add `--real-time` to watch the two complete one-truck passes on wall time. Optional captures and traces are written to the specified directory.
+
+The rehearsal uses the existing vector floor, captioned dialogue and authored departures. Navigation tests cover fixed obstacles only. The illustrated Day 1 Intro reader is reserved for its dedicated art pass.

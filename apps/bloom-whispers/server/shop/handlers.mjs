@@ -74,7 +74,7 @@ export function checkout(request, env) {
     form.set("payment_intent_data[metadata][bloom_order_id]", order.id);
     form.set("payment_intent_data[metadata][bloom_product_id]", product.id);
     form.set("success_url", await receiptUrl(env, order));
-    form.set("cancel_url", `${origin}/shop/${product.slug}/?checkout=cancelled`);
+    form.set("cancel_url", product.checkoutOnly ? `${origin}/shop/?checkout=cancelled` : `${origin}/shop/${product.slug}/?checkout=cancelled`);
     form.set("billing_address_collection", "required");
     form.set("expires_at", String(now + 1800));
     if (mode === "test") form.set("custom_text[submit][message]", order.sample_files

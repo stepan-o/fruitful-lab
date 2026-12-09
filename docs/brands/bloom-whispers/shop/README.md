@@ -4,6 +4,12 @@ The hosted pilot uses Stripe test mode. The launch candidate supports the existi
 
 See the [Q4 shop handoff](q4-2026-handoff.md) for the owner’s December 7 decision, completed buyer tests, and outstanding launch checks.
 
+## Unlisted checkout batch · December 8, 2026
+
+The server catalog supports 23 additional one-time, tax-inclusive USD prices and 58 files in the private delivery bucket. The checkout release variable selects the products individually. No new storefront pages, images, sitemap entries, or checkout links are included. A cancelled unlisted checkout returns to the public shop.
+
+Private object keys are scoped by product and file version. The production availability and checkout handlers check the matching objects before offering a Stripe session. Keep the storefront publication setting separate from checkout release.
+
 ## Moody Poppies checkout
 
 BW-013 uses a one-time USD 4.89 inclusive price. Its v1 delivery has two objects in the private live bucket under `BW-013/v1/`: `MoodyPoppiesPrint.zip` and `Moody-Poppies-Printing-Guide.pdf`. The ZIP contains seven JPGs. Print JPG 4 at 8 × 10 inches or JPG 1 at 5 × 7 inches. Checkout is selected independently from public visibility through the release and publication lists. The earlier batch review below records the original hold.

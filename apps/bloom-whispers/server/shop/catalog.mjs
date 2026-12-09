@@ -1,8 +1,18 @@
+import { approvedBatchFiles } from "./approved-batch-files.mjs";
+import { unlistedProducts } from "./unlisted-products.mjs";
 import { botanicalFiles } from "./botanical-files.mjs";
 import { getProductById, liveProduct, offeredLive, saleCandidates } from "../../lib/shop/catalog.mjs";
 import { ShopError } from "./security.mjs";
 
 export function requireProduct(id, mode, releaseIds) {
+  const unlisted = unlistedProducts.get(id);
+  if (unlisted && mode !== "test") {
+    // Keep existing receipts readable even if checkout for an item is later closed.
+    if (mode === "live" && !(releaseIds ?? "").split(",").some(value => value.trim() === id)) {
+      throw new ShopError(400, "Please choose an available product.");
+    }
+    return { ...unlisted, checkoutOnly: true };
+  }
   const product = mode === "test" ? getProductById(id) : saleCandidates.find(item => item.id === id);
   if (!product || (mode === "live" && !offeredLive(product, releaseIds))) throw new ShopError(400, "Please choose an available product.");
   return mode === "live" ? liveProduct(product) : product;
@@ -80,7 +90,7 @@ const monarchFiles = new Map([["v1", [
 ]]]);
 
 const delivery = new Map([
-  ...Object.entries(botanicalFiles).map(([id, files]) => [id, { versions: new Map([["v1", files]]), fullVersion: "v1" }]),
+  ...Object.entries({ ...botanicalFiles, ...approvedBatchFiles }).map(([id, files]) => [id, { versions: new Map([["v1", files]]), fullVersion: "v1" }]),
   ["BW-036", { versions: monarchFiles, fullVersion: "v1" }],
   ["BW-030", { versions: dopamineFiles, fullVersion: "v2" }],
   ["BW-034", { versions: spiderLilyFiles, fullVersion: "v2" }],

@@ -6,6 +6,8 @@ import { useState, useSyncExternalStore } from "react";
 import shop from "./Shop.module.css";
 import styles from "./FramedShopGrid.module.css";
 
+import { campaignQuery } from "@/lib/shop/campaign.mjs";
+
 const categories = [
   ["all", "Shop all"], ["hydrangea", "Hydrangea Prints"], ["neutral", "Neutral Botanical Prints"],
   ["dark", "Dark Floral Prints"], ["color", "Colorful Flower Prints"],
@@ -18,7 +20,11 @@ type Item = {
 
 function subscribe(callback: () => void) {
   window.addEventListener("hashchange", callback);
-  return () => window.removeEventListener("hashchange", callback);
+  window.addEventListener("popstate", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+    window.removeEventListener("popstate", callback);
+  };
 }
 
 function selectedCategory() {
@@ -26,12 +32,12 @@ function selectedCategory() {
   return categories.find(([key]) => key === hash)?.[0] ?? "all";
 }
 
-function Card({ item, index }: { item: Item; index: number }) {
+function Card({ item, index, query }: { item: Item; index: number; query: string }) {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const second = hover || pinned;
   const cue = item.kit ? (second ? "Show sheets" : "See journal") : (second ? "Show frame" : "View in room");
-  const href = `/shop/${item.slug}/`;
+  const href = `/shop/${item.slug}/${query ? "?" + query : ""}`;
   const primary = <Image src={item.primary} alt={item.primaryAlt} width={700} height={700}
     loading={index < 3 ? "eager" : "lazy"} aria-hidden={second} data-view="first" />;
   return <li>
@@ -54,6 +60,7 @@ function Card({ item, index }: { item: Item; index: number }) {
 
 export function FramedShopGrid({ items, catalogLabel }: { items: Item[]; catalogLabel: string }) {
   const selected = useSyncExternalStore(subscribe, selectedCategory, () => "all");
+  const query = useSyncExternalStore(subscribe, () => campaignQuery(window.location.search), () => "");
   const visible = selected === "all" ? items : items.filter(item => item.tags.includes(selected));
   return <article className={styles.catalog}>
     <header className={styles.intro}>
@@ -67,6 +74,6 @@ export function FramedShopGrid({ items, catalogLabel }: { items: Item[]; catalog
     )}</nav>
     <p className={styles.count} role="status">{visible.length} {visible.length === 1 ? "product" : "products"}</p>
     <ul className={styles.grid} aria-label={catalogLabel}>{visible.map((item, index) =>
-      <Card key={item.slug} item={item} index={index} />)}</ul>
+      <Card key={item.slug} item={item} index={index} query={query} />)}</ul>
   </article>;
 }

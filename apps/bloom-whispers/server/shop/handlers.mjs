@@ -1,3 +1,4 @@
+import { campaignKeys, campaignQuery } from "../../lib/shop/campaign.mjs";
 import { checkoutFilesVersion, filesFor, orderFilesVersion, requireFiles, requireProduct } from "./catalog.mjs";
 import { fileResponse } from "./file-response.mjs";
 import { config, guard, json, limitedText, orderMode, orderToken, readJson, requireMethod, requireOrigin, sessionMode, sha256, ShopError, verifyStripe, verifyToken } from "./security.mjs";
@@ -18,9 +19,11 @@ function requireCheckoutSettings(env, mode) {
 function attributionFrom(body, request, mode) {
   if (body.measurementConsent !== true) return { consent: false };
   const source = body.attribution && typeof body.attribution === "object" ? body.attribution : {};
-  const result = { consent: true, consent_version: mode === "test" ? "shop-pilot-v1" : "shop-google-v1" };
-  const fields = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "ga_client_id", "ga_session_id"];
-  if (mode === "test") {
+  // Cached versions of the live shop only mentioned Google. Never broaden an earlier choice.
+  const both = body.measurementVersion === "shop-google-pinterest-v2";
+  const result = { consent: true, consent_version: both ? "shop-google-pinterest-v2" : mode === "test" ? "shop-pilot-v1" : "shop-google-v1" };
+  const fields = [...campaignKeys.filter(k => k !== "epik"), "ga_client_id", "ga_session_id"];
+  if (both || mode === "test") {
     fields.push("epik");
     result.user_agent = (request.headers.get("user-agent") || "").slice(0, 512);
   }
@@ -74,7 +77,10 @@ export function checkout(request, env) {
     form.set("payment_intent_data[metadata][bloom_order_id]", order.id);
     form.set("payment_intent_data[metadata][bloom_product_id]", product.id);
     form.set("success_url", await receiptUrl(env, order));
-    form.set("cancel_url", `${origin}/shop/${product.slug}/?checkout=cancelled`);
+    const cancel = new URL(`/shop/${product.slug}/`, origin);
+    cancel.search = campaignQuery(new URLSearchParams(JSON.parse(order.attribution_json)));
+    cancel.searchParams.set("checkout", "cancelled");
+    form.set("cancel_url", cancel.toString());
     form.set("billing_address_collection", "required");
     form.set("expires_at", String(now + 1800));
     if (mode === "test") form.set("custom_text[submit][message]", order.sample_files

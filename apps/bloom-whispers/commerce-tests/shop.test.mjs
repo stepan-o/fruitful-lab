@@ -56,7 +56,7 @@ class D1 {
   async batch(statements) { return this.execute({ statements }); }
 }
 
-function setup(t, overrides = {}, schema = migrations) {
+function setup(t, overrides = {}, schema = migrations, measure) {
   const directory = mkdtempSync(join(tmpdir(), "bw-shop-test-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const files = new Map([
@@ -124,6 +124,7 @@ function setup(t, overrides = {}, schema = migrations) {
     if (session && target.includes(`/checkout/sessions/${session.id}/line_items?`)) return Response.json(session.line_items);
     if (session && new URL(target).pathname === `/v1/checkout/sessions/${session.id}`) return Response.json({ ...session, ...sessionChanges });
     if (target === "https://api.resend.com/emails") { if (emailFailures-- > 0) return Response.json({ error: "temporary" }, { status: 503 }); return Response.json({ id: "email_pilot" }); }
+    if (measure && ["www.google-analytics.com", "api.pinterest.com"].includes(new URL(target).hostname)) return measure(new URL(target), options);
     if (target.startsWith("https://www.google-analytics.com/debug/mp/collect")) {
       const { client_id } = JSON.parse(options.body);
       const validationMessages = /^[1-9]\d*\.[1-9]\d*$/.test(client_id) ? [] : [{ fieldPath: "client_id", validationCode: "VALUE_INVALID" }];
@@ -297,14 +298,14 @@ test("the pilot rejects both live keys and signed live-mode events", async t => 
   assert.equal(f.calls.length, 0);
 });
 
-function liveFixture(t, overrides = {}) {
+function liveFixture(t, overrides = {}, measure) {
   const f = setup(t, {
     BLOOM_SHOP_PILOT_ENABLED: "false", BLOOM_SHOP_LIVE_ENABLED: "true", BLOOM_SHOP_ORIGIN: LIVE_ORIGIN,
     STRIPE_SECRET_KEY: "rk_live_example", BLOOM_SHOP_AUTOMATIC_TAX: "false",
     BLOOM_SHOP_GA_MEASUREMENT_ID: "G-EXAMPLE", BLOOM_SHOP_GA_API_SECRET: "example",
     BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID: "123", BLOOM_SHOP_PINTEREST_TOKEN: "example",
     ...overrides,
-  });
+  }, migrations, measure);
   addVersionTwoFiles(f.files);
   return f;
 }
@@ -913,4 +914,45 @@ test("a matching price is required for each individually released print and unse
   assert.equal(ready.status, 200);
   f.env.BLOOM_SHOP_RELEASE_PRODUCTS = "";
   assert.equal((await purchase("BW-034")).status, 400);
+});
+
+test("one consented USD order stays one purchase per platform across duplicate signed events and receipt visits", async t => {
+  const f = liveFixture(t, { BLOOM_SHOP_AUTOMATIC_TAX: "true" });
+  const { order, token } = await start(f, { measurementConsent: true, measurementVersion: "shop-google-pinterest-v2",
+    attribution: { utm_source: "pinterest", utm_medium: "paid_social", utm_campaign: "prints", epik: "example-pin", ga_client_id: "123.456", ga_session_id: "1580777777", access: "private" } });
+  assert.deepEqual(JSON.parse(order.attribution_json).epik, "example-pin");
+  const form = f.calls.find(c => c.url.endsWith("/checkout/sessions")).options.body;
+  const cancel = new URL(form.get("cancel_url")); assert.equal(cancel.searchParams.get("utm_campaign"), "prints");
+  assert.equal(cancel.searchParams.has("access"), false); assert.equal(cancel.searchParams.has("ga_client_id"), false);
+  f.changeSession({ amount_total: 1053, total_details: { amount_tax: 207 } });
+  for (let i=0; i<2; i++) {
+    const res = await webhook(await livePayment(f), f.env); assert.equal(res.status, 200, await res.text());
+    assert.equal((await orderDetails(post("order", {}, token, LIVE_ORIGIN), f.env)).status, 200);
+  }
+  const ga = f.calls.filter(c => c.url.includes("google-analytics.com"));
+  const pins = f.calls.filter(c => c.url.includes("api.pinterest.com"));
+  assert.equal(ga.length, 1); assert.equal(pins.length, 1);
+  assert.equal(new URL(pins[0].url).search, "");
+  const g = JSON.parse(ga[0].options.body).events[0].params, p = JSON.parse(pins[0].options.body).data[0];
+  assert.equal(g.transaction_id, order.id); assert.equal(p.event_id, order.id); assert.equal(p.custom_data.order_id, order.id);
+  assert.equal(g.currency, "USD"); assert.equal(p.custom_data.currency, "USD");
+  assert.equal(Math.round((g.value+g.tax)*100),1053); assert.equal(g.value,8.46); assert.equal(g.tax,2.07);
+  assert.equal(p.custom_data.value,"10.53"); assert.equal(p.user_data.click_id,"example-pin");
+  assert.equal(g.session_id,1580777777); assert.equal(g.source,"pinterest"); assert.equal(g.campaign,"prints");
+  assert(!pins[0].options.body.includes("buyer@example.com")); assert(!pins[0].options.body.includes(token));
+});
+
+test("isolated vendor purchase verification", { skip: !process.env.BW_VENDOR_CHECK }, async t => {
+  const { makeVerifier } = await import("../scripts/shop-vendor-check.mjs");
+  const v = makeVerifier(process.env, globalThis.fetch.bind(globalThis));
+  const f = liveFixture(t, { BLOOM_SHOP_AUTOMATIC_TAX: "true" }, v.measure);
+  t.mock.method(globalThis.crypto, "randomUUID", () => v.orderId);
+  const { order } = await start(f, { measurementConsent:true, measurementVersion:"shop-google-pinterest-v2",
+    attribution:{ utm_source:"release_qa", utm_medium:"test", utm_campaign:"shop_verification", ga_client_id:v.clientId, ga_session_id:String(Math.floor(Date.now()/1000)) } });
+  f.changeSession({ amount_total:1053, total_details:{amount_tax:0} });
+  for (let i=0; i<2; i++) {
+    const r = await webhook(await livePayment(f), f.env);
+    assert.equal(r.status, 200, "Test provider rejected the synthetic order. Review the safe diagnostics.");
+  }
+  assert.equal(order.id,v.orderId); v.verify();
 });

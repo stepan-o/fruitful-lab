@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { GlitterField } from "@/components/GlitterField";
-import { storefrontMode } from "@/lib/shop/storefront";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 import styles from "../LegalPage.module.css";
 
@@ -25,7 +24,7 @@ export default function PrivacyPage() {
 
       <div className={styles.contentShell}>
         <div className={styles.legalCard}>
-          <p className={styles.updated}>Last updated December 7, 2026</p>
+          <p className={styles.updated}>Last updated December 9, 2026</p>
 
           <section>
             <h2>Our privacy promise</h2>
@@ -59,17 +58,11 @@ export default function PrivacyPage() {
           <section id="purchase-measurement">
             <h2>Optional purchase measurement</h2>
             <p>
-              {storefrontMode() === "live" ? <>
-                If you choose purchase measurement at checkout, we send Google Analytics the item, order ID,
-                amount and currency. Google may link the purchase to your website visit so we can see which visits
-                lead to sales. You can leave the box unchecked and still buy and download your art.
-              </> : <>
-                At checkout, you can choose to share purchase information with Google Analytics and Pinterest. This helps
-                us understand which visits and ads lead to sales. If you opt in, we share the item purchased, order ID,
-                amount, and currency. Google may link the purchase to your website visit. Pinterest may also use a coded
-                version of your email address to match the purchase to an ad interaction. You can leave the box unchecked
-                and still buy and download your art.
-              </>}
+              If you check the optional purchase measurement box, Pinterest can record the product page visit. Google Analytics and Pinterest receive the item,
+              order ID, amount and currency after payment. We use campaign links and available click or session IDs
+              to understand which visits lead to orders. Pinterest may match a hashed version of your email address,
+              along with browser information, to an ad interaction. Your private download link is never included.
+              You can leave the box unchecked and still buy and download your art.
             </p>
           </section>
 

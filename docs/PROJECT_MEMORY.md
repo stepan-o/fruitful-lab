@@ -533,3 +533,5 @@ Test surface:
 6. For experiment changes, update `apps/lab/lib/experiments/config.ts`, middleware assignment logic, and the tool page resolver together.
 7. For API/data changes, update backend model/schema/router, migrations, frontend proxy/helper, and tests together.
 8. When architectural contracts change, update this file and add or refresh a dated implementation audit.
+
+Bloom Whispers shop campaign and purchase tracking is documented in [the shop guide](brands/bloom-whispers/shop/README.md#campaigns-and-consented-purchases). The public grid preserves allowlisted campaign parameters. Google and Pinterest receive one consented paid-order delivery per platform.

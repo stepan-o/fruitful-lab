@@ -130,7 +130,10 @@ async function sendDelivery(env, order, kind, mode, session) {
       ...(live ? { timestamp_micros: order.paid_at * 1_000_000 } : { validation_behavior: "ENFORCE_RECOMMENDATIONS" }),
       events: [{ name: "purchase", params: { transaction_id: order.id, currency: order.currency.toUpperCase(), value,
         tax: tax / 100, engagement_time_msec: 1,
-        ...(attribution.ga_session_id ? { session_id: attribution.ga_session_id } : {}),
+        ...(attribution.ga_session_id ? { session_id: Number(attribution.ga_session_id) } : {}),
+        ...Object.fromEntries(Object.entries({ source: attribution.utm_source, medium: attribution.utm_medium,
+          campaign: attribution.utm_campaign, campaign_id: attribution.utm_id, content: attribution.utm_content,
+          term: attribution.utm_term }).filter(([, v]) => v).map(([k, v]) => [k, v.slice(0, 100)])),
         items: [{ item_id: product.id, item_name: product.title, price: value, quantity: 1 }] } }],
     }) });
     if (live) return; // Google collection succeeds with an empty HTTP response.
@@ -138,16 +141,16 @@ async function sendDelivery(env, order, kind, mode, session) {
     if (!Array.isArray(result.validationMessages) || result.validationMessages.length) throw new Error("Analytics validation failed");
     return;
   }
-  if (kind === "pinterest" && !live) {
+  if (kind === "pinterest" && (!live || attribution.consent_version === "shop-google-pinterest-v2")) {
     if (!/^\d+$/.test(env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID || "")) throw new Error("Invalid advertiser configuration");
-    const response = await providerFetch(`https://api.pinterest.com/v5/ad_accounts/${env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID}/events?test=true`, {
+    const response = await providerFetch(`https://api.pinterest.com/v5/ad_accounts/${env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID}/events${live ? "" : "?test=true"}`, {
       method: "POST", headers: { authorization: `Bearer ${env.BLOOM_SHOP_PINTEREST_TOKEN}`, "content-type": "application/json" },
       body: JSON.stringify({ data: [{ event_name: "checkout", action_source: "web", event_id: order.id,
         event_time: order.paid_at, event_source_url: `${new URL(env.BLOOM_SHOP_ORIGIN).origin}/shop/${product.slug}/`,
         user_data: { em: [await sha256(order.customer_email.trim().toLowerCase())],
           ...(attribution.epik ? { click_id: attribution.epik } : {}),
           ...(attribution.user_agent ? { client_user_agent: attribution.user_agent } : {}) },
-        custom_data: { currency: order.currency.toUpperCase(), value: String(order.amount_subtotal / 100), order_id: order.id,
+        custom_data: { currency: order.currency.toUpperCase(), value: (order.amount_total / 100).toFixed(2), order_id: order.id,
           content_ids: [product.id], num_items: 1 }, opt_out: false }] }),
     });
     const result = await response.json();

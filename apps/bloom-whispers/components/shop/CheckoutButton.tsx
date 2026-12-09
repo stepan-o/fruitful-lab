@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { optedInProductVisit } from "@/lib/shop/pinterest";
 import { checkoutAttribution } from "@/lib/shop/browser";
 import type { CheckoutMode } from "@/lib/shop/storefront";
 import styles from "./Shop.module.css";
@@ -33,7 +34,7 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
     setBusy(true); setError("");
     try {
       const response = await fetch("/api/shop/checkout", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ productId, measurementConsent: consent, attribution: checkoutAttribution(consent, mode) }) });
+        body: JSON.stringify({ productId, measurementConsent: consent, ...(consent ? { measurementVersion: "shop-google-pinterest-v2" } : {}), attribution: checkoutAttribution(consent) }) });
       const data = await response.json();
       if (!response.ok || !data.ok || data.mode !== mode) throw new Error(data.message || "We couldn't open checkout. Please try again.");
       const url = new URL(data.url);
@@ -52,8 +53,11 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
   if (!status && listing && loading) status = "Checking availability…";
   if (!status && !loading && !availability.ready) status = availability.message || "Checkout is being prepared.";
   const consentControl = <label className={styles.consent}>
-    <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />
-    <span>Allow purchase measurement with {mode === "live" ? "Google Analytics" : "Google and Pinterest"}. This is optional. <Link href="/privacy">Privacy details</Link></span>
+    <input type="checkbox" checked={consent} onChange={event => {
+      setConsent(event.target.checked);
+      if (event.target.checked && mode === "live") optedInProductVisit(productId);
+    }} />
+    <span>Allow Google Analytics and Pinterest to measure this visit and purchase. This is optional. <Link href="/privacy/#purchase-measurement">Privacy details</Link></span>
   </label>;
   return <div className={listing ? listingStyles.checkout : styles.checkout}>
     {mode === "test" && <p className={styles.testNote}>Shop preview · test checkout only. No money will be charged.

@@ -33,24 +33,26 @@ function selectedCategory() {
 }
 
 function Card({ item, index, query }: { item: Item; index: number; query: string }) {
-  const [hover, setHover] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const second = hover || pinned;
+  const [second, setSecond] = useState(false);
   const cue = item.kit ? (second ? "Show sheets" : "See journal") : (second ? "Show frame" : "View in room");
   const href = `/shop/${item.slug}/${query ? "?" + query : ""}`;
   const primary = <Image src={item.primary} alt={item.primaryAlt} width={700} height={700}
     loading={index < 3 ? "eager" : "lazy"} aria-hidden={second} data-view="first" />;
   return <li>
-    {item.second ? <button type="button" className={styles.switcher} data-pair={item.slug}
-      aria-pressed={second} aria-label={`${cue} for ${item.name}`}
-      onPointerEnter={e => { if (e.pointerType === "mouse") setHover(true); }}
-      onPointerLeave={() => setHover(false)}
-      onClick={() => { setPinned(!pinned && !hover); setHover(false); }}>
-      {primary}
-      <Image src={item.second} alt={item.scene} width={700} height={700} loading="lazy"
-        data-view="second" className={styles.second} aria-hidden={!second} />
-      <span aria-hidden="true" className={styles.cue}>{cue}</span>
-    </button> : <Link href={href} prefetch={false} className={styles.switcher}>{primary}</Link>}
+    <div className={styles.media} data-pair={item.slug} data-show-secondary={second}
+      onPointerEnter={e => { if (item.second && e.pointerType === "mouse") setSecond(true); }}
+      onPointerLeave={e => { if (e.pointerType === "mouse") setSecond(false); }}>
+      <Link href={href} prefetch={false} className={styles.imageLink} data-image-link={item.slug}
+        aria-label={`View ${item.name} details`}>
+        {primary}
+        {item.second && <Image src={item.second} alt={item.scene} width={700} height={700} loading="lazy"
+          data-view="second" className={styles.second} aria-hidden={!second} />}
+      </Link>
+      {item.second && <button type="button" className={styles.cue} aria-label={`${cue} for ${item.name}`}
+        aria-pressed={second} onClick={() => setSecond(value => !value)}>
+        <span>{cue}</span>
+      </button>}
+    </div>
     <Link href={href} prefetch={false} data-product={item.slug} className={styles.caption}>
       <h2>{item.name}</h2><span className={styles.price}>{item.price}</span>
       <span className={styles.format}>{item.format}</span>

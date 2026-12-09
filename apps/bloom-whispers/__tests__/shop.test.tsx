@@ -371,11 +371,27 @@ it("shows private review prices and exports only the selected public products", 
   process.env.BLOOM_SHOP_LISTING_REVIEW = "true";
   const { unmount } = render(<ShopPage />);
   const cards = within(screen.getByRole("list", { name: "Botanical prints and paper goods" })).getAllByRole("link");
-  expect(cards).toHaveLength(30);
-  const kit = cards.find(card => card.textContent?.includes("Vintage Botanical Fussy Cuts Kit"));
+  const images = cards.filter(link => link.hasAttribute("data-image-link"));
+  const captions = cards.filter(link => link.hasAttribute("data-product"));
+  expect(images).toHaveLength(30);
+  expect(captions).toHaveLength(30);
+  images.forEach((image, i) => {
+    expect(image.getAttribute("href")?.replace(/\/$/, "")).toBe(`/shop/${captions[i].dataset.product}`);
+    expect(image).toHaveAttribute("href", captions[i].getAttribute("href"));
+    const control = within(image.closest("li")!).getByRole("button");
+    expect(image.contains(control)).toBe(false);
+    expect(control).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(control);
+    expect(control).toHaveAttribute("aria-pressed", "true");
+    expect(image.querySelector('[data-view="second"]')).toHaveAttribute("aria-hidden", "false");
+    fireEvent.click(control);
+    expect(control).toHaveAttribute("aria-pressed", "false");
+    expect(image.querySelector('[data-view="second"]')).toHaveAttribute("aria-hidden", "true");
+  });
+  const kit = captions.find(card => card.textContent?.includes("Vintage Botanical Fussy Cuts Kit"));
   expect(kit).toHaveTextContent("10 printable cutout sheets");
   expect(kit).toHaveTextContent("USD 5.69");
-  ["USD 10.53", "USD 4.49", "USD 4.49", "USD 4.89", "USD 4.89", "USD 4.89", "USD 4.89"].forEach((amount, i) => expect(cards[i]).toHaveTextContent(amount));
+  ["USD 10.53", "USD 4.49", "USD 4.49", "USD 4.89", "USD 4.89", "USD 4.89", "USD 4.89"].forEach((amount, i) => expect(captions[i]).toHaveTextContent(amount));
   unmount();
   process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
   process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS = "BW-034,BW-036";
@@ -389,7 +405,8 @@ it("preserves campaign and click identifiers on shop links after filtering witho
   window.history.replaceState(null, "", "/shop/?utm_source=pinterest&utm_campaign=spring%20flowers&epik=pin-click&gclid=google-click&access=private#color");
   render(<ShopPage />);
   const cards = within(screen.getByRole("list", { name: "Botanical prints and paper goods" })).getAllByRole("link");
-  expect(cards).toHaveLength(10);
+  expect(cards.filter(link => link.hasAttribute("data-image-link"))).toHaveLength(10);
+  expect(cards.filter(link => link.hasAttribute("data-product"))).toHaveLength(10);
   for (const card of cards) {
     const u = new URL(card.getAttribute("href")!, window.location.origin);
     expect(Object.fromEntries(u.searchParams)).toEqual({ utm_source: "pinterest", utm_campaign: "spring flowers", epik: "pin-click", gclid: "google-click" });

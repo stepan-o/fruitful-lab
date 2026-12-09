@@ -23,7 +23,7 @@ export async function confirmOrder(env, order, session) {
   const attribution = JSON.parse(updated.attribution_json);
   const kinds = ["email"];
   if (attribution.consent === true && env.BLOOM_SHOP_GA_MEASUREMENT_ID && env.BLOOM_SHOP_GA_API_SECRET) kinds.push("ga4");
-  if (session.livemode === false && attribution.consent === true && env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID && env.BLOOM_SHOP_PINTEREST_TOKEN) kinds.push("pinterest");
+  if ((session.livemode === false || attribution.consent_version === "shop-google-pinterest-v2") && attribution.consent === true && env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID && env.BLOOM_SHOP_PINTEREST_TOKEN) kinds.push("pinterest");
   await env.BLOOM_SHOP_DB.batch(kinds.map(kind => query(env,
     `INSERT OR IGNORE INTO shop_deliveries (order_id,kind)
      SELECT id,?1 FROM shop_orders WHERE id = ?2 AND status = 'paid'`, kind, order.id)));

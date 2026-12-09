@@ -97,7 +97,7 @@ it.each([
   expect(await screen.findByRole("button", { name: "Coming soon" })).toBeDisabled();
 });
 
-it("opens a paid checkout only in live mode with the approved files and optional Google consent", async () => {
+it("opens a paid checkout only in live mode with the approved files and optional Google and Pinterest consent", async () => {
   window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/?epik=pilot-click&utm_source=pinterest");
   const fetchMock = jest.fn()
     .mockResolvedValueOnce(reply(true, { ok: true, mode: "live", sampleFiles: false, productId: "BW-030" }))
@@ -111,7 +111,7 @@ it("opens a paid checkout only in live mode with the approved files and optional
   fireEvent.click(button);
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("We couldn't open checkout."));
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
-    productId: "BW-030", measurementConsent: true, attribution: { utm_source: "pinterest" },
+    productId: "BW-030", measurementConsent: true, measurementVersion: "shop-google-pinterest-v2", attribution: { utm_source: "pinterest", epik: "pilot-click" },
   });
 });
 
@@ -382,4 +382,28 @@ it("shows private review prices and exports only the selected public products", 
   expect(generateStaticParams().map(item => item.slug)).toEqual([
     "dopamine-flower-print-set", "spider-lily-landscape-japandi", "monarch-butterfly-on-flower",
   ]);
+});
+
+it("preserves campaign and click identifiers on shop links after filtering without forwarding private parameters", () => {
+  process.env.BLOOM_SHOP_LISTING_REVIEW = "true";
+  window.history.replaceState(null, "", "/shop/?utm_source=pinterest&utm_campaign=spring%20flowers&epik=pin-click&gclid=google-click&access=private#color");
+  render(<ShopPage />);
+  const cards = within(screen.getByRole("list", { name: "Botanical prints and paper goods" })).getAllByRole("link");
+  expect(cards).toHaveLength(10);
+  for (const card of cards) {
+    const u = new URL(card.getAttribute("href")!, window.location.origin);
+    expect(Object.fromEntries(u.searchParams)).toEqual({ utm_source: "pinterest", utm_campaign: "spring flowers", epik: "pin-click", gclid: "google-click" });
+  }
+});
+
+it("sends one Pinterest product view on explicit opt-in and never a browser checkout", async () => {
+  const { optedInProductVisit } = await import("@/lib/shop/pinterest");
+  const w = window as Window & { pintrk?: jest.Mock };
+  w.pintrk = jest.fn();
+  window.history.replaceState(null, "", "/shop/order/#access=private");
+  optedInProductVisit("BW-030","1234"); expect(w.pintrk).not.toHaveBeenCalled();
+  window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/");
+  optedInProductVisit("BW-030","1234"); optedInProductVisit("BW-030","1234");
+  expect(w.pintrk.mock.calls.map(c=>c.slice(0,2))).toEqual([["page"],["track","pagevisit"]]);
+  delete w.pintrk;
 });

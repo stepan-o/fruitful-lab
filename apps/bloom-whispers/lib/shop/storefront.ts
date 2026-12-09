@@ -1,3 +1,4 @@
+import { approvedBatch } from "./approved-batch.mjs";
 import { liveProduct, offeredLive, products, saleCandidates } from "./catalog.mjs";
 import { botanicalPrints } from "./botanical-prints.mjs";
 import { reviewProducts } from "./review-products.mjs";
@@ -20,7 +21,7 @@ export function isListingReview() {
 export function storefrontProducts() {
   // Review builds export closed listing pages without enabling either checkout mode.
   if (isListingReview()) {
-    return [...products, ...reviewProducts, ...botanicalPrints].map(liveProduct);
+    return [...products, ...reviewProducts, ...botanicalPrints, ...approvedBatch].map(liveProduct);
   }
   // Keep the existing disabled bundle URL on the waitlist site.
   const mode = storefrontMode();

@@ -44,11 +44,12 @@ export const metadata: Metadata = storefrontMode() || isListingReview() ? {
 export default function ShopPage() {
   if (storefrontMode() || isListingReview()) {
     const entries = storefrontProducts();
+    const catalogLabel = entries.some(p => "cardFormat" in p && p.cardFormat === "Printable craft kit") ? "Botanical prints and paper goods" : "Printable wall art";
     const grid = entries.length > 1 && storefrontMode() !== "test";
     return <article className={grid ? shop.artCatalog : shop.catalogPage}>
       <h1 className={shop.catalogTitle}>The Bloom Shop</h1>
-      {grid && <div className={shop.catalogMeta}><span>Printable wall art</span><span>{entries.length} listings</span></div>}
-      <ul className={grid ? shop.artGrid : shop.catalog} aria-label="Printable wall art">
+      {grid && <div className={shop.catalogMeta}><span>{catalogLabel}</span><span>{entries.length} listings</span></div>}
+      <ul className={grid ? shop.artGrid : shop.catalog} aria-label={catalogLabel}>
         {entries.map(product => {
           const photo = !grid && "catalogPhoto" in product && product.catalogPhoto ? product.catalogPhoto : product.photos[0];
           return (
@@ -57,7 +58,7 @@ export default function ShopPage() {
                 <span className={grid ? shop.artMat : undefined}><Image src={photo.src} alt="" width={300} height={300}
                   sizes={grid ? "(max-width: 600px) 46vw, (max-width: 1100px) 48vw, 506px" : "(max-width: 480px) 224px, 240px"} /></span>
                 <div className={shop.catalogDetails}>
-                  {grid && <small>{product.id === "BW-030" ? "Set of 21" : "Single print"} · Digital download</small>}
+                  {grid && <small>{"cardFormat" in product ? product.cardFormat : product.id === "BW-030" ? "Set of 21" : "Single print"} · Digital download</small>}
                   <h2>{grid ? product.cardName : product.name}</h2>
                   <p>{formatPrice(product.amount, product.currency)}</p>
                   {!grid && <span className={shop.catalogAction}>View print details <span aria-hidden="true">→</span></span>}

@@ -19,6 +19,7 @@ export async function stripe(env, path, form, idempotencyKey) {
 // Existing bundle orders use a fixed Stripe price. Other catalog entries can supply
 // a one-time price directly from server-owned catalog data when their session is created.
 const botanicalLivePrices = {
+  "BW-013": "price_1UkZitLhC745dbuPB1MXrhqc",
   "BW-4570908587": "price_1UkViQLhC745dbuPOGLbGpFY",
   "BW-4570899691": "price_1UkVibLhC745dbuPbpYGJYkj",
   "BW-014": "price_1UkVigLhC745dbuPdR7Pzkvc"

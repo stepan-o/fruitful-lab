@@ -889,9 +889,9 @@ test("checkout throttling stops repeated attempts before additional provider req
   assert.equal(f.calls.length, calls);
 });
 
-test("a matching price is required for each individually released print and Poppies stays closed", async t => {
+test("a matching price is required for each individually released print and unselected Poppies stays closed", async t => {
   const f = liveFixture(t, {
-    BLOOM_SHOP_RELEASE_PRODUCTS: "BW-034,BW-036,BW-013",
+    BLOOM_SHOP_RELEASE_PRODUCTS: "BW-034,BW-036",
     BLOOM_SHOP_STRIPE_PRICE_BW034: "price_BW034", BLOOM_SHOP_STRIPE_PRICE_BW036: "price_BW036",
   });
   for (const [productId, version] of [["BW-034", "v2"], ["BW-036", "v1"]]) {
@@ -905,6 +905,12 @@ test("a matching price is required for each individually released print and Popp
   const purchase = id => checkout(post("checkout", { productId: id }, undefined, LIVE_ORIGIN), f.env);
   assert.equal((await purchase("BW-036")).status, 503);
   assert.equal((await purchase("BW-013")).status, 400);
+  f.env.BLOOM_SHOP_RELEASE_PRODUCTS = "BW-013";
+  const poppies = filesFor("BW-013", "v1");
+  assert.deepEqual(poppies.map(file => file.name), ["MoodyPoppiesPrint.zip", "Moody-Poppies-Printing-Guide.pdf"]);
+  for (const file of poppies) f.files.set(file.key, { body: file.key, size: file.bytes, etag: file.md5 });
+  const ready = await availability(new Request(LIVE_ORIGIN + "/api/shop/availability?productId=BW-013"), f.env);
+  assert.equal(ready.status, 200);
   f.env.BLOOM_SHOP_RELEASE_PRODUCTS = "";
   assert.equal((await purchase("BW-034")).status, 400);
 });

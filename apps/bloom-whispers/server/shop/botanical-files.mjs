@@ -1,4 +1,24 @@
 export const botanicalFiles = {
+  "BW-013": [
+    {
+      "id": "bw-013-1",
+      "key": "BW-013/v1/MoodyPoppiesPrint.zip",
+      "name": "MoodyPoppiesPrint.zip",
+      "label": "Moody Poppies artwork in seven JPGs (ZIP)",
+      "bytes": 17797355,
+      "contentType": "application/zip",
+      "md5": "de9343327e69cd1876459412748216c3"
+    },
+    {
+      "id": "bw-013-2",
+      "key": "BW-013/v1/Moody-Poppies-Printing-Guide.pdf",
+      "name": "Moody-Poppies-Printing-Guide.pdf",
+      "label": "Moody Poppies printing guide (PDF)",
+      "bytes": 2328483,
+      "contentType": "application/pdf",
+      "md5": "74e84b235a865e9aa4782422618cf600"
+    }
+  ],
   "BW-4570908587": [
     {
       "id": "bw-4570908587-1",

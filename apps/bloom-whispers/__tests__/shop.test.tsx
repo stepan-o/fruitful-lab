@@ -365,17 +365,17 @@ it("uses the regular list for Spider Lily's full v2 package", async () => {
   expect(screen.queryByText(/all 21 prints|what size is your frame/i)).not.toBeInTheDocument();
 });
 
-it("shows four USD prices for review and exports only verified candidates after a release", () => {
+it("shows private review prices and exports only the selected public products", () => {
   process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "false";
   process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "false";
   process.env.BLOOM_SHOP_LISTING_REVIEW = "true";
   const { unmount } = render(<ShopPage />);
   const cards = within(screen.getByRole("list", { name: "Printable wall art" })).getAllByRole("link");
-  expect(cards).toHaveLength(4);
-  ["USD 10.53", "USD 4.49", "USD 4.49", "USD 4.89"].forEach((amount, i) => expect(cards[i]).toHaveTextContent(amount));
+  expect(cards).toHaveLength(7);
+  ["USD 10.53", "USD 4.49", "USD 4.49", "USD 4.89", "USD 4.89", "USD 4.89", "USD 4.89"].forEach((amount, i) => expect(cards[i]).toHaveTextContent(amount));
   unmount();
   process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
-  process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS = "BW-034,BW-036,BW-013";
+  process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS = "BW-034,BW-036";
   expect(generateStaticParams().map(item => item.slug)).toEqual([
     "dopamine-flower-print-set", "spider-lily-landscape-japandi", "monarch-butterfly-on-flower",
   ]);

@@ -1,3 +1,5 @@
+import { FramedShopGrid } from "@/components/shop/FramedShopGrid";
+import gridPhotos from "@/lib/shop/grid-photos.json";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +33,7 @@ const shopCategories = [
 ] as const;
 
 export const metadata: Metadata = storefrontMode() || isListingReview() ? {
-  title: "The Bloom Shop",
+  title: "Printable Botanical Wall Art",
   description: "Browse printable botanical wall art by Bloom Whispers.",
   alternates: { canonical: "/shop/" },
   robots: { index: shopIndexable(), follow: shopIndexable() },
@@ -46,26 +48,36 @@ export default function ShopPage() {
     const entries = storefrontProducts();
     const catalogLabel = entries.some(p => "cardFormat" in p && p.cardFormat === "Printable craft kit") ? "Botanical prints and paper goods" : "Printable wall art";
     const grid = entries.length > 1 && storefrontMode() !== "test";
-    return <article className={grid ? shop.artCatalog : shop.catalogPage}>
+    if (grid) {
+      const photos: Record<string, { tags: string[]; format: string; primaryAlt: string; scene: string }> = gridPhotos;
+      const items = entries.map(product => {
+        const photo = photos[product.slug];
+        const base = `/assets/shop/grid/${product.slug}`;
+        return {
+          slug: product.slug, name: product.cardName, price: formatPrice(product.amount, product.currency),
+          format: photo?.format ?? ("cardFormat" in product ? product.cardFormat : "Digital download"),
+          tags: photo?.tags ?? [], primary: photo ? `${base}-first.webp` : product.photos[0].src,
+          primaryAlt: photo?.primaryAlt || product.cardName, second: photo ? `${base}-second.webp` : null,
+          scene: photo?.scene ?? "", kit: "cardFormat" in product && product.cardFormat === "Printable craft kit",
+        };
+      });
+      return <FramedShopGrid items={items} catalogLabel={catalogLabel} />;
+    }
+    return <article className={shop.catalogPage}>
       <h1 className={shop.catalogTitle}>The Bloom Shop</h1>
-      {grid && <div className={shop.catalogMeta}><span>{catalogLabel}</span><span>{entries.length} listings</span></div>}
-      <ul className={grid ? shop.artGrid : shop.catalog} aria-label={catalogLabel}>
+      <ul className={shop.catalog} aria-label={catalogLabel}>
         {entries.map(product => {
-          const photo = !grid && "catalogPhoto" in product && product.catalogPhoto ? product.catalogPhoto : product.photos[0];
-          return (
-            <li key={product.id}>
-              <Link href={`/shop/${product.slug}/`} className={grid ? shop.artLink : shop.catalogCard}>
-                <span className={grid ? shop.artMat : undefined}><Image src={photo.src} alt="" width={300} height={300}
-                  sizes={grid ? "(max-width: 600px) 46vw, (max-width: 1100px) 48vw, 506px" : "(max-width: 480px) 224px, 240px"} /></span>
-                <div className={shop.catalogDetails}>
-                  {grid && <small>{"cardFormat" in product ? product.cardFormat : product.id === "BW-030" ? "Set of 21" : "Single print"} · Digital download</small>}
-                  <h2>{grid ? product.cardName : product.name}</h2>
-                  <p>{formatPrice(product.amount, product.currency)}</p>
-                  {!grid && <span className={shop.catalogAction}>View print details <span aria-hidden="true">→</span></span>}
-                </div>
-              </Link>
-            </li>
-          );
+          const photo = "catalogPhoto" in product && product.catalogPhoto ? product.catalogPhoto : product.photos[0];
+          return <li key={product.id}>
+            <Link href={`/shop/${product.slug}/`} className={shop.catalogCard}>
+              <span><Image src={photo.src} alt="" width={300} height={300}
+                sizes="(max-width: 480px) 224px, 240px" /></span>
+              <div className={shop.catalogDetails}>
+                <h2>{product.name}</h2><p>{formatPrice(product.amount, product.currency)}</p>
+                <span className={shop.catalogAction}>View print details <span aria-hidden="true">→</span></span>
+              </div>
+            </Link>
+          </li>;
         })}
       </ul>
     </article>;

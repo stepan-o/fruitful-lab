@@ -4,9 +4,9 @@ The hosted pilot uses Stripe test mode. The launch candidate supports the existi
 
 See the [Q4 shop handoff](q4-2026-handoff.md) for the owner’s December 7 decision, completed buyer tests, and outstanding launch checks.
 
-## Unlisted checkout batch · December 8, 2026
+## December 8 full-catalog release
 
-The server catalog supports 23 additional one-time, tax-inclusive USD prices and 58 files in the private delivery bucket. The checkout release variable selects the products individually. No new storefront pages, images, sitemap entries, or checkout links are included. A cancelled unlisted checkout returns to the public shop.
+The 23 approved listings join the original seven in the public grid, listing routes and sitemap when their IDs are in production’s `BLOOM_SHOP_PUBLISHED_PRODUCTS` build setting. Live checkout continues to use `BLOOM_SHOP_RELEASE_PRODUCTS`, the existing tax-inclusive USD prices and the existing private delivery files. The shop’s public assets contain only display images. A cancelled checkout returns the buyer to the corresponding listing.
 
 Private object keys are scoped by product and file version. The production availability and checkout handlers check the matching objects before offering a Stripe session. Keep the storefront publication setting separate from checkout release.
 

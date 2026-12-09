@@ -370,8 +370,11 @@ it("shows private review prices and exports only the selected public products", 
   process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "false";
   process.env.BLOOM_SHOP_LISTING_REVIEW = "true";
   const { unmount } = render(<ShopPage />);
-  const cards = within(screen.getByRole("list", { name: "Printable wall art" })).getAllByRole("link");
-  expect(cards).toHaveLength(7);
+  const cards = within(screen.getByRole("list", { name: "Botanical prints and paper goods" })).getAllByRole("link");
+  expect(cards).toHaveLength(30);
+  const kit = cards.find(card => card.textContent?.includes("Vintage Botanical Fussy Cuts Kit"));
+  expect(kit).toHaveTextContent("Printable craft kit");
+  expect(kit).toHaveTextContent("USD 5.69");
   ["USD 10.53", "USD 4.49", "USD 4.49", "USD 4.89", "USD 4.89", "USD 4.89", "USD 4.89"].forEach((amount, i) => expect(cards[i]).toHaveTextContent(amount));
   unmount();
   process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";

@@ -1,5 +1,5 @@
 import { botanicalPrints } from "./botanical-prints.mjs";
-import { monarch } from "./review-products.mjs";
+import { monarch, moodyPoppies } from "./review-products.mjs";
 import { dopaminePhotos, spiderLilyPhotos } from "./product-photos.mjs";
 
 const setGallery = "/assets/shop/bw030-gallery";
@@ -91,7 +91,7 @@ export const products = Object.freeze([
 
 // Ready candidates still require a per-product release decision. Existing orders
 // keep resolving even if an item is subsequently removed from sale.
-export const saleCandidates = [...products, monarch, ...botanicalPrints];
+export const saleCandidates = [...products, monarch, moodyPoppies, ...botanicalPrints];
 
 export function offeredLive(product, releaseIds = "") {
   return product.approvedForSale || (

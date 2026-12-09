@@ -4,6 +4,10 @@ The hosted pilot uses Stripe test mode. The launch candidate supports the existi
 
 See the [Q4 shop handoff](q4-2026-handoff.md) for the owner’s December 7 decision, completed buyer tests, and outstanding launch checks.
 
+## Moody Poppies checkout
+
+BW-013 uses a one-time USD 4.89 inclusive price. Its v1 delivery has two objects in the private live bucket under `BW-013/v1/`: `MoodyPoppiesPrint.zip` and `Moody-Poppies-Printing-Guide.pdf`. The ZIP contains seven JPGs. Print JPG 4 at 8 × 10 inches or JPG 1 at 5 × 7 inches. Checkout is selected independently from public visibility through the release and publication lists. The earlier batch review below records the original hold.
+
 ## Private batch review, December 8, 2026
 
 Build the four-listing review with `BLOOM_SHOP_LISTING_REVIEW=true` and both public shop flags off. This view shows the USD prices and disables purchases.

@@ -956,3 +956,60 @@ test("isolated vendor purchase verification", { skip: !process.env.BW_VENDOR_CHE
   }
   assert.equal(order.id,v.orderId); v.verify();
 });
+
+const cartIds = ["BW-013", "BW-035"];
+for (const ids of [cartIds.slice(0,1),cartIds]) test("cart charges and delivers exactly once for "+ids.join(" + "),async t=>{
+  const f=setup(t,{BLOOM_SHOP_CART_ENABLED:"true",BLOOM_SHOP_RELEASE_PRODUCTS:cartIds.join(","),BLOOM_SHOP_SAMPLE_FILES:"false",BLOOM_SHOP_GA_MEASUREMENT_ID:"G-test",BLOOM_SHOP_GA_API_SECRET:"qa",BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID:"123",BLOOM_SHOP_PINTEREST_TOKEN:"qa"});
+  for (const id of cartIds) for(const file of filesFor(id,"v1")){
+    const root=id==="BW-013"?process.env.BLOOM_CART_POPPIES_FILES:process.env.BLOOM_CART_HELLEBORE_FILES;
+    const bytes=root?readFileSync(join(root,file.name)):Buffer.from(file.name);
+    if(root){assert.equal(bytes.length,file.bytes);assert.equal(createHash("md5").update(bytes).digest("hex"),file.md5);}
+    f.files.set(file.key,{body:bytes,size:file.bytes,etag:file.md5});
+  }
+  const priorFetch=globalThis.fetch;let session,created=0;
+  t.mock.method(globalThis,"fetch",async(url,options={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/v1/checkout/sessions"&&options.method==="POST"){
+      created++;const form=options.body, data=ids.map((id,i)=>{
+        const k="line_items["+i+"]", amount=Number(form.get(k+"[price_data][unit_amount]"));
+        assert.equal(form.get(k+"[price_data][product_data][metadata][bloom_product_id]"),id);
+        assert.equal(form.get(k+"[price_data][currency]"),"usd");assert.equal(form.get(k+"[price_data][tax_behavior]"),"inclusive");
+        assert.equal(form.get(k+"[quantity]"),"1");assert.equal(amount,id==="BW-013"?489:449);
+        return {quantity:1,amount_tax:0,price:{id:"price_cart"+i,type:"one_time",currency:"usd",unit_amount:amount,tax_behavior:"inclusive",livemode:false,product:{metadata:{bloom_product_id:id}}}};
+      });assert.equal(form.has("line_items["+ids.length+"][quantity]"),false);
+      const amount=data.reduce((n,l)=>n+l.price.unit_amount,0);
+      session={id:"cs_test_cart",livemode:false,mode:"payment",payment_status:"paid",currency:"usd",amount_subtotal:amount,amount_total:amount,total_details:{amount_tax:0},client_reference_id:form.get("client_reference_id"),metadata:{bloom_order_id:form.get("metadata[bloom_order_id]"),bloom_product_id:form.get("metadata[bloom_product_id]")},payment_intent:"pi_cart",customer_details:{email:"qa@example.com"},line_items:{data,has_more:false}};
+      return Response.json({...session,url:"https://checkout.stripe.com/c/pay/cs_test_cart"});
+    }
+    if(path.endsWith("cs_test_cart/line_items"))return Response.json(session.line_items);
+    if(path.endsWith("/cs_test_cart"))return Response.json(session);
+    return priorFetch(url,options);
+  });
+  const res=await checkout(post("checkout",{productIds:ids,amount:1,measurementConsent:true,measurementVersion:"shop-google-pinterest-v2",attribution:{utm_source:"cart-qa"}}),f.env);
+  assert.equal(res.status,200);const started=await res.json(), order=await getOrder(f.env,started.orderId), token=await orderToken(order,f.env.BLOOM_SHOP_ACCESS_SECRET);
+  assert.equal((await (await orderDetails(post("order",{},token),f.env)).json()).items.length,0);
+  const saved=structuredClone(session.line_items);
+  session.line_items.data[0].quantity=2;assert.equal((await webhook(await eventRequest(f.env,"checkout.session.completed",{id:session.id}),f.env)).status,400);
+  session.line_items=saved;
+  for(let replay=0;replay<2;replay++)assert.equal((await webhook(await eventRequest(f.env,"checkout.session.completed",{id:session.id}),f.env)).status,200);
+  assert.equal(created,1);
+  const mails=f.calls.filter(c=>c.url.includes("resend.com"));assert.equal(mails.length,1);
+  const mail=JSON.parse(mails[0].options.body);const access=new URL(mail.text.match(/https:\/\/[^\s]+/)[0]).hash.slice(8);
+  const receipt=await(await orderDetails(post("order",{},access),f.env)).json();assert.equal(receipt.status,"paid");
+  assert.equal(receipt.emailSent,true);assert.equal(receipt.amount,ids.length===1?489:938);assert.deepEqual(receipt.items.map(i=>i.id),ids);
+  for(const item of receipt.items){assert.ok(mail.text.includes(item.title));const files=filesFor(item.id,"v1");assert.equal(item.files.length,files.length);
+    for(const [i,file] of item.files.entries()){const result=await download(new Request(ORIGIN+file.url,{headers:{authorization:"Bearer "+access}}),f.env);assert.equal(result.status,200);
+      assert.deepEqual(Buffer.from(await result.arrayBuffer()),f.files.get(files[i].key).body);}
+  }
+  const denied=new URL(ORIGIN+receipt.items[0].files[0].url);denied.searchParams.set("product","BW-034");
+  assert.equal((await download(new Request(denied,{headers:{authorization:"Bearer "+access}}),f.env)).status,404);
+  const ga=f.calls.filter(c=>c.url.includes("google-analytics.com")), pin=f.calls.filter(c=>c.url.includes("api.pinterest.com"));
+  assert.equal(ga.length,1);assert.equal(pin.length,1);const event=JSON.parse(ga[0].options.body).events[0].params, pinterest=JSON.parse(pin[0].options.body).data[0];
+  assert.equal(event.transaction_id,order.id);assert.equal(event.value,receipt.amount/100);assert.deepEqual(event.items.map(i=>i.item_id),ids);
+  assert.equal(pinterest.event_id,order.id);assert.deepEqual(pinterest.custom_data.content_ids,ids);assert.equal(pinterest.custom_data.value,(receipt.amount/100).toFixed(2));
+});
+test("cart is opt-in and rejects duplicate or unknown product IDs",async t=>{
+  const f=setup(t);assert.equal((await checkout(post("checkout",{productIds:cartIds}),f.env)).status,403);
+  f.env.BLOOM_SHOP_CART_ENABLED="true";for(const productIds of [[],["BW-013","BW-013"],["unknown"],Array(31).fill("BW-013")])
+    assert.equal((await checkout(post("checkout",{productIds}),f.env)).status,400);
+});

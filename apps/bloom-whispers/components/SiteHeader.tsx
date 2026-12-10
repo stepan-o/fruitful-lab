@@ -3,6 +3,9 @@ import Link from "next/link";
 import { GlitterField } from "@/components/GlitterField";
 import { PRIMARY_NAV, SITE_NAME } from "@/lib/site";
 
+import { ShopCart } from "./shop/Cart";
+import { storefrontProducts, storefrontMode } from "@/lib/shop/storefront";
+
 export function SiteHeader() {
   return (
     <header className="site-header" aria-label="Primary">
@@ -31,6 +34,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          {process.env.NEXT_PUBLIC_BLOOM_SHOP_CART === "true" && <ShopCart mode={storefrontMode() ?? "test"} catalog={storefrontProducts().map(p=>({id:p.id,name:p.cardName,slug:p.slug,amount:p.amount}))} />}
         </nav>
         <Link className="header-letter-link" href="/flower-message-quiz" aria-label="Take the Flower Quiz">
           <span className="header-letter-icon" aria-hidden="true">

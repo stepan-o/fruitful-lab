@@ -1,0 +1,19 @@
+# Bloom Whispers cart preview
+
+The public checkout stays on the single-product path until the owner approves a switch. The preview contains every current listing and uses its approved tax-inclusive USD price.
+
+## Review build
+
+Set `NEXT_PUBLIC_BLOOM_SHOP_CART=true` and `BLOOM_SHOP_LISTING_REVIEW=true`, with the live and pilot storefront flags off. The static export includes all 30 review pages. The cart opens in a side panel on desktop and a bottom sheet on phones. Product IDs are stored on the device. Each digital item can appear once. Closing the panel, going back to the shop and reloading preserve the selection.
+
+## Order contract
+
+Cart submissions send product IDs and optional consent to the checkout endpoint. The server selects eligible prices and pins each file version. Enable `BLOOM_SHOP_CART_ENABLED=true` only in the intended environment. Apply `0003_shop_cart.sql` there before accepting cart orders. A payment uses one Stripe Checkout Session with quantity one for each item. The receipt stores the line items separately from the historical single-product receipt fields. All line items must match the paid Stripe session, including pagination, before delivery. A signed email link opens one receipt with files grouped by product. Individual download requests check ownership of that product and file. Earlier receipts continue using their original format.
+
+Repeat notifications use the existing per-order delivery records. Consented Google and Pinterest events share one order ID and carry all purchased items. Google excludes tax from the purchase value. Pinterest reports the amount paid. Enabling the cart does not change the account, pricing, tax registrations, or payment processor.
+
+## Verification
+
+The browser check adds and removes each of the 30 listings on desktop and touch-phone emulation, reopens the saved cart, checks duplicate prevention and confirms the mixed total. The single order is Moody Poppies (USD 4.89). The mixed order adds Hellebore Botanical Print (USD 9.38 in total). The integration tests replay a signed payment notification, open the email receipt, verify each authorized download, reject an unrelated product and check the per-platform purchase payload. Set `BLOOM_CART_POPPIES_FILES` and `BLOOM_CART_HELLEBORE_FILES` to the approved original buyer-file directories to check the actual bytes.
+
+The hosted Stripe sandbox uses separate order tables and sample-only downloads to protect the print masters. The owner preview is separate from production.

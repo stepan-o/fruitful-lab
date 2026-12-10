@@ -1,3 +1,4 @@
+import { regionalBasis } from "./pinterest-region.mjs";
 export const choiceName = "bw_cookie_choices";
 export const choiceVersion = "shop-cookies-v3";
 export const choiceLifetime = 180 * 86400;
@@ -10,6 +11,7 @@ export function cookieChoice(header, gpc = false, now = Math.floor(Date.now()/10
 }
 
 export function permitsDelivery(a, kind, test) {
+  if (a?.basis === regionalBasis) return kind === "pinterest" && a.pinterest === true;
   if (a?.consent !== true) return false;
   if (a.consent_version === choiceVersion) return kind === "ga4" ? a.analytics === true : kind === "pinterest" && a.pinterest === true;
   return kind === "ga4" || (kind === "pinterest" && a.pinterest !== false && (test || a.consent_version === "shop-google-pinterest-v2"));

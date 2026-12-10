@@ -1,3 +1,4 @@
+import { reviewedRegion, regionalBasis } from "../../lib/shop/pinterest-region.mjs";
 import { permitsDelivery } from "../../lib/shop/cookie-policy.mjs";
 export function query(env, sql, ...values) { return env.BLOOM_SHOP_DB.prepare(sql).bind(...values); }
 export function getOrder(env, id) { return query(env, "SELECT * FROM shop_orders WHERE id = ?1", id).first(); }
@@ -12,13 +13,16 @@ export async function createOrder(env, order) {
 
 export async function confirmOrder(env, order, session) {
   const now = Math.floor(Date.now() / 1000);
+  const address=session.customer_details?.address;
+  const withhold=JSON.parse(order.attribution_json).basis===regionalBasis && !reviewedRegion(address?.country,address?.state);
   await query(env, `UPDATE shop_orders SET
+    attribution_json=CASE WHEN ?7=1 THEN json_set(json_remove(attribution_json,'$.epik','$.withdrawal_hash'),'$.pinterest',json('false')) ELSE attribution_json END,
     payment_intent_id = ?1, customer_email = ?2, amount_total = ?3,
     paid_at = COALESCE(paid_at, ?4),
     status = CASE WHEN status = 'refunded' OR COALESCE((SELECT amount_refunded FROM shop_refunds WHERE payment_intent_id = ?1), 0) >= ?3
       THEN 'refunded' ELSE 'paid' END
     WHERE id = ?5 AND stripe_session_id = ?6`,
-    session.payment_intent, session.customer_details.email, session.amount_total, now, order.id, session.id).run();
+    session.payment_intent, session.customer_details.email, session.amount_total, now, order.id, session.id,withhold?1:0).run();
   const updated = await getOrder(env, order.id);
   if (updated.status !== "paid") return updated;
   const attribution = JSON.parse(updated.attribution_json);

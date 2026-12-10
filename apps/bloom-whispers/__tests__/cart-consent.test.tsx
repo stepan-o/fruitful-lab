@@ -24,7 +24,7 @@ it("keeps a tagged cart across visits, remembers sitewide choices, and measures 
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(tag).toHaveBeenCalledWith("track","pagevisit");
     fireEvent.click(screen.getByRole("button",{name:/^Checkout/}));await screen.findByRole("alert");
-    expect(JSON.parse(mock.mock.calls[0][1].body).attribution).toMatchObject({utm_source:"pinterest",epik:"sample"});
+    expect(JSON.parse(mock.mock.calls.find(c=>c[0]==="/api/shop/checkout")![1].body).attribution).toMatchObject({utm_source:"pinterest",epik:"sample"});
     act(()=>{saveChoices(false,false);});expect(localStorage.getItem(key)).toBeNull();
   } finally {
     document.cookie="bw_cookie_choices=; Path=/; Max-Age=0";global.fetch=realFetch;localStorage.clear();delete (window as Window & {pintrk?:unknown}).pintrk;

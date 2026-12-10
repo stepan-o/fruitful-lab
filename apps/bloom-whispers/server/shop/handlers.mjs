@@ -1,3 +1,5 @@
+import { defaultAttribution, withdrawalHandle } from "./regional-pinterest.mjs";
+import { cookieValue, refusalCookie } from "../../lib/shop/pinterest-region.mjs";
 import { choiceName, choiceVersion, cookieChoice, permittedField } from "../../lib/shop/cookie-policy.mjs";
 import { readCart, cartLines, addCartPrices, matchCartLines } from "./cart.mjs";
 import { campaignKeys, campaignQuery } from "../../lib/shop/campaign.mjs";
@@ -19,9 +21,12 @@ function requireCheckoutSettings(env, mode) {
 }
 
 function attributionFrom(body, request, mode) {
-  const cookie = request.headers.get("cookie") || "", gpc = request.headers.get("sec-gpc") === "1";
+  const cookie = request.headers.get("cookie") || "", gpc = request.headers.get("sec-gpc") === "1" || body.pinterestDisabled===true || cookieValue(cookie,refusalCookie)==="1";
   const choice = cookieChoice(cookie, gpc);
   const scoped = body.measurementVersion === choiceVersion || cookie.split(";").some(c=>c.trim().startsWith(choiceName+"="));
+  if (body.measurementVersion===choiceVersion && !choice && !gpc) {
+    const regional=defaultAttribution(body,request); if(regional) return regional;
+  }
   if ((scoped && !choice) || (!scoped && body.measurementConsent !== true)) return { consent:false };
   const source = body.attribution && typeof body.attribution === "object" ? body.attribution : {};
   // Cached versions of the live shop only mentioned Google. Never broaden an earlier choice.
@@ -75,10 +80,12 @@ export function checkout(request, env) {
     if(lines) addCartPrices(form,lines);
     const fixedPriceId = lines ? null : await addSessionPrice(env,product,form,mode);
     const now = Math.floor(Date.now() / 1000);
+    const attribution=attributionFrom(body,request,mode);
+    const withdrawal=await withdrawalHandle(request,attribution);
     const order = { id: crypto.randomUUID(), product_id: product.id, stripe_price_id: fixedPriceId ?? "",
       amount_subtotal: lines ? lines.reduce((n,p)=>n+p.amount,0) : product.amount, currency: product.currency, sample_files: version === "sample" ? 1 : 0,
       files_version: version,
-      attribution_json: JSON.stringify(attributionFrom(body, request, mode)), created_at: now, access_expires_at: now + 30 * 86400 };
+      attribution_json: JSON.stringify(attribution), created_at: now, access_expires_at: now + 30 * 86400 };
     await createOrder(env, order);
     if(lines) await query(env,"UPDATE shop_orders SET cart_json=?1 WHERE id=?2",JSON.stringify(lines),order.id).run();
     form.set("client_reference_id", order.id);
@@ -108,7 +115,7 @@ export function checkout(request, env) {
       const priceId = lines ? (lines[0].priceId || "") : fixedPriceId ?? await inlinePriceId(env, session, product);
       await query(env, "UPDATE shop_orders SET stripe_session_id=?1, stripe_price_id=?2 WHERE id=?3 AND status='pending'",
         session.id, priceId, order.id).run();
-      return json({ ok: true, url: url.toString(), mode, ...(lines ? {orderId:order.id} : {}) });
+      return json({ ok: true, url: url.toString(), mode, ...(lines ? {orderId:order.id} : {}) },200,withdrawal?{"set-cookie":withdrawal}:{});
     } catch {
       await query(env, "UPDATE shop_orders SET status='failed' WHERE id=?1 AND status='pending'", order.id).run();
       throw new ShopError(503, "We couldn't open checkout. Please try again.");

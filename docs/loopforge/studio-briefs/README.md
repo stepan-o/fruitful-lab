@@ -1,16 +1,16 @@
 # Maintained studio briefs
 
-This is the authored source for the owner-directed Codex studio. The older `docs/loopforge/studio/` directory remains an archive of the former autonomous studio; do not import its operating rules into these briefs.
+This is the authored source for the owner-directed studio.
 
 Public entry: `/stepanoskin/loopforge/design#studio`. General instructions: `/stepanoskin/loopforge/design/studio`. Each role has `/stepanoskin/loopforge/design/studio/<role-id>` and a downloadable Markdown copy. The plain design route opens the Loopforge AI Lab proposal, the first board tab. The explicit `#studio` link remains the agent onboarding entry; existing hashes keep their destinations.
 
 ## Maintain
 
-Edit `general.md` for shared workflow, the named role's Markdown for its mandate/references/current handoff, and `roles.json` for card metadata and the last-maintained date. PRODUCER maintains the brief set with specialist contributions and craft review; coordinate with active editors. The owner opens top-level chats, authorizes supervised delegation, decides whether to iterate or ship, and validates gameplay. `dev-blog.md` is the current journal index and links the frozen prior publications. Applied book concepts require verified chapter/page references plus the concrete application; the local PDF is never copied into public output.
+Edit `general.md` for shared workflow, the named role's Markdown for its mandate/references/current handoff, and `roles.json` for card metadata and the last-maintained date. PRODUCER maintains the brief set with specialist contributions and craft review; coordinate with active editors. The owner opens top-level chats, authorizes supervised delegation, decides whether to iterate or ship, and validates gameplay. `dev-blog.md` is the Studio journal index. Applied book concepts require verified chapter/page references plus the concrete application; the local PDF is never copied into public output.
 
 PRODUCER's onboarding package is `producer.md`, `producer-reading.md` and `producer-playbook.md`, published at the corresponding studio routes. The latter two are documentation companions, registered in `COMPANIONS` in the generator and the exact rewrite allowlist. They are not extra roles and do not receive launch prompts. The three pages share package navigation and downloadable source copies.
 
-Run `python docs/loopforge/game-design/build_board.py` from the repository root to regenerate the board and all brief pages. For a role-only update, `python docs/loopforge/game-design/studio_briefs.py` regenerates standalone pages and downloads; run the full board build as well when card metadata or the landing design changes. Commit intended source and generated outputs together.
+Run `python docs/loopforge/game-design/build_board.py` from the repository root to regenerate the board and all brief pages. For a role-only update, `python docs/loopforge/game-design/studio_briefs.py` regenerates standalone pages and downloads; run the full board build as well when card metadata or the landing design changes. Deliver source and generated outputs together through the shared Studio procedure.
 
 For a scoped role/card addition with no other board changes, `python docs/loopforge/game-design/studio_briefs.py --refresh-board` regenerates briefs and replaces only the existing Studio panel with the same generated overview used by the full build. It fails if that panel is absent or duplicated. Use the full generator when board structure, styles or other sections change.
 

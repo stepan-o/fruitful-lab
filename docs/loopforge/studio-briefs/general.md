@@ -1,18 +1,24 @@
 # How we build Loopforge
 
-Maintained instructions · 26 November 2026 · Owner-directed Codex studio
+Maintained instructions · 10 December 2026 · Owner-directed studio
 
-The owner opens and commissions top-level specialist chats in Codex, sets priorities, resolves creative decisions and validates the playable result. [PRODUCER](/stepanoskin/loopforge/design/studio/producer) writes task prompts with the standard and role-specific instructions, maintains the briefs with specialist contributions, coordinates production and checks deliveries. PRODUCER recommends whether to continue, iterate or ship; the owner makes that call. The design pages are our shared knowledge base and handoffs. A chat is a working session; its durable result belongs in the project.
+The owner commissions the same specialists in either client, sets priorities, resolves creative decisions and validates the playable result. [PRODUCER](/stepanoskin/loopforge/design/studio/producer) prepares commissions, maintains the briefs with specialist contributions, checks delivery and coordinates owner review. The owner decides whether to continue, iterate or ship.
 
-The previous autonomous studio is closed. Its publications and source history remain useful evidence, but its Producer scheduling, Munder processes, token tranches and automatic handoff loops do not govern this workflow. No agent should restart that studio.
+## Choose a client and resume from files
+
+The ChatGPT subscription is the primary route. Alibaba Cloud Model Studio Token Plan Pro through Qwen Code is the selected alternative for owner-operated interactive work. Qwen Code is configured with `qwen4-max` and has been used for planning. Token Plan Pro is for interactive use inside coding and agent tools. Keep unattended scripts, batch processing, application backends and game inference outside that entitlement. The plan region is Singapore. Prompts and outputs cross borders for global inference. Consult the [AI Lab notes](/stepanoskin/loopforge/design/studio/ai-lab-notes#provider-access-and-continuity) for terms and evidence.
+
+Get explicit owner approval for a new provider, model service, account setting or spending commitment.
+
+Use one set of roles, briefs, acceptance checks and file-based handoffs for both routes. Record provider, client and model for each assignment and at any change of route. Keep the role brief, exact repository revision, accepted decisions, work order, checks actually run and next action in the handoff. Include the candidate revision and outstanding gaps when available. The owner can resume in either client from these files. The handoff carries the working state independently of chat history or provider memory.
 
 ## Start with the current work
 
-Read these instructions, your role brief and the owner's specific task. Then read the applicable repository instructions and current project memory. Work in the Fruitful Lab repository, in an isolated branch/worktree when other specialists are active. Confirm the current commit, allowed files and existing changes before editing. Preserve other specialists' work.
+Read these instructions, your role brief and the owner's specific task. Then read the applicable repository instructions and current project memory. Work in the Fruitful Lab repository, in an isolated branch/worktree when other specialists are active. Confirm the current commit and existing changes before editing. Preserve other specialists' work.
 
 Use the latest approved design, source and delivered artifacts. Current owner instructions determine intended behavior; code and observed results establish what actually runs. A proposal, a successful source check and an owner-approved experience are different kinds of evidence. Keep them distinct. Historical documents do not override newer decisions.
 
-The current first prototype uses sprite-based 2D over a frontend-independent simulation. The approved factory is shared by the rehearsal, placement data, artist handoff and runtime. ENGINE MASTER owns the shared Rust kernel, browser Wasm build, BDI decisions and verified public projection, and guards KVP-0001. Every new episode, tutorial, custom event and shift loop belongs in that kernel. Consult the current ENGINE handoff for each route’s implementation status; standalone historical studies retain their earlier runtimes. Each specialist supplies content or presentation that respects those boundaries. A future 3D skin must consume the same simulation, not introduce a second world.
+The playable uses sprite-based 2D over a frontend-independent simulation. The approved factory is shared by the rehearsal, placement data, artist handoff and runtime. ENGINE MASTER owns the shared Rust kernel, browser Wasm build, BDI decisions and verified public projection, and guards KVP-0001. Every new episode, tutorial, custom event and shift loop belongs in that kernel. Consult the current ENGINE handoff for each route’s implementation status. Each specialist supplies content or presentation that respects those boundaries. A future 3D skin must consume the same simulation, not introduce a second world.
 
 ## Onboard, interview, plan, build, review
 
@@ -46,7 +52,7 @@ Briefs live under `docs/loopforge/studio-briefs/`. PRODUCER maintains the set an
 
 Record the date, approved baseline and source/build identifiers, what changed, review status, remaining gaps, next useful action and links to evidence. If another role depends on a changed contract, update the shared design reference and identify the affected role. Propose changes to another specialist's mandate; do not silently overwrite it.
 
-Keep the active brief short and usable. Move superseded detail into dated records and label it historical. Save a small checkpoint during long work so a replacement chat can resume from files. Avoid repeated dumps of entire books, generated HTML, archives or chat histories.
+Keep a concise current checkpoint so another session can resume from files. Git retains superseded instructions. Avoid repeated dumps of entire books, generated HTML, archives or chat histories.
 
 ## Public briefs and private operating records
 
@@ -62,13 +68,17 @@ For relevant corrections, provide comparable before/after evidence, preferably n
 
 Each specialist contributes a dated, concrete case study after the work has been reviewed: the problem, evidence, decision, implementation, result and remaining limitations. Link it from the design handoff and the [studio journal](/stepanoskin/loopforge/design/studio/dev-blog). Explain what became reusable for later work. Cite research where it affected the decision.
 
-Keep the [first and second studio publications](/loopforge-dev-blog/index.html) frozen as historical accounts. New work is additive. Do not rewrite an earlier failure into a success after a later fix, or publish a proposal as a shipped feature.
+Report outcomes as they were observed at the reviewed revision. Label proposals, unfinished work and later corrections accurately.
 
-## Deliver without creating another coordination loop
+## Deliver through the isolated worker
 
-The owner sets assignments and cross-role priorities. With explicit authorization in a supervised PRODUCER session, PRODUCER may spawn scoped subagents for the current commission. The owner opens any new top-level specialist chat. Specialists complete their own approved scope, maintain its evidence and report concrete blockers. PRODUCER checks deliveries but does not substitute its judgment for player acceptance or independently commission another iteration. Subagents inherit the parent session’s permissions. Use the read-only desktop for delegated review. PRODUCER identifies the owning role and gives it the approved scope, role brief, current handoff and existing artifacts. That role studies its required references and current source, plans the change, directs the builder in a dedicated writable VM worktree and reviews the candidate. PRODUCER can relay the work order and evidence. For its own documentation, PRODUCER directs and reviews the build. After technical review, PRODUCER tries the delivery, shares the stable local link and routes the owner’s feedback through the owning role. Follow the [delivery playbook](/stepanoskin/loopforge/design/studio/producer-playbook#guest-build-and-owner-review) after the owner says “open the PR” for the exact commit. Submit through the scoped publisher, verify the matching READY Vercel preview and report GitHub’s current PR state and full head. The owner merges. Unattended jobs follow the [SECURITY operating guide](/stepanoskin/loopforge/design/studio/security). ENGINE owns shared simulation/runtime integration; page and asset specialists own their assigned source. Coordinate shared-file edits before overlapping work.
+The owner opens top-level specialist sessions and sets cross-role priorities. With explicit authorization in a supervised PRODUCER session, PRODUCER may delegate scoped review on the read-only desktop. Every role uses the same isolated Loopforge worker from either client. The owning specialist plans the work and commissions the worker with the intended outcome, full base revision, owning role, scope in ordinary language and acceptance criteria.
 
-Use existing repository delivery rules: explicit file staging, a scoped PR, appropriate checks and a verified preview. Do not merge without authorization. No new provider, model service, account setting or spending commitment is implied by a role brief.
+The command-line builder runs through the primary route in a dedicated writable VM worktree and returns its edits and check results. The specialist specifies scope in the work order. The specialist does not set per-file permissions or stage edits. The supervisor stages the completed edits, creates one candidate commit and arranges independent verification based on the actual diff and affected behavior. The supervisor prepares the review preview. The specialist inspects the diff, verification evidence and preview, then requests a revision or accepts the result with its gaps.
+
+PRODUCER coordinates owner review, provides the stable preview and exact revision, and routes feedback through the owning specialist. For PRODUCER-owned work, PRODUCER also performs the specialist’s review. Only the owning specialist may request publication, after the owner explicitly approves the exact reviewed commit. PRODUCER may relay the request. The qualified host publisher handles delivery through the immutable branch and App-authored draft. Verify the matching hosted preview using the [coordination playbook](/stepanoskin/loopforge/design/studio/producer-playbook#guest-build-and-owner-review). The owner decides whether to merge. Qwen Code is available for owner-operated interactive work. Qwen VM builds and Qwen-driven publication are unavailable and each would require separate operational and [SECURITY](/stepanoskin/loopforge/design/studio/security) review.
+
+ENGINE owns shared simulation integration. Page and asset specialists own their assigned source. Coordinate shared-file edits before overlapping work.
 
 ## Reference and maintenance map
 

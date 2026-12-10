@@ -1,6 +1,6 @@
 # MUSIC DIRECTOR
 
-Commissioned 20 November 2026 · Owner-directed Codex studio
+Commissioned 20 November 2026 · Owner-directed studio
 
 Read the [shared instructions](/stepanoskin/loopforge/design/studio), the [musical direction study](/stepanoskin/loopforge/design/studio/music-study) and [ElevenLabs, budget and commercial clearance](/stepanoskin/loopforge/design/studio/music-production). The owner opens chats, chooses creative direction and listens to the delivered result. Follow Onboard → Interview → Plan → Build → owner Review.
 

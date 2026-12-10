@@ -29,7 +29,7 @@ Use *Designing Games* where its principles inform visual feedback, attention, em
 
 ## Current handoff
 
-**21 November 2026 · Missing ID · bob · approved.** The owner approved **E1 · The held line**, including its native portrait companion, for the Security event-screen study. [Approved landscape and portrait](/loopforge-design/missing-id-bob/v1/index.html#held-line) · [Placement and device proofs](/loopforge-design/missing-id-bob/v1/index.html#held-proofs) · [Production sources and UI DESIGNER handoff](https://github.com/stepan-o/fruitful-lab/blob/codex/art-missing-id-bob/docs/loopforge/production/missing-id-bob/held-line-r1/UI-DESIGNER.md).
+**21 November 2026 · Missing ID · bob · approved.** The owner approved **E1 · The held line**, including its native portrait companion, for the Security event-screen study. [Approved landscape and portrait](/loopforge-design/missing-id-bob/v1/index.html#held-line) · [Placement and device proofs](/loopforge-design/missing-id-bob/v1/index.html#held-proofs) · [Production sources and UI DESIGNER handoff](https://github.com/stepan-o/fruitful-lab/blob/f5805d3dd97475135d5a458e46b93bf691962533/docs/loopforge/production/missing-id-bob/held-line-r1/UI-DESIGNER.md).
 
 UI DESIGNER now assembles the case text, intervention control and return to Security. Review the assembled screen on desktop and phone before runtime integration. [Original commission](/stepanoskin/loopforge/design/studio/ui-first-assignment#art-commission-for-bob-at-security) · [Earlier landscape treatments](/loopforge-design/missing-id-bob/v1/index.html#landscape-selection).
 

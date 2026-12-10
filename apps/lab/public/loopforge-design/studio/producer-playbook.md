@@ -1,6 +1,6 @@
 # PRODUCER coordination playbook
 
-26 November 2026 · Use with the [role brief](/stepanoskin/loopforge/design/studio/producer), [source reader](/stepanoskin/loopforge/design/studio/producer-reading) and [shared instructions](/stepanoskin/loopforge/design/studio)
+10 December 2026 · Use with the [role brief](/stepanoskin/loopforge/design/studio/producer), [source reader](/stepanoskin/loopforge/design/studio/producer-reading) and [shared instructions](/stepanoskin/loopforge/design/studio)
 
 ## The next useful conversation
 
@@ -16,41 +16,34 @@ Start with SECURITY’s verdict for the current review profile and the owner’s
 
 Give each subagent a role brief, a question, the evidence to inspect and a stopping point. For a Day Two review, ENGINE can identify the tested revision and outstanding delivery checks while UI DESIGNER compares the available build with the approved walkthrough. Ask each for a link to the artifact it inspected and any gap that still needs a playtest.
 
-Bring the findings together in one note naming the revision, the reviewable artifact, what the evidence establishes, what remains open and your recommended owner decision. Give the owning role the evidence and approved scope so it can plan and direct implementation in the isolated worker VM. Route unattended work through the [SECURITY operating guide](/stepanoskin/loopforge/design/studio/security).
+Bring the findings together in one note naming the revision, the reviewable artifact, what the evidence establishes, what remains open and your recommended owner decision. Give the owning role the evidence and approved scope for implementation.
 
 ## Guest build and owner review
 
-1. **Brief the owning role.** Give the specialist the owner’s goal and settled decisions, the approved scope, its role brief and current handoff, design sources and existing work. For playable music, MUSIC DIRECTOR supplies the recordings and musical intent. ENGINE MASTER owns integration into the ordinary game, public state, audio lifecycle and replay. For its own onboarding, playbook or diagram, PRODUCER directs the VM builder and reviews the result itself.
-2. **Have the specialist write the work order.** The specialist reads its required references and current source, checks the base against current master and defines the implementation and acceptance checks. Give the builder a dedicated branch in a writable full checkout in the isolated CPU guest. Confirm the guest, clean worktree and full base before editing. The specialist directs the work. When PRODUCER operates the connection, relay the work order and return the evidence to the specialist.
-3. **Obtain the specialist’s technical verdict.** The worker supplies the base, head, changed paths, diff, worktree status, checks, coverage gaps and a stable local URL. The specialist inspects the running candidate and evidence, requests revisions and rechecks them or accepts the revision with its limitations.
-4. **Review delivery with the owner.** PRODUCER checks the overall diff and tries the result from the owner’s review environment. For generated docs, compare the source, downloads and rendered pages at desktop and phone widths. Share the stable link, revision, actions to try and any uncommitted edits. Take the owner’s playtest feedback to the owning role for worker revisions. Check each new candidate at the same link. Match the clean commit to the reviewed result and wait for “open the PR” for that full SHA.
-5. **Publish the approved SHA.** Check current master, the base-to-head diff and any existing PR. If master advanced, check for overlap. If integration changes the candidate, verify its new preview and obtain approval for its new SHA. Submit the approved base and head to the scoped publisher. Branch delivery validates the artifact and reads back the immutable remote branch. The Loopforge PR Publisher App opens the draft against master.
-6. **Verify the deployment.** Look up the Vercel preview for the approved SHA. While it builds, report its status as pending. At READY, confirm its source SHA, open the deployment-specific URL and exercise the changed content. For generated documents, compare the hosted response with the reviewed Git file.
-7. **Read live PR state and head before reporting.** Query GitHub independently of the publisher receipt. Compare the full head to the approval. Send the PR link, current state, full SHA, deployment status and verified preview link when available. Report a closed or merged PR as such. If a head or deployment differs, name the mismatch and withhold verification for that candidate. The owner merges.
+Use the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker). PRODUCER keeps the review package and verifies the public delivery.
+
+1. **Brief the owning role.** Supply the approved scope, current design artifacts and role handoff. For playable music, MUSIC DIRECTOR supplies the recordings and musical intent. ENGINE MASTER owns integration into the ordinary game, public state, audio lifecycle and replay.
+2. **Check the review package.** Record the candidate’s base and head, diff, check evidence, coverage gaps, stable preview and specialist verdict. Try the result from the owner’s review environment. For generated docs, compare source, downloads and rendered pages at desktop and phone widths.
+3. **Bring the candidate to the owner.** Give the owner the revision, stable link and actions to try. Take feedback to the specialist and recheck the resulting delivery.
+4. **Record the publication handoff.** Match the owner’s recorded approval and the specialist’s request to the reviewed preview and full SHA. Check current master and any existing PR. If integration changes the candidate, return the new preview and SHA for review and approval.
+5. **Verify the deployment.** Look up the Vercel preview for the approved SHA. While it builds, report its status as pending. At READY, confirm its source SHA, open the deployment-specific URL and exercise the changed content. For generated documents, compare the hosted response with the reviewed Git file.
+6. **Read live PR state and head before reporting.** Query GitHub independently of the publisher receipt. Compare the full head to the approval. Send the PR link, current state, full SHA, deployment status and verified preview link when available. Report a closed or merged PR as such. If a head or deployment differs, name the mismatch and withhold verification for that candidate. The owner merges.
 
 If publication fails or is interrupted, read the remote branch and PR state before retrying. Reuse an existing draft at the approved head. Give the service maintainer the job or branch, full base and head SHAs, failed operation and error through the private handoff. Continue authorized local work and keep the review link available. A new commit needs its own review and approval.
 
 ## Write a complete specialist commission
 
-Each prompt should contain the following, in enough detail to start without reading predecessor chats:
+Use the commission fields in the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker). Link the maintained role brief, current handoff and relevant research or approved design. Describe what the owner will be able to see or do, the existing work to preserve and any dependency that needs coordination.
 
-1. **Role and instructions.** Name the specialist; link the [shared instructions](https://www.fruitfulab.net/stepanoskin/loopforge/design/studio) and its exact maintained role page. State the current owner task.
-2. **Outcome.** Say what the owner will be able to see or do. Name the concrete deliverable and review surface, not just “investigate,” “improve” or “coordinate.”
-3. **Baseline.** Link current script/layout, system rules, art manifest or build; give the relevant source/commit and approval state. Ask the recipient to verify newer changes. Separate accepted decisions from historical references.
-4. **Scope and ownership.** Name allowed source areas, existing work to preserve, the responsible integrator and specific dependencies. Use an isolated branch/worktree where work is parallel. Do not assign the same shared file independently to two chats.
-5. **Research and workflow.** Specify relevant reference-book chapters and project documents. For new design: onboard and synthesize, interview one question at a time, then obtain approval of a concrete plan. For approved implementation, have the specialist inspect current source, plan the work and checks, and direct the guest builder.
-6. **Acceptance evidence.** Name meaningful cases, actual-game or art-proof requirements, viewport/context and the remaining owner review. Declare performance comparisons only where relevant and measurable.
-7. **Delivery and continuity.** Request the specialist’s work order, the worker’s diff and checks, the guest preview and exact revision, and the specialist’s technical verdict with remaining gaps. Keep a compact checkpoint in the source-owned handoff. PRODUCER handles submission after owner review. The owner merges. Do not regenerate saved art or create another parallel system unless the task requires it.
+Name the cases the owner and specialist should be able to try, the relevant viewport or context, and the kind of evidence needed from the actual game or art proof. Specify performance comparisons where they are relevant and measurable. Preserve saved art and existing systems unless the accepted outcome requires changes.
 
 Use the role page's copyable starting prompt as the common introduction, then replace its task placeholder with this commission. Links alone are insufficient when an important invariant or owner correction would otherwise be easy to miss. Avoid copying full generated HTML, entire books or historical conversations into the prompt.
 
 ## Keep one compact production register
 
-Maintain a small current handoff with one row per useful outcome: **outcome; assigned role/chat if known; source/build; current status; evidence link; concrete dependency or owner decision.** Keep the detailed craft record on its design page. Archive superseded decisions by date rather than growing the active register indefinitely.
+Keep one row per outcome. Include the owning role, provider, client, model, source or build, status, evidence link and the next dependency or owner decision. Keep the detailed craft record on its design page. Keep the register current.
 
 Use explicit status labels: proposed, owner-approved scope, in progress, delivered for checking, ready for owner review, owner accepted, or shipped with listed gaps. A merged source change and an accepted experience are different states. “Blocked” must identify the exact missing input or failing operation and who can resolve it.
-
-For the onboarding baseline, a truthful row is: **Days 2–4 saved-art integration — ENGINE — current engine brief and PR #161 assets — in progress per owner — await current playable delivery and its checks.** It must not say “approved gameplay” because the art was published. Replace this example with the actual latest state when work advances.
 
 ## Check delivery without taking the player's place
 
@@ -65,7 +58,7 @@ For the onboarding baseline, a truthful row is: **Days 2–4 saved-art integrati
 
 Inspect evidence yourself where the tools allow it; do not merely forward an agent's “done.” Record whether you operated the game, watched normal-speed gameplay, examined stills or read source. Report access problems concretely. Existing studio/browser access does not need to be ceremonially re-proved for every action, but a real new failure must be resolved.
 
-For visual corrections, request comparable before/after footage at normal speed, with build, action, camera, scale and provenance. Composited reels, ordered stills, design rehearsals and numerical traces stay labelled as such. Do not use them as proof of a rendered-game pass. Never rewrite a frozen failed review after a later success.
+For visual corrections, request comparable before/after footage at normal speed, with build, action, camera, scale and provenance. Composited reels, ordered stills, design rehearsals and numerical traces stay labelled as such. Do not use them as proof of a rendered-game pass. Tie each review result to the revision it covers.
 
 ## Reconcile conflicts once, at the right source
 
@@ -85,11 +78,9 @@ If activity has stopped, first check for completed artifacts, an owner question,
 
 ## Recover from context, connection and publishing failures
 
-Save a compact checkpoint before a long operation or when a session becomes unreliable: task and accepted scope; workspace/branch/commit; dirty files and their owners; implemented result; checks actually run; missing work; exact next action; relevant links. Preserve unsaved work where possible. Use the filesystem and repository state as the recovery anchor.
+Save the shared checkpoint before a long operation. Add branch and worktree state, ownership of dirty files, artifact links and the first unfinished action. To resume an assignment, give the owner the maintained brief and checkpoint in the selected client. Confirm the recorded revision and worktree contents before continuing. Update the record if the provider, client or model changes.
 
-If a new chat hits a maximum-length banner, do not assume the visible message count measures its true context or that a specific file or approval check caused it. Keep the saved deliverable. Give the owner a small continuation prompt with the checkpoint and one concrete operation. Do not recursively retrieve old chats, regenerate completed artwork or make a fresh copy of the whole project as the first response.
-
-Use available supported tools for publication. Keep binary payloads and large generated files out of model-visible text where tools can transfer them directly. Review the scoped diff, current base and existing PR before publishing; do not create duplicate PRs. Distinguish local save, commit, push, opened PR, ready preview and verified delivery.
+Use the qualified host publisher under the shared delivery procedure. Keep binary payloads and large generated files out of model-visible text where tools can transfer them directly. Review the scoped diff, current base and existing PR before publishing; do not create duplicate PRs. Distinguish local save, commit, push, opened PR, ready preview and verified delivery.
 
 An automatic approval rejection is not an instruction to retry indefinitely. Read its reason. Demonstrate the actual destination, limited diff and existing authorization where relevant; if the same action remains blocked, explain the unresolved risk and ask for the necessary owner decision. Do not conceal the data or route around the check. For a support case, share minimal redacted diagnostics through the owner's chosen channel, not an entire raw session or credentials.
 
@@ -99,12 +90,12 @@ First explain the gap, why an existing role cannot reasonably cover it and the p
 
 Add the card to `roles.json`, register the exact route in `apps/lab/next.config.ts` and use `docs/loopforge/game-design/studio_briefs.py` through the board generator to publish the page, Markdown and starting prompt. Verify the route, links, downloads and navigation before giving the owner the launch prompt. Companion reading/playbook pages are documentation, not extra agent roles. The [maintenance guide](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/studio-briefs/README.md) describes the mechanics.
 
-PRODUCER is accountable for keeping the brief set coherent and current. Specialists contribute their decisions, interfaces and handoffs; validate those against delivered work. Coordinate with an active editor before changing the same brief. Preserve disagreement and review status rather than rewriting a craft's conclusion. Archive dated detail and retain a small current handoff so the next owner-created chat can start cleanly.
+PRODUCER is accountable for keeping the brief set coherent and current. Specialists contribute their decisions, interfaces and handoffs; validate those against delivered work. Coordinate with an active editor before changing the same brief. Preserve disagreement and review status rather than rewriting a craft's conclusion. Maintain a concise checkpoint for the next session.
 
 ## Close a bounded delivery
 
 Give the owner the PR’s current state and head, deployment status, verified preview link when available, exact build context and a short set of actions to try. Record the changes, gaps and owner verdict. The owner merges.
 
-If the owner chooses to ship with gaps, preserve those gaps plainly in the release handoff and dev blog. Follow the authorized publication path and verify its result. Do not continue generating work after the assignment is explicitly closed. Do not reactivate retired monitoring to follow an already completed outcome.
+If the owner chooses to ship with gaps, preserve those gaps plainly in the release handoff and dev blog. Follow the authorized publication path and verify its result. Do not continue generating work after the assignment is explicitly closed.
 
-After review, add a dated concrete case study to the [studio journal](/stepanoskin/loopforge/design/studio/dev-blog): problem, source evidence, chosen approach, actual result, remaining limits and reusable capacity. Keep frozen earlier publications intact. A useful final handoff lets the next thread make progress without reconstructing this one.
+After review, add a dated concrete case study to the [studio journal](/stepanoskin/loopforge/design/studio/dev-blog): problem, source evidence, chosen approach, actual result, remaining limits and reusable capacity. A useful final handoff lets the next thread make progress without reconstructing this one.

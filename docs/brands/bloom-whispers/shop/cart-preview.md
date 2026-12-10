@@ -12,6 +12,10 @@ Cart submissions send product IDs and optional consent to the checkout endpoint.
 
 Repeat notifications use the existing per-order delivery records. Consented Google and Pinterest events share one order ID and carry all purchased items. Google excludes tax from the purchase value. Pinterest reports the amount paid. Enabling the cart does not change the account, pricing, tax registrations, or payment processor.
 
+## Payment page appearance
+
+The cart sends Bloom Whispers’ display name, existing website logo, cream background and deep-green button with each Stripe Checkout Session. Only the creation of a branded cart session uses the Clover API version. The direct-buy checkout and existing webhook contracts keep their earlier version. No account branding, receipt settings, bank statement descriptors or payouts are changed.
+
 ## Verification
 
 The browser check adds and removes each of the 30 listings on desktop and touch-phone emulation, reopens the saved cart, checks duplicate prevention and confirms the mixed total. The single order is Moody Poppies (USD 4.89). The mixed order adds Hellebore Botanical Print (USD 9.38 in total). The integration tests replay a signed payment notification, open the email receipt, verify each authorized download, reject an unrelated product and check the per-platform purchase payload. Set `BLOOM_CART_POPPIES_FILES` and `BLOOM_CART_HELLEBORE_FILES` to the approved original buyer-file directories to check the actual bytes.

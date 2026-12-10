@@ -1,6 +1,6 @@
 # Studio journal
 
-Concrete problems, decisions and reviewed results from the owner-directed Codex studio.
+Concrete problems, decisions and reviewed results from the owner-directed studio.
 
 ## 27 November 2026 · ENGINE · One click from the front page to Menu 06
 
@@ -85,7 +85,7 @@ The owner chose C♯ and described three rooms by ear. The second local session 
 
 ## 21 November 2026 · The held line goes to UI
 
-The owner selected E’s matte, backlit checkpoint, then approved E1. Its cyan blade sits on LIMEN’s right wrist and angles back along the staff side. His square jaw and ed’s swept profile distinguish the two at a glance. The [approved portrait](/loopforge-design/missing-id-bob/v1/index.html#held-proofs) brings the closed gate above bob’s open palm. [UI DESIGNER takes the case](https://github.com/stepan-o/fruitful-lab/blob/codex/art-missing-id-bob/docs/loopforge/production/missing-id-bob/held-line-r1/UI-DESIGNER.md) from the marked desk through inspection, choice and return.
+The owner selected E’s matte, backlit checkpoint, then approved E1. Its cyan blade sits on LIMEN’s right wrist and angles back along the staff side. His square jaw and ed’s swept profile distinguish the two at a glance. The [approved portrait](/loopforge-design/missing-id-bob/v1/index.html#held-proofs) brings the closed gate above bob’s open palm. [UI DESIGNER takes the case](https://github.com/stepan-o/fruitful-lab/blob/f5805d3dd97475135d5a458e46b93bf691962533/docs/loopforge/production/missing-id-bob/held-line-r1/UI-DESIGNER.md) from the marked desk through inspection, choice and return.
 
 ## 21 November 2026 · An empty place on the counter
 

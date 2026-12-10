@@ -1,24 +1,18 @@
 # PRODUCER source reader
 
-26 November 2026 · Companion to the [PRODUCER brief](/stepanoskin/loopforge/design/studio/producer) and [coordination playbook](/stepanoskin/loopforge/design/studio/producer-playbook)
+10 December 2026 · Companion to the [PRODUCER brief](/stepanoskin/loopforge/design/studio/producer) and [coordination playbook](/stepanoskin/loopforge/design/studio/producer-playbook)
 
 ## Read for a decision
 
-Onboarding should produce understanding of this game and the next production problem. Read the current sources below before the interview. Expand into the archives where they answer a concrete question; do not ingest every historical file into the chat. Produce an informed pre-synthesis, not a bibliography in place of judgment.
+Onboarding should produce understanding of this game and the next production problem. Read the current sources below before the interview. Expand into dated research where it answers a concrete question. Produce an informed pre-synthesis, not a bibliography in place of judgment.
 
-Current owner instructions define intent. Current code and observed behavior establish implementation. Approved design records explain agreed decisions. Dated studies and archives offer hypotheses, experience and reusable material. If these disagree, name the contradiction and its consequence; do not quietly promote the oldest or most detailed document into authority.
+Current owner instructions define intent. Current code and observed behavior establish implementation. Approved design records explain agreed decisions. Dated studies offer hypotheses, experience and reusable material. If these disagree, name the contradiction and its consequence; do not quietly promote the oldest or most detailed document into authority.
 
 ## Read the evidence for a delivery
 
-Identify the role that owns the requested change. Begin with the owner’s commission, that role’s brief and current handoff, existing artifacts, current master and the [local review procedure](/stepanoskin/loopforge/design/studio/producer-playbook#guest-build-and-owner-review). The [SECURITY handoff](/stepanoskin/loopforge/design/studio/security#current-handoff) records which parts of that procedure have run.
+Start from the commission, the owning role’s current handoff and the candidate’s actual diff. Use the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker) and the [coordination playbook](/stepanoskin/loopforge/design/studio/producer-playbook#guest-build-and-owner-review) for the review sequence.
 
-- **A technical review** pairs the owning role’s work order and acceptance checks with the VM worker’s revision, diff, actual checks and running candidate. Record requested changes or acceptance with gaps. PRODUCER supplies this verdict for its own documents.
-- **A delivery review** records what PRODUCER tried in the overall build, the stable local link, base and head, and any uncommitted edits. Take the owner’s playtest findings back to the owning role.
-- **An approval** pairs the owner's “open the PR” with the full SHA of the clean revision they reviewed. A different head is a new candidate.
-- **GitHub** supplies the immutable feature branch, current PR state and full head SHA. Re-read the state and head before reporting, even if the original submission receipt says draft.
-- **Vercel** supplies the deployment state, source SHA and deployment-specific URL. Report a build in progress as pending. When it reaches READY, match its SHA to the reviewed head and verify the changed content at that URL.
-
-The owner accepted the local one-file test. [PR #202](https://github.com/stepan-o/fruitful-lab/pull/202) provides the full documentation example. Its approved head was `775a22fac1b1c821f7b2fba039c2da34c40fb58d`. The scoped service delivered that head, the App opened the draft, the owner merged it, and both hosted diagram pages matched the reviewed Git HTML on the READY deployment for that SHA.
+Read the check results alongside the acceptance criteria and the specialist’s verdict. Identify which behavior or artifact each check covers. Open the reviewed build to inspect the outcome and record any gaps for owner review. For a published delivery, use GitHub’s live PR record and Vercel’s deployment record to verify the exact revision and changed content.
 
 ## Current vision and creative foundations
 
@@ -105,23 +99,13 @@ Limit: this chapter discusses human organisations. Its distributed-mind and ant-
 
 Ask ENGINE to inspect old kernels, action handling, hearing, reservations, custody, animation adapters and replay fixtures for real reuse. Reuse a tested contract or asset rather than its familiar name. Confirm coordinates, units, schema, dependencies and ownership; adapt inside the assigned scope. Do not import a viewer's private state into the authoritative core. Live KVP replay and offline replay artifacts have distinct protocol rules, which ENGINE must check in the source specification.
 
-## What the Munder cycles teach
+## In-context art review
 
-Read the [first retrospective's Producer contribution](/loopforge-dev-blog/retrospectives/2026-10-22-first-retrospective/data/producer-contribution.md), the [second retrospective](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/index.html), its [Producer reflection](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/source/producer-reflection.md), [Root account](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/source/root-account.md) and [independent assessment](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/source/independent-assessment.md). These are separate, frozen voices. Read their disagreements rather than manufacturing a single team consensus.
+Use reviewed models, rigs, clips and layout studies where their recorded limits fit the assignment. The [combined-delivery record](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/COMBINED_DELIVERY_2026-10-26.md) identifies unresolved contact, runtime and performance work. Inspect motion at the intended camera and scale. Still images and build identifiers provide provenance, while normal-speed playback shows whether the performance reads.
 
-The first Producer account identifies split responsibility when source packets needed to become an experience, and repeated continuations that described a blocker without resolving it. The second acknowledges commissioning visual work without adequate direct game review. Root's central failure was commissioning that work without native studio browser access, then substituting an hourly bridge. More role descriptions and more tokens did not repair the missing feedback. Later native access exposed problems that hashes and still images could not show.
+Munder imagery must retain its source attribution: Munder Difflin by Chaitanya Giri, with the classic office tilesets credited to Modern Interiors by LimeZu where applicable.
 
-The independent assessment also rejects a single-cause explanation: narrow tests, poor operational diagnoses and missed craft alternatives mattered. Not every craft must operate its own browser, but each needs timely, adequate evidence for the judgment it is making. Animation review requires motion; an exact build identifier is valuable provenance, not a verdict. Idle dependent specialists do not prove a stalled studio.
-
-Useful material survives: reviewed models, rigs and clips; layout studies; contract and replay checks; source-owned briefs; screenshots; and the record of failed approaches. The [archived Producer brief](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/studio/briefs/producer.md) helps explain the old division of work. The [combined-delivery record](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/COMBINED_DELIVERY_2026-10-26.md) records remaining limits. Preserve them rather than relabelling unresolved contact, runtime or performance work as approved.
-
-The owner closed the autonomous studio for poor efficiency and pace. Its roles are historical sources, not an instruction to restore its scheduler, token tranches or root-mediated browser permissions. Munder imagery must retain its source attribution: Munder Difflin by Chaitanya Giri, with the classic office tilesets credited to Modern Interiors by LimeZu where applicable.
-
-## Agentic constraints and honest accounting
-
-Recent art-publication chats showed a maximum-conversation-length banner even on very short user exchanges. The visible message count did not establish the amount of internal context or the backend cause. Some saved records only exposed a system error. Automatic approval refusals also occurred, but a causal link between those refusals and the banner has not been established.
-
-The saved art was subsequently published through a native Codex workflow in [PR #161](https://github.com/stepan-o/fruitful-lab/pull/161) without regenerating it. That is a useful recovery path, not proof that the service defect is fixed. OpenAI's [Codex agent-loop explanation](https://openai.com/index/unrolling-the-codex-agent-loop/) describes tool results entering context and automatic compaction; it does not diagnose these particular failed chats.
+## Session continuity and usage accounting
 
 Keep file reads and tool output bounded, preserve a checkpoint and resume from artifacts. Distinguish source payload transferred directly by a tool from text expanded into the model conversation. Do not evade an approval denial by disguising or splitting the same prohibited action. Review the stated reason, demonstrate authorization where available and ask the owner only for the unresolved decision.
 

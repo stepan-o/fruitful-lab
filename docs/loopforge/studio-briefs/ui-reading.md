@@ -70,7 +70,7 @@ A screenshot cannot demonstrate task speed or touch usability. Do not infer that
 
 ## Security and Conveyor as player views
 
-**Owner direction, 21 November 2026.** The Conveyor view is the minigame interface. Speech appears on the factory floor alongside the work. Earlier layouts, including the desktop desk candidates above, are available to replace. The governing sources here are the [two Conveyor rulesets](/stepanoskin/loopforge/design/studio/day-2-conveyor-rules), the [regular and swapped openings](/stepanoskin/loopforge/design/studio/day-2-conveyor-minigame), and the approved floor. The historical [scale and camera study](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/FACTORY_FLOOR_VISUAL_SCALE_PLAN.md#where-to-put-the-camera) offers a useful framing test: keep the person, their point of contact and the visible result in the same view.
+**Owner direction, 21 November 2026.** The Conveyor view is the minigame interface. Speech appears on the factory floor alongside the work. Earlier layouts, including the desktop desk candidates above, are available to replace. The governing sources here are the [two Conveyor rulesets](/loopforge-design/studio/day-2-conveyor-rules.html), the [regular and swapped openings](/loopforge-design/studio/day-2-conveyor-minigame.html), and the approved floor. The historical [scale and camera study](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/FACTORY_FLOOR_VISUAL_SCALE_PLAN.md#where-to-put-the-camera) offers a useful framing test: keep the person, their point of contact and the visible result in the same view.
 
 | Room and player job | Composition to explore | What a reviewer should be able to point to |
 | --- | --- | --- |

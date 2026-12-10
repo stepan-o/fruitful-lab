@@ -16,10 +16,12 @@ type SizeDownload = Download & (
 );
 type Order = {
   orderId: string; productId?: string; mode?: CheckoutMode; status: string; title: string; sampleFiles: boolean;
+  items?: {id:string;title:string;version:string;files:(Download & Partial<{kind:string;frameSizes:string;bytes:number}>)[]}[];
   amount: number; currency: string; emailSent: boolean;
 } & (
   | { productId?: "BW-030"; filesVersion: "v2"; files: SizeDownload[] }
   | { productId: "BW-034"; filesVersion: "v2"; files: Download[] }
+  | { filesVersion: "cart"; files: Download[] }
   | { filesVersion?: "v1" | "sample"; files: Download[] }
 );
 
@@ -81,6 +83,10 @@ export function OrderDownloads() {
         receiptEntry.current = { access: null, order: orderId, check };
         window.history.replaceState(null, "", `/shop/order/?order=${encodeURIComponent(orderId)}`);
         setOrder(data);
+        if(data.status==="paid" && data.filesVersion==="cart" && Array.isArray(data.items)){
+          const {clearPaidCart}=await import("./Cart");
+          clearPaidCart(data.orderId,data.items.map((item:{id:string})=>item.id));
+        }
         setCheckDownloads(check);
         if (data.status === "pending" && attempts++ < 10) { setMessage("Your payment is being confirmed. Your downloads will appear here shortly."); timer = setTimeout(loadOrder, 2000); }
         else if (data.status === "pending") setMessage("Payment confirmation is taking a little longer. Please check your download email or refresh this page shortly.");
@@ -122,7 +128,9 @@ export function OrderDownloads() {
         ? <p>Amount paid · {formatPrice(order.amount, order.currency)}</p>
         : <p>Test order · {formatPrice(order.amount, order.currency)} · No money charged.</p>}
       {order.sampleFiles && <p className={styles.testNote}>This order contains a sample file for testing delivery.</p>}
-      {byFrameSize ? <FrameDownloads files={order.files} /> :
+      {order.filesVersion==="cart" ? order.items?.map(item=><section key={item.id}><h2>{item.title}</h2>
+        {item.id==="BW-030" && item.version==="v2" ? <FrameDownloads files={item.files as SizeDownload[]} /> :
+        <ul className={styles.downloads}>{item.files.map(file=><li key={file.id}><a href={file.url} download>{file.label}<span aria-hidden="true">↓</span></a></li>)}</ul>}</section>) : byFrameSize ? <FrameDownloads files={order.files} /> :
         <ul className={styles.downloads}>{order.files.map(file => <li key={file.id}><a href={file.url} download>{file.label}<span aria-hidden="true">↓</span></a></li>)}</ul>}
       {byFrameSize && checkDownloads && <DownloadCheck orderId={order.orderId} files={order.files} />}
       <p>{order.emailSent ? "We’ve also emailed your access link. Keep it to return to these files for 30 days." : "Your files are ready. Your download email is still being delivered."}</p>

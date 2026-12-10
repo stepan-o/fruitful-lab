@@ -11,6 +11,9 @@ export async function providerFetch(url, options) {
 
 export async function stripe(env, path, form, idempotencyKey) {
   const headers = { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "Stripe-Version": "2025-02-24.acacia" };
+  if (path === "checkout/sessions" && form?.has("branding_settings[display_name]")) {
+    headers["Stripe-Version"] = "2025-09-30.clover";
+  }
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   if (form) headers["content-type"] = "application/x-www-form-urlencoded";
   const response = await providerFetch(`https://api.stripe.com/v1/${path}`, { method: form ? "POST" : "GET", headers, body: form });
@@ -91,7 +94,7 @@ function purchaseClientId(browserClientId, orderId) {
 }
 
 async function purchaseTax(env, order, live, session) {
-  if (!live) return order.amount_total - order.amount_subtotal;
+  if (!live) return session?.total_details?.amount_tax ?? order.amount_total - order.amount_subtotal;
   // On a manual delivery retry, recover the same Stripe tax amount used on the webhook.
   const paid = session ?? await stripe(env, `checkout/sessions/${order.stripe_session_id}`);
   const tax = paid.total_details?.amount_tax;
@@ -105,14 +108,16 @@ async function purchaseTax(env, order, live, session) {
 async function sendDelivery(env, order, kind, mode, session) {
   const live = mode === "live";
   const product = requireProduct(order.product_id);
+  const cart=order.cart_json ? JSON.parse(order.cart_json) : null;
+  const orderTitle=cart ? cart.map(p=>p.title).join(", ") : product.title;
   if (kind === "email") {
     const url = await receiptUrl(env, order);
     const message = live ? "Thank you for your purchase. Your files are ready to download." : "Thank you for visiting Bloom Whispers.\n\nThis was a test checkout; no money was charged.";
     await providerFetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", "Idempotency-Key": `bloom-shop-${order.id}` },
       body: JSON.stringify({ from: env.BLOOM_SHOP_EMAIL_FROM, to: [order.customer_email],
-        subject: `Your Bloom Whispers ${live ? "download" : "test download"} — ${product.title}`,
-        text: `${message}\n\n${product.title}${orderFilesVersion(order) === "sample" ? " (sample delivery)" : ""}:\n${url}\n\nYour access link is valid for 30 days. Keep this email to return to your downloads. If you need help, reply to this email.\n\nBloom Whispers`,
+        subject: `Your Bloom Whispers ${live ? "download" : "test download"} — ${cart && cart.length>1 ? cart.length+" downloads" : orderTitle}`,
+        text: `${message}\n\n${orderTitle}${orderFilesVersion(order) === "sample" ? " (sample delivery)" : ""}:\n${url}\n\nYour access link is valid for 30 days. Keep this email to return to your downloads. If you need help, reply to this email.\n\nBloom Whispers`,
         reply_to: env.BLOOM_SHOP_SUPPORT_EMAIL || "hello@bloomwhispers.com" }),
     });
     return;
@@ -123,6 +128,15 @@ async function sendDelivery(env, order, kind, mode, session) {
     const url = new URL(live ? "/mp/collect" : "/debug/mp/collect", "https://www.google-analytics.com");
     const tax = await purchaseTax(env, order, live, session);
     const value = (order.amount_total - tax) / 100;
+    let items=[{item_id:product.id,item_name:product.title,price:value,quantity:1}];
+    if(cart) {
+      const lines=session?.line_items ?? await stripe(env,`checkout/sessions/${order.stripe_session_id}/line_items?limit=100&expand[]=data.price.product`);
+      items=cart.map(p=>{
+        const line=lines.data?.find(l=>p.priceId ? l.price?.id===p.priceId : l.price?.product?.metadata?.bloom_product_id===p.id);
+        if(!line || !Number.isSafeInteger(line.amount_tax) || line.amount_tax<0 || line.amount_tax>p.amount) throw new Error("Missing line tax");
+        return {item_id:p.id,item_name:p.title,price:(p.amount-line.amount_tax)/100,quantity:1};
+      });
+    }
     url.searchParams.set("measurement_id", env.BLOOM_SHOP_GA_MEASUREMENT_ID);
     url.searchParams.set("api_secret", env.BLOOM_SHOP_GA_API_SECRET);
     const response = await providerFetch(url.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
@@ -134,7 +148,7 @@ async function sendDelivery(env, order, kind, mode, session) {
         ...Object.fromEntries(Object.entries({ source: attribution.utm_source, medium: attribution.utm_medium,
           campaign: attribution.utm_campaign, campaign_id: attribution.utm_id, content: attribution.utm_content,
           term: attribution.utm_term }).filter(([, v]) => v).map(([k, v]) => [k, v.slice(0, 100)])),
-        items: [{ item_id: product.id, item_name: product.title, price: value, quantity: 1 }] } }],
+        items } }],
     }) });
     if (live) return; // Google collection succeeds with an empty HTTP response.
     const result = await response.json();
@@ -151,7 +165,7 @@ async function sendDelivery(env, order, kind, mode, session) {
           ...(attribution.epik ? { click_id: attribution.epik } : {}),
           ...(attribution.user_agent ? { client_user_agent: attribution.user_agent } : {}) },
         custom_data: { currency: order.currency.toUpperCase(), value: (order.amount_total / 100).toFixed(2), order_id: order.id,
-          content_ids: [product.id], num_items: 1 }, opt_out: false }] }),
+          content_ids: cart ? cart.map(p=>p.id) : [product.id], num_items: cart ? cart.length : 1 }, opt_out: false }] }),
     });
     const result = await response.json();
     if (result.num_events_received !== 1 || result.num_events_processed !== 1) throw new Error("Conversion validation failed");

@@ -70,3 +70,13 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
     {listing && consentControl}
   </div>;
 }
+
+export function DirectPurchaseFallback({productId,buyLabel}:{productId:string;buyLabel:string}) {
+  const [opened,setOpened]=useState(false);
+  return <details className={listingStyles.directBuy} id="single-item-checkout" onToggle={event => {
+    if (event.currentTarget.open) setOpened(true);
+  }}>
+    <summary>Buy this item separately</summary>
+    {opened && <CheckoutButton productId={productId} mode="live" buyLabel={buyLabel} listing />}
+  </details>;
+}

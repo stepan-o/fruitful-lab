@@ -1,3 +1,4 @@
+import { readCart, cartLines, addCartPrices, matchCartLines } from "./cart.mjs";
 import { campaignKeys, campaignQuery } from "../../lib/shop/campaign.mjs";
 import { checkoutFilesVersion, filesFor, orderFilesVersion, requireFiles, requireProduct } from "./catalog.mjs";
 import { fileResponse } from "./file-response.mjs";
@@ -57,19 +58,23 @@ export function checkout(request, env) {
   return guard(async () => {
     requireMethod(request, "POST"); const { origin, mode } = config(env, request); requireOrigin(request, origin);
     const body = await readJson(request);
-    const product = requireProduct(body.productId, mode, env.BLOOM_SHOP_RELEASE_PRODUCTS);
+    const cart = Object.hasOwn(body,"productIds");
     await limitCheckout(request, env);
-    // Prices, currency, quantities and redirect destinations are never accepted from the browser.
-    const version = checkoutFilesVersion(env, product.id, mode);
-    requireCheckoutSettings(env, mode); await requireFiles(env, product.id, version);
+    requireCheckoutSettings(env, mode);
+    const lines = cart ? await cartLines(env,body.productIds,mode) : null;
+    const product = lines ? requireProduct(lines[0].id,"live",env.BLOOM_SHOP_RELEASE_PRODUCTS) : requireProduct(body.productId,mode,env.BLOOM_SHOP_RELEASE_PRODUCTS);
+    const version = lines ? lines[0].version : checkoutFilesVersion(env,product.id,mode);
+    if(!lines) await requireFiles(env,product.id,version);
     const form = new URLSearchParams({ mode: "payment", "line_items[0][quantity]": "1" });
-    const fixedPriceId = await addSessionPrice(env, product, form, mode);
+    if(lines) addCartPrices(form,lines);
+    const fixedPriceId = lines ? null : await addSessionPrice(env,product,form,mode);
     const now = Math.floor(Date.now() / 1000);
     const order = { id: crypto.randomUUID(), product_id: product.id, stripe_price_id: fixedPriceId ?? "",
-      amount_subtotal: product.amount, currency: product.currency, sample_files: version === "sample" ? 1 : 0,
+      amount_subtotal: lines ? lines.reduce((n,p)=>n+p.amount,0) : product.amount, currency: product.currency, sample_files: version === "sample" ? 1 : 0,
       files_version: version,
       attribution_json: JSON.stringify(attributionFrom(body, request, mode)), created_at: now, access_expires_at: now + 30 * 86400 };
     await createOrder(env, order);
+    if(lines) await query(env,"UPDATE shop_orders SET cart_json=?1 WHERE id=?2",JSON.stringify(lines),order.id).run();
     form.set("client_reference_id", order.id);
     form.set("metadata[bloom_order_id]", order.id);
     form.set("metadata[bloom_product_id]", product.id);
@@ -80,6 +85,7 @@ export function checkout(request, env) {
     const cancel = new URL(`/shop/${product.slug}/`, origin);
     cancel.search = campaignQuery(new URLSearchParams(JSON.parse(order.attribution_json)));
     cancel.searchParams.set("checkout", "cancelled");
+    if(lines) cancel.searchParams.set("cart","open");
     form.set("cancel_url", cancel.toString());
     form.set("billing_address_collection", "required");
     form.set("expires_at", String(now + 1800));
@@ -93,10 +99,10 @@ export function checkout(request, env) {
       if (session.livemode !== (mode === "live") || sessionMode(session.id) !== mode) throw new Error("Invalid payment session");
       const url = new URL(session.url);
       if (url.origin !== "https://checkout.stripe.com") throw new Error("Invalid checkout destination");
-      const priceId = fixedPriceId ?? await inlinePriceId(env, session, product);
+      const priceId = lines ? (lines[0].priceId || "") : fixedPriceId ?? await inlinePriceId(env, session, product);
       await query(env, "UPDATE shop_orders SET stripe_session_id=?1, stripe_price_id=?2 WHERE id=?3 AND status='pending'",
         session.id, priceId, order.id).run();
-      return json({ ok: true, url: url.toString(), mode });
+      return json({ ok: true, url: url.toString(), mode, ...(lines ? {orderId:order.id} : {}) });
     } catch {
       await query(env, "UPDATE shop_orders SET status='failed' WHERE id=?1 AND status='pending'", order.id).run();
       throw new ShopError(503, "We couldn't open checkout. Please try again.");
@@ -106,6 +112,7 @@ export function checkout(request, env) {
 
 function validateSession(session, order, mode) {
   const line = session.line_items?.data;
+  const cart=readCart(order);
   return session.id === order.stripe_session_id && session.livemode === (mode === "live") && session.mode === "payment"
     && session.payment_status === "paid" && session.client_reference_id === order.id
     && session.metadata?.bloom_order_id === order.id && session.metadata?.bloom_product_id === order.product_id
@@ -113,8 +120,8 @@ function validateSession(session, order, mode) {
     && Number.isSafeInteger(session.amount_total) && session.amount_total >= session.amount_subtotal
     && /^pi_[A-Za-z0-9]+$/.test(session.payment_intent || "")
     && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(session.customer_details?.email || "") && session.customer_details.email.length <= 254
-    && Array.isArray(line) && line.length === 1 && session.line_items.has_more !== true
-    && line[0].quantity === 1 && line[0].price?.id === order.stripe_price_id;
+    && (cart ? session.amount_total===order.amount_subtotal && matchCartLines(cart,session.line_items,mode) : (Array.isArray(line) && line.length === 1 && session.line_items.has_more !== true
+    && line[0].quantity === 1 && line[0].price?.id === order.stripe_price_id));
 }
 
 async function taggedOrder(env, metadata) {
@@ -177,6 +184,7 @@ export function webhook(request, env) {
     const session = await stripe(env, `checkout/sessions/${object.id}?expand[]=line_items`);
     if (session.id !== object.id || session.livemode !== (mode === "live")) throw new ShopError(400, "Payment details did not match this notification.");
     if (session.payment_status !== "paid") return json({ received: true });
+    if (order.cart_json) session.line_items = await stripe(env, `checkout/sessions/${object.id}/line_items?limit=100&expand[]=data.price.product`);
     if (!validateSession(session, order, mode)) throw new ShopError(400, "Payment details did not match this order.");
     await confirmOrder(env, order, session);
     // A provider failure returns 503 so Stripe retries; completed deliveries are not repeated.
@@ -207,6 +215,13 @@ export function orderDetails(request, env) {
     const token = await orderToken(order, env.BLOOM_SHOP_ACCESS_SECRET);
     const headers = { "set-cookie": `${cookieName(order.id)}=${token}; Path=/api/shop; HttpOnly; Secure; SameSite=Strict; Max-Age=1800` };
     const email = await query(env, "SELECT state FROM shop_deliveries WHERE order_id=?1 AND kind='email'", order.id).first();
+    const cart = readCart(order);
+    if(cart) {
+      const items = order.status==="paid" ? cart.map(item=>({id:item.id,title:item.title,version:item.version,
+        files:filesFor(item.id,item.version).map(({id,label,kind,frameSizes,bytes})=>({id,label,kind,frameSizes,bytes,url:`/api/shop/download?order=${order.id}&product=${encodeURIComponent(item.id)}&file=${encodeURIComponent(id)}`}))})) : [];
+      return json({ok:true,mode,orderId:order.id,status:order.status,title:"Your Bloom Whispers order",productId:order.product_id,filesVersion:"cart",files:[],items,
+        amount:order.amount_total,currency:order.currency,sampleFiles:!!order.sample_files,emailSent:email?.state==="sent"},200,headers);
+    }
     const version = orderFilesVersion(order);
     const files = order.status === "paid" ? filesFor(order.product_id, version).map(({ id, label, kind, ratio, frameSizes, bytes }) => ({
       id, label, kind, ratio, frameSizes, bytes, url: `/api/shop/download?order=${order.id}&file=${id}`,
@@ -224,7 +239,9 @@ export async function download(request, env) {
     const url = new URL(request.url);
     const order = await authorizedOrder(request, env, mode, url.searchParams.get("order"));
     if (order.status !== "paid") throw new ShopError(403, "Downloads are available for paid orders only.");
-    const file = filesFor(order.product_id, orderFilesVersion(order)).find(item => item.id === url.searchParams.get("file"));
+    const cart=readCart(order), item=cart?.find(i=>i.id===url.searchParams.get("product"));
+    if(cart && !item) throw new ShopError(404, "We couldn't find that file.");
+    const file = filesFor(item?.id ?? order.product_id, item?.version ?? orderFilesVersion(order)).find(item => item.id === url.searchParams.get("file"));
     if (!file) throw new ShopError(404, "We couldn't find that file.");
     return fileResponse(request, env.BLOOM_SHOP_FILES, file);
   });

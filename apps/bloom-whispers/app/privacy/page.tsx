@@ -24,7 +24,7 @@ export default function PrivacyPage() {
 
       <div className={styles.contentShell}>
         <div className={styles.legalCard}>
-          <p className={styles.updated}>Last updated December 9, 2026</p>
+          <p className={styles.updated}>Last updated December 10, 2026</p>
 
           <section>
             <h2>Our privacy promise</h2>
@@ -56,29 +56,17 @@ export default function PrivacyPage() {
           </section>
 
           <section id="purchase-measurement">
-            <h2>Optional purchase measurement</h2>
-            <p>
-              If you check the optional purchase measurement box, Pinterest can record a shop or product page visit. Google Analytics and Pinterest receive the item,
-              order ID, amount and currency after payment. We use campaign links and available click or session IDs
-              to understand which visits lead to orders. If you opt in with items in your cart, this browser can keep the latest campaign link details for up to seven days so a return visit can be credited. Unchecking the cart’s box or emptying your cart clears those saved details.
-              Pinterest may match a hashed version of your email address,
-              along with browser information, to an ad interaction. Your private download link is never included.
-              You can leave the box unchecked and still buy and download your art.
-            </p>
-          </section>
-
-          <section>
-            <h2>Notes on forms and tools</h2>
-            <p>
-              Some V1 forms may open your email app or act as visual placeholders until the final newsletter, analytics,
-              and form tools are connected. Before public launch, any connected tools should be listed here clearly.
-            </p>
+            <h2>Cookie settings and purchase measurement</h2>
+            <p>Use Cookie settings in the footer to choose analytics, advertising, both, or essential cookies only. This browser remembers your choice for up to 180 days. You can change it at any time. Your cart, payments, confirmation emails and downloads work with essential cookies alone.</p>
+            <p>With analytics enabled, Google Analytics measures visits and receives paid order IDs, items, currency, revenue and tax. Microsoft Clarity helps us understand how visitors use the site through session recordings and heatmaps. Private receipt pages are excluded from these tools.</p>
+            <p>With advertising enabled, the Pinterest tag measures shop and product visits. After payment, we send Pinterest the order ID, items, currency and total through its Conversions API. Pinterest can use a hashed email address, browser information and an available Pinterest click ID to match the purchase to an ad. A browser’s Global Privacy Control signal turns Pinterest advertising measurement off.</p>
+            <p>We can keep permitted campaign details in this browser for up to seven days. Checkout uses the choices saved when you start the order. We never send a private download link to these services.</p>
           </section>
 
           <section>
             <h2>Questions</h2>
             <p className={styles.plainNote}>
-              This page is a plain-language V1 draft and should be reviewed before public launch. Questions can be sent
+              For questions about your privacy choices, write
               to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
             </p>
           </section>

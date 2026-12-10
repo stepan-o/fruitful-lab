@@ -16,6 +16,12 @@ Cart submissions send product IDs and optional consent to the checkout endpoint.
 
 Repeat notifications use the existing per-order delivery records. Consented Google and Pinterest events share one order ID and carry all purchased items. Google excludes tax from the purchase value. Pinterest reports the amount paid. Enabling the cart does not change the account, pricing, tax registrations, or payment processor.
 
+## Campaigns on a saved cart
+
+After a shopper opts in on a tagged shop or listing page, store only the allowlisted campaign parameters with the cart on that browser for up to seven days. A later tagged visit with consent replaces the earlier campaign. An untagged return can reuse it only with consent. An unchecked checkout sends no measurement attribution. Explicitly unchecking, removing the final item or clearing a purchased cart clears the saved campaign. Browsers with storage blocked can still check out and use the current tagged URL.
+
+On opt-in, the public grid sends a Pinterest PageVisit without item IDs. A product page sends only its own product ID, even if multiple items are in the cart. The cart and the single-item fallback share visit deduplication. Checkout conversions are still sent only by the paid webhook.
+
 ## Payment page appearance
 
 The cart sends Bloom Whispers’ display name, existing website logo, cream background and deep-green button with each Stripe Checkout Session. Only the creation of a branded cart session uses the Clover API version. The direct-buy checkout and existing webhook contracts keep their earlier version. No account branding, receipt settings, bank statement descriptors or payouts are changed.

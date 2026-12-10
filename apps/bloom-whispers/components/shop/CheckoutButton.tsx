@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { optedInProductVisit } from "@/lib/shop/pinterest";
+import { optedInShopVisit } from "@/lib/shop/pinterest";
 import { checkoutAttribution } from "@/lib/shop/browser";
 import type { CheckoutMode } from "@/lib/shop/storefront";
 import styles from "./Shop.module.css";
@@ -55,7 +55,7 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
   const consentControl = <label className={styles.consent}>
     <input type="checkbox" checked={consent} onChange={event => {
       setConsent(event.target.checked);
-      if (event.target.checked && mode === "live") optedInProductVisit(productId);
+      if (event.target.checked && mode === "live") optedInShopVisit(productId);
     }} />
     <span>Allow Google Analytics and Pinterest to measure this visit and purchase. This is optional. <Link href="/privacy/#purchase-measurement">Privacy details</Link></span>
   </label>;

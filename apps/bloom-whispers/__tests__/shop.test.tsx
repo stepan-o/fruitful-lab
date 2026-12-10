@@ -416,13 +416,13 @@ it("preserves campaign and click identifiers on shop links after filtering witho
 });
 
 it("sends one Pinterest product view on explicit opt-in and never a browser checkout", async () => {
-  const { optedInProductVisit } = await import("@/lib/shop/pinterest");
+  const { optedInShopVisit } = await import("@/lib/shop/pinterest");
   const w = window as Window & { pintrk?: jest.Mock };
   w.pintrk = jest.fn();
   window.history.replaceState(null, "", "/shop/order/#access=private");
-  optedInProductVisit("BW-030","1234"); expect(w.pintrk).not.toHaveBeenCalled();
+  optedInShopVisit("BW-030","1234"); expect(w.pintrk).not.toHaveBeenCalled();
   window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/");
-  optedInProductVisit("BW-030","1234"); optedInProductVisit("BW-030","1234");
+  optedInShopVisit("BW-030","1234"); optedInShopVisit("BW-030","1234");
   expect(w.pintrk.mock.calls.map(c=>c.slice(0,2))).toEqual([["page"],["track","pagevisit"]]);
   delete w.pintrk;
 });

@@ -12,6 +12,9 @@ export async function providerFetch(url, options) {
 export async function stripe(env, path, form, idempotencyKey) {
   if(form && path==="checkout/sessions"){form.set("metadata[bw_cart_qa]","v1");form.set("payment_intent_data[metadata][bw_cart_qa]","v1");form.set("customer_email",env.CART_QA_EMAIL);}
   const headers = { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, "Stripe-Version": "2025-02-24.acacia" };
+  if (path === "checkout/sessions" && form?.has("branding_settings[display_name]")) {
+    headers["Stripe-Version"] = "2025-09-30.clover";
+  }
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   if (form) headers["content-type"] = "application/x-www-form-urlencoded";
   const response = await providerFetch(`https://api.stripe.com/v1/${path}`, { method: form ? "POST" : "GET", headers, body: form });

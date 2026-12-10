@@ -26,6 +26,13 @@ export async function cartLines(env, ids, mode) {
 }
 
 export function addCartPrices(form, lines) {
+  // Only Bloom Whispers cart sessions override the shared account's appearance.
+  form.set("branding_settings[display_name]", "Bloom Whispers");
+  form.set("branding_settings[logo][type]", "url");
+  form.set("branding_settings[logo][url]", "https://bloomwhispers.com/assets/bloom%20whispers%20assets%20logo.png");
+  form.set("branding_settings[button_color]", "#203f35");
+  form.set("branding_settings[background_color]", "#fffdf7");
+  form.set("branding_settings[border_style]", "rounded");
   form.set("currency","usd"); form.set("adaptive_pricing[enabled]","false");
   lines.forEach((line,i)=>{
     const k=`line_items[${i}]`; form.set(k+"[quantity]","1");

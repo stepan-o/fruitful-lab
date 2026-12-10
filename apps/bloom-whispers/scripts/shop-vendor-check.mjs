@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 export function makeVerifier(env, send) {
@@ -59,4 +59,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &
   const r = spawnSync(process.execPath,["--test","--test-name-pattern=isolated vendor purchase verification","commerce-tests/shop.test.mjs"],
     {env:{...process.env,BW_VENDOR_CHECK:"true"},stdio:"inherit"});
   process.exitCode = r.status ?? 1;
+}
+
+// A release can request an isolated provider check without changing project settings.
+// Only an explicit trailer on the production deployment's actual commit enables it.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &&
+    process.env.CF_PAGES === "1" && process.env.CF_PAGES_BRANCH === "codex/bloom-whispers-design-pass" &&
+    /^[0-9a-f]{40}$/.test(process.env.CF_PAGES_COMMIT_SHA || "")) {
+  const message=execFileSync("git",["show","-s","--format=%B",process.env.CF_PAGES_COMMIT_SHA],{encoding:"utf8"});
+  if(/^Verify-Pinterest-Test: regional-purchase$/m.test(message)){
+    const r=spawnSync(process.execPath,["--test","--test-name-pattern=isolated regional Pinterest vendor check","commerce-tests/shop.test.mjs"],
+      {env:{...process.env,BW_REGIONAL_PIN_TEST:"1",BW_REGIONAL_PIN_PROOF:"1"},stdio:"inherit"});
+    if(r.status!==0)process.exitCode=r.status??1;
+  }
 }

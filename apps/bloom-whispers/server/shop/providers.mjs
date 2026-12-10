@@ -1,3 +1,4 @@
+import { regionalBasis } from "../../lib/shop/pinterest-region.mjs";
 import { permitsDelivery } from "../../lib/shop/cookie-policy.mjs";
 import { approvedBatchPrices } from "./approved-batch-prices.mjs";
 import { orderFilesVersion, requireProduct } from "./catalog.mjs";
@@ -159,15 +160,16 @@ async function sendDelivery(env, order, kind, mode, session) {
   }
   if (kind === "pinterest") {
     if (!/^\d+$/.test(env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID || "")) throw new Error("Invalid advertiser configuration");
+    const regional=attribution.basis===regionalBasis;
     const response = await providerFetch(`https://api.pinterest.com/v5/ad_accounts/${env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID}/events${live ? "" : "?test=true"}`, {
       method: "POST", headers: { authorization: `Bearer ${env.BLOOM_SHOP_PINTEREST_TOKEN}`, "content-type": "application/json" },
       body: JSON.stringify({ data: [{ event_name: "checkout", action_source: "web", event_id: order.id,
-        event_time: order.paid_at, event_source_url: `${new URL(env.BLOOM_SHOP_ORIGIN).origin}/shop/${product.slug}/`,
+        event_time: order.paid_at, event_source_url: new URL(regional?"/shop/":`/shop/${product.slug}/`,env.BLOOM_SHOP_ORIGIN).href,
         user_data: { em: [await sha256(order.customer_email.trim().toLowerCase())],
           ...(attribution.epik ? { click_id: attribution.epik } : {}),
           ...(attribution.user_agent ? { client_user_agent: attribution.user_agent } : {}) },
         custom_data: { currency: order.currency.toUpperCase(), value: (order.amount_total / 100).toFixed(2), order_id: order.id,
-          content_ids: cart ? cart.map(p=>p.id) : [product.id], num_items: cart ? cart.length : 1 }, opt_out: false }] }),
+          ...(regional?{}:{content_ids: cart ? cart.map(p=>p.id) : [product.id], num_items: cart ? cart.length : 1}) }, opt_out: false }] }),
     });
     const result = await response.json();
     if (result.num_events_received !== 1 || result.num_events_processed !== 1) throw new Error("Conversion validation failed");
@@ -185,8 +187,13 @@ export async function flushDeliveries(env, orderId, mode, session) {
     if (!claimed) { failed = true; continue; }
     try {
       // Recheck revocation immediately before contacting a provider.
-      if ((await getOrder(env, orderId)).status !== "paid") continue;
-      await sendDelivery(env, order, delivery.kind, mode, session);
+      const current=await getOrder(env,orderId);
+      if (current.status !== "paid") continue;
+      if (delivery.kind==="pinterest" && !permitsDelivery(JSON.parse(current.attribution_json),"pinterest",mode!=="live")) {
+        await query(env,"DELETE FROM shop_deliveries WHERE order_id=?1 AND kind='pinterest' AND state='sending'",orderId).run();
+        continue;
+      }
+      await sendDelivery(env, current, delivery.kind, mode, session);
       await query(env, "UPDATE shop_deliveries SET state='sent',sent_at=?1,lease_until=0 WHERE order_id=?2 AND kind=?3 AND state='sending'", Math.floor(Date.now() / 1000), orderId, delivery.kind).run();
     } catch {
       failed = true;

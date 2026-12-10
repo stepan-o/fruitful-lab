@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1037,4 +1037,91 @@ for (const [label,bits,gpc,google,pinterest] of [
   assert.equal(ga.length,google);assert.equal(pin.length,pinterest);
   if(google){const e=JSON.parse(ga[0].options.body).events[0].params;assert.equal(e.transaction_id,orderId);assert.equal(e.currency,"USD");assert.equal(e.value,8.46);assert.equal(e.tax,2.07);}
   if(pinterest){const e=JSON.parse(pin[0].options.body).data[0];assert.equal(e.event_id,orderId);assert.equal(e.custom_data.value,"10.53");assert.equal(e.custom_data.currency,"USD");}
+});
+
+const regionalNotice="pin-paid-us-20261210";
+function regionalCheckoutRequest({country="US",state="CO",extraCookie="",gpc=false,notice=true,marker=true,source={epik:"qa-pin"},disabled=false}={}){
+  const req=post("checkout",{productId:"BW-030",measurementVersion:"shop-cookies-v3",...(notice?{pinterestNotice:regionalNotice}:{}),pinterestDisabled:disabled,attribution:source},undefined,LIVE_ORIGIN);
+  Object.defineProperty(req,"cf",{value:{country,regionCode:state}});
+  req.headers.set("Cookie",[marker?"bw_pin_notice="+regionalNotice:"",extraCookie].filter(Boolean).join("; "));
+  if(gpc)req.headers.set("Sec-GPC","1");
+  return req;
+}
+for(const [label,opt,bill,shouldSend] of [
+  ["ignored in Colorado",{},{country:"US",state:"CO"},true],
+  ["paid UTM without click ID",{source:{utm_source:"pinterest",utm_medium:"paid_social"}},{country:"US",state:"VA"},true],
+  ["essential only",{extraCookie:"bw_cookie_choices=v3.00."+Math.floor(Date.now()/1000)},{country:"US",state:"CO"},false],
+  ["persistent refusal",{extraCookie:"bw_pin_off=1"},{country:"US",state:"CO"},false],
+  ["analytics only",{extraCookie:"bw_cookie_choices=v3.10."+Math.floor(Date.now()/1000)},{country:"US",state:"CO"},false],
+  ["ignored in UK",{country:"GB",state:"ENG"},{country:"GB",state:"ENG"},false],
+  ["missing region",{country:"US",state:""},{country:"US",state:"CO"},false],
+  ["GPC header",{gpc:true},{country:"US",state:"CO"},false],
+  ["browser opt-out",{disabled:true},{country:"US",state:"CO"},false],
+  ["old banner",{notice:false},{country:"US",state:"CO"},false],
+  ["blocked cookies",{marker:false},{country:"US",state:"CO"},false],
+  ["no ad referral",{source:{utm_source:"pinterest",utm_medium:"organic"}},{country:"US",state:"CO"},false],
+  ["billing in Canada",{},{country:"CA",state:"ON"},false],
+  ["billing region unknown",{},{country:"US"},false],
+])test("regional Pinterest paid event: "+label,async t=>{
+  const f=liveFixture(t);
+  const req=regionalCheckoutRequest(opt);req.headers.set("CF-IPCountry","US");req.headers.set("X-Region","CO");
+  const res=await checkout(req,f.env);assert.equal(res.status,200,await res.clone().text());
+  f.changeSession({customer_details:{email:"buyer@example.com",address:bill},total_details:{amount_tax:0}});
+  for(let n=0;n<2;n++)assert.equal((await webhook(await livePayment(f),f.env)).status,200);
+  const pin=f.calls.filter(c=>c.url.includes("api.pinterest.com")),ga=f.calls.filter(c=>c.url.includes("google-analytics.com"));
+  assert.equal(pin.length,Number(shouldSend));assert.equal(ga.length,label==="analytics only"?1:0);
+  assert.equal(f.calls.filter(c=>c.url.includes("resend.com")).length,1);
+  if(shouldSend){const e=JSON.parse(pin[0].options.body).data[0];assert.equal(e.custom_data.value,"10.53");assert.equal(e.custom_data.currency,"USD");assert.equal(e.event_source_url,LIVE_ORIGIN+"/shop/");assert.equal(e.custom_data.content_ids,undefined);assert.equal(e.user_data.em[0].length,64);assert(!pin[0].options.body.includes("buyer@example.com"));}
+});
+test("revoking a started order suppresses an unsent Pinterest delivery",async t=>{
+  const {pinterestPolicy}=await import("../server/shop/regional-pinterest.mjs");
+  const f=liveFixture(t), req=regionalCheckoutRequest(),res=await checkout(req,f.env);
+  assert.equal(res.status,200);const handle=res.headers.get("set-cookie").split(";")[0];
+  const revoke=post("pinterest-region",{},undefined,LIVE_ORIGIN);revoke.headers.set("cookie",handle+"; bw_pin_off=1");
+  assert.equal((await pinterestPolicy(revoke,f.env)).status,200);
+  f.changeSession({customer_details:{email:"buyer@example.com",address:{country:"US",state:"CO"}}});
+  assert.equal((await webhook(await livePayment(f),f.env)).status,200);
+  assert.equal(f.calls.filter(c=>c.url.includes("api.pinterest.com")).length,0);
+  assert.equal(f.calls.filter(c=>c.url.includes("resend.com")).length,1);
+});
+test("public region response uses trusted edge data only, including GPC and fallback",async()=>{
+  const {pinterestPolicy}=await import("../server/shop/regional-pinterest.mjs");
+  for(const [cf,signal,expected] of [[{country:"US",regionCode:"TX"},false,"opt-out"],[{country:"US",regionCode:"TX"},true,"opt-in"],[null,false,"opt-in"],[{country:"MX",regionCode:"YUC"},false,"opt-in"],[{country:"US",regionCode:"ZZ"},false,"opt-in"]]){
+    const req=new Request(LIVE_ORIGIN+"/api/shop/pinterest-region?state=TX",{headers:{"CF-IPCountry":"US","X-Region":"TX",...(signal?{"Sec-GPC":"1"}:{})}});
+    Object.defineProperty(req,"cf",{value:cf}); const res=await pinterestPolicy(req,{});
+    assert.match(res.headers.get("cache-control"),/no-store/);assert.equal((await res.json()).mode,expected);
+  }
+});
+
+test("isolated regional Pinterest vendor check",{skip:process.env.BW_REGIONAL_PIN_TEST!=="1"},async t=>{
+  const real=globalThis.fetch.bind(globalThis),account=process.env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID,token=process.env.BLOOM_SHOP_PINTEREST_TOKEN;
+  assert.match(account||"",/^\d+$/);assert.ok(token,"Pinterest test credentials not configured");
+  let accepted=0,maySend=false;
+  const f=liveFixture(t,{},async(target,options)=>{
+    assert.ok(maySend,"Blocked purchase attempted a vendor request");
+    assert.equal(target.hostname,"api.pinterest.com","Regional default must not contact GA");
+    const e=JSON.parse(options.body).data[0];assert.equal(e.event_name,"checkout");assert.equal(e.custom_data.value,"10.53");assert.equal(e.custom_data.currency,"USD");
+    assert.equal(e.user_data.em[0],createHash("sha256").update("bw-pinterest-qa@example.invalid").digest("hex"));
+    assert.equal(e.user_data.click_id,"synthetic-qa-click");assert.equal(e.custom_data.content_ids,undefined);
+    // Only this fixed, non-production Pinterest Test Events endpoint receives a synthetic event.
+    const r=await real("https://api.pinterest.com/v5/ad_accounts/"+account+"/events?test=true",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:options.body,signal:AbortSignal.timeout(20000)});
+    assert.equal(r.ok,true,"Pinterest Test Events returned HTTP "+r.status);
+    const v=await r.json();assert.equal(v.num_events_received,1);assert.equal(v.num_events_processed,1);accepted++;
+    return Response.json({num_events_received:1,num_events_processed:1});
+  });
+  // Denied first: if it wrongly tries to send anything, the test fails before making a network call.
+  for(const [region,refused,expected] of [["GB",false,0],["US",true,0],["US",false,1]]){
+    maySend=expected===1;
+    const req=regionalCheckoutRequest({country:region,state:region==="US"?"TX":"ENG",extraCookie:refused?"bw_pin_off=1":"",source:{epik:"synthetic-qa-click"}});
+    assert.equal((await checkout(req,f.env)).status,200);
+    f.changeSession({customer_details:{email:"bw-pinterest-qa@example.invalid",address:{country:"US",state:"TX"}},total_details:{amount_tax:0}});
+    for(let i=0;i<2;i++)assert.equal((await webhook(await livePayment(f),f.env)).status,200);
+    assert.equal(accepted,expected);
+  }
+  if(process.env.CF_PAGES==="1" && process.env.BW_REGIONAL_PIN_PROOF==="1"){
+    const dir=join(process.cwd(),"out",".well-known");
+    mkdirSync(dir,{recursive:true});
+    writeFileSync(join(dir,"bloom-pinterest-check.json"),JSON.stringify({revision:process.env.CF_PAGES_COMMIT_SHA,environment:"Pinterest Test Events only",tested_at:new Date().toISOString(),ignored_eligible_ad_purchase:accepted,essential_only:0,ignored_opt_in_region:0,duplicate_events:0,live_charges:0})+"\n");
+  }
+  console.log("Regional Pinterest Test Events: ignored US notice 1 processed; Essential only 0; ignored UK notice 0; duplicate payment callbacks 0 duplicates; no live conversion.");
 });

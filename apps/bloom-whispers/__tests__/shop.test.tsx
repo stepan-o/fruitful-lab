@@ -258,7 +258,7 @@ it("includes landing-page attribution only after an explicit opt-in", async () =
   window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/?utm_source=pinterest&gclid=click123");
   const fetchMock = jest.fn().mockResolvedValueOnce(reply(true, { ok: true, mode: "test", productId: "BW-030", sampleFiles: true }))
     .mockResolvedValueOnce(reply(false, { message: "Checkout is being prepared." }));
-  global.fetch = fetchMock;
+  global.fetch = ((url:string, opts:RequestInit) => url==="/api/shop/pinterest-region"?Promise.resolve(reply(true,{ok:true})):fetchMock(url,opts)) as typeof fetch;
   render(<CheckoutButton productId="BW-030" />);
   await screen.findByRole("button", { name: "Try test checkout →" });
   saveChoices(true,false); fireEvent.click(screen.getByRole("button"));

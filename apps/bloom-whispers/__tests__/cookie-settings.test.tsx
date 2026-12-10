@@ -1,11 +1,13 @@
+import { rememberPinChoice } from "@/lib/shop/regional-browser";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CookiePreferences } from "@/components/CookiePreferences";
 import { shopMeasurementFields } from "@/lib/shop/measurement";
 import { getChoices } from "@/lib/shop/cookies";
 
 afterEach(()=>{
+  rememberPinChoice(true);
   document.cookie="bw_cookie_choices=; Path=/; Max-Age=0";
-  localStorage.clear();
+  document.cookie="bw_pin_off=; Path=/; Max-Age=0"; localStorage.clear();
   Reflect.deleteProperty(navigator,"globalPrivacyControl");
 });
 it.each([[true,false],[false,true],[true,true],[false,false]])("keeps saved analytics %s and Pinterest %s separate", (a,p) => {

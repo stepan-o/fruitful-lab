@@ -1,11 +1,12 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { choiceName, choiceLifetime, cookieChoice } from "./cookie-policy.mjs";
+import { rememberPinChoice, hasPinRefusal, withdrawPendingPinterest } from "./regional-browser";
 import { forgetCartCampaign } from "./cart-campaign";
 
 const event = "bw-cookie-settings";
 export const hasGpc = () => typeof navigator !== "undefined" && (navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl === true;
-export function getChoices() { try { return cookieChoice(document.cookie, hasGpc()); } catch { return null; } }
+export function getChoices() { try { const choice=cookieChoice(document.cookie, hasGpc()); return choice && hasPinRefusal()?{...choice,pinterest:false}:choice; } catch { return null; } }
 function flags() { const pref=getChoices(); return pref ? (pref.analytics ? "1" : "0")+(pref.pinterest ? "1" : "0") : ""; }
 function subscribe(notify:()=>void) {
   const events = [event,"storage","focus","pageshow"];
@@ -24,10 +25,12 @@ function clearCookies(analytics:boolean,pinterest:boolean) {
 }
 export function saveChoices(analytics:boolean,pinterest:boolean) {
   const old=getChoices(), ads=pinterest && !hasGpc(), now=Math.floor(Date.now()/1000);
+  if(!ads){rememberPinChoice(false);withdrawPendingPinterest();}
   try {
     document.cookie=choiceName+"=v3."+Number(analytics)+Number(ads)+"."+now+"; Path=/; Max-Age="+choiceLifetime+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");
-    const saved=getChoices();
+    const saved=cookieChoice(document.cookie,hasGpc());
     if (!saved || saved.analytics!==analytics || saved.pinterest!==ads) return false;
+    rememberPinChoice(ads);
     if (!old) forgetCartCampaign();
     if (!analytics || !ads) {
       clearCookies(!analytics,!ads);

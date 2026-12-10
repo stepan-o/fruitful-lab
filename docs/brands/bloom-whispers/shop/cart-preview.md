@@ -18,7 +18,7 @@ Repeat notifications use the existing per-order delivery records. Consented Goog
 
 ## Campaigns on a saved cart
 
-The public site asks once in Cookie settings and remembers choices for up to 180 days. Both cart and single-item checkout use this browser’s current preferences. Tagged shop visits can retain permitted campaign details for seven days. Analytics and Pinterest advertising choices are independent. Clearing the cart or withdrawing a previously enabled choice clears its saved campaign.
+The public site asks once in Cookie settings and remembers choices for up to 180 days. Both cart and single-item checkout use this browser’s current preferences. Tagged shop visits can retain permitted campaign details for seven days. Analytics and Pinterest advertising choices are independent. In reviewed U.S. markets, ignoring the disclosed regional notice can report only a paid Pinterest ad referral. Essential only and Global Privacy Control block it. See the [regional rules](README.md#regional-pinterest-reporting-for-paid-ad-referrals). Clearing the cart or withdrawing a previously enabled choice clears its saved campaign.
 
 The Pinterest tag measures the actual page being viewed. The grid has no product ID. Listings send only their own ID. Only the signed payment webhook sends a paid conversion, once per eligible platform and order. Stripe payment and email delivery remain independent of measurement.
 

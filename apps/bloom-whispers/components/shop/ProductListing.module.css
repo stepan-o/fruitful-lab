@@ -66,3 +66,8 @@
   .price { margin-top: 15px; }
   .information { width: 100%; }
 }
+
+.directBuy { margin: 8px 0 16px; color: var(--muted); font-size: .88rem; }
+.directBuy summary { width: fit-content; cursor: pointer; padding: 10px 0; text-underline-offset: 3px; }
+.directBuy summary:hover { text-decoration: underline; }
+.directBuy summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

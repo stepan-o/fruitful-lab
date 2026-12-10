@@ -1,6 +1,10 @@
-# Bloom Whispers cart preview
+# Bloom Whispers shop cart
 
-The public checkout stays on the single-product path until the owner approves a switch. The preview contains every current listing and uses its approved tax-inclusive USD price.
+All 30 public listings offer the cart and their approved tax-inclusive USD prices. The original single-item checkout remains available under “Buy this item separately” on each live listing.
+
+## Production switch and rollback
+
+The production Cloudflare Pages project is `bloom-whispers` on branch `codex/bloom-whispers-design-pass`. The public deployment uses `NEXT_PUBLIC_BLOOM_SHOP_CART=true` and `BLOOM_SHOP_CART_ENABLED=true`. Live D1 migration 0003 adds a nullable column without changing earlier orders. To restore direct buy as the primary action, set the public cart flag to false and rebuild. Keep the server code that processes carts and their paid receipts deployed so earlier customers can still receive their files.
 
 ## Review build
 

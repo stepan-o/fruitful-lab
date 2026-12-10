@@ -10,6 +10,7 @@ import { ProductPage } from "@/components/shop/ProductPage";
 
 function reply(ok: boolean, data: object) { return { ok, json: async () => data } as Response; }
 const originalFetch = global.fetch;
+const cartFlag = process.env.NEXT_PUBLIC_BLOOM_SHOP_CART;
 const releaseIds = process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS;
 const pilotFlag = process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
 const liveFlag = process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE;
@@ -17,6 +18,7 @@ const reviewFlag = process.env.BLOOM_SHOP_LISTING_REVIEW;
 beforeEach(() => { window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/"); });
 afterEach(() => {
   global.fetch = originalFetch;
+  if (cartFlag === undefined) delete process.env.NEXT_PUBLIC_BLOOM_SHOP_CART; else process.env.NEXT_PUBLIC_BLOOM_SHOP_CART = cartFlag;
   if (releaseIds === undefined) delete process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS;
   else process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS = releaseIds;
   if (reviewFlag === undefined) delete process.env.BLOOM_SHOP_LISTING_REVIEW;
@@ -423,4 +425,19 @@ it("sends one Pinterest product view on explicit opt-in and never a browser chec
   optedInProductVisit("BW-030","1234"); optedInProductVisit("BW-030","1234");
   expect(w.pintrk.mock.calls.map(c=>c.slice(0,2))).toEqual([["page"],["track","pagevisit"]]);
   delete w.pintrk;
+});
+
+it("keeps single-item checkout available on a live cart listing", async () => {
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_CART = "true";
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
+  delete process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
+  global.fetch = jest.fn().mockResolvedValue(reply(true, {ok:true,mode:"live",productId:"BW-030",sampleFiles:false}));
+  render(<ProductPage product={getProductById("BW-030")!} />);
+  expect(screen.getByRole("button", {name:"Add to cart"})).toBeEnabled();
+  const details = screen.getByText("Buy this item separately").closest("details")!;
+  expect(details.open).toBe(false);
+  expect(global.fetch).not.toHaveBeenCalled();
+  details.open = true;
+  fireEvent(details, new Event("toggle"));
+  await waitFor(() => expect(within(details).getByRole("button",{name:"Buy the print set"})).toBeEnabled());
 });

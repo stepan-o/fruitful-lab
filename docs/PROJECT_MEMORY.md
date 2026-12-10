@@ -536,4 +536,4 @@ Test surface:
 
 Bloom Whispers shop campaign and purchase tracking is documented in [the shop guide](brands/bloom-whispers/shop/README.md#campaigns-and-consented-purchases). The public grid preserves allowlisted campaign parameters on both image and title links. On desktop the second photo appears on hover. On phones a separate button switches photos in place. Google and Pinterest receive one consented paid-order delivery per platform.
 
-The optional [Bloom Whispers cart preview](brands/bloom-whispers/shop/cart-preview.md) supports all 30 listings. The public shop keeps its direct checkout until the owner approves a switch.
+The [Bloom Whispers cart](brands/bloom-whispers/shop/cart-preview.md) is the default checkout for all 30 public listings. Every listing also offers the original single-item checkout under “Buy this item separately.”

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatPrice, offeredLive } from "@/lib/shop/catalog.mjs";
 import { isListingReview, storefrontMode, type storefrontProducts } from "@/lib/shop/storefront";
 import { AddToCart } from "./Cart";
-import { CheckoutButton } from "./CheckoutButton";
+import { CheckoutButton, DirectPurchaseFallback } from "./CheckoutButton";
 import { ProductGallery } from "./ProductGallery";
 import styles from "./ProductListing.module.css";
 
@@ -32,7 +32,10 @@ export function ProductPage({ product }: { product: Product }) {
           {!product.approvedForSale && !enabled && !isListingReview() && <p className={styles.priceNote}>Provisional preview price</p>}
           <p className={styles.benefit}>{listing.benefit}</p>
         </header>
-        {process.env.NEXT_PUBLIC_BLOOM_SHOP_CART === "true" && (enabled || isListingReview()) ? <AddToCart id={product.id} /> : enabled && mode
+        {process.env.NEXT_PUBLIC_BLOOM_SHOP_CART === "true" && (enabled || isListingReview()) ? <>
+          <AddToCart id={product.id} />
+          {enabled && mode === "live" && <DirectPurchaseFallback productId={product.id} buyLabel={listing.buyLabel} />}
+        </> : enabled && mode
           ? <CheckoutButton productId={product.id} mode={mode} buyLabel={listing.buyLabel} listing />
           : <div className={styles.checkout}>
               <button className={styles.buy} type="button" disabled aria-describedby="listing-closed">{listing.buyLabel}</button>

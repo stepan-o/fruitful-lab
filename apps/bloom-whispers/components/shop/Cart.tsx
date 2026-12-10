@@ -68,7 +68,7 @@ export function ShopCart({catalog,mode}:{catalog:Item[];mode:"test"|"live"}) {
       <footer className={styles.footer}>{items.length>0&&<><div className={styles.total}><span>Total</span><strong>{formatPrice(items.reduce((a,p)=>a+p.amount,0),"usd")}</strong></div>
         <p className={styles.note}>Tax included. Download links arrive by email.</p>
         <label className={styles.consent}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>Allow Google Analytics and Pinterest to measure this visit and purchase (optional). <Link href="/privacy/#purchase-measurement" onClick={close}>Privacy details</Link></span></label>
-        {error&&<p role="alert">{error}</p>}<button type="button" className={styles.pay} disabled={busy} onClick={checkout}>{busy?"Opening checkout…":"Checkout"} <span aria-hidden="true">→</span></button></>}
+        {error&&<div role="alert"><p>{error}</p>{mode==="live"&&<p>You can also buy each item separately. Open its product page and choose “Buy this item separately.”</p>}</div>}<button type="button" className={styles.pay} disabled={busy} onClick={checkout}>{busy?"Opening checkout…":"Checkout"} <span aria-hidden="true">→</span></button></>}
         <Link className={styles.continue} href={back} onClick={e=>{close();if(pathname?.replace(/\/$/,"")==="/shop")e.preventDefault();}}>Continue shopping</Link>
         {mode==="test"&&<small className={styles.preview}>Shop preview · No real charge</small>}
       </footer></div>

@@ -1,3 +1,4 @@
+import { choiceName, choiceVersion, cookieChoice, permittedField } from "../../lib/shop/cookie-policy.mjs";
 import { readCart, cartLines, addCartPrices, matchCartLines } from "./cart.mjs";
 import { campaignKeys, campaignQuery } from "../../lib/shop/campaign.mjs";
 import { checkoutFilesVersion, filesFor, orderFilesVersion, requireFiles, requireProduct } from "./catalog.mjs";
@@ -18,14 +19,19 @@ function requireCheckoutSettings(env, mode) {
 }
 
 function attributionFrom(body, request, mode) {
-  if (body.measurementConsent !== true) return { consent: false };
+  const cookie = request.headers.get("cookie") || "", gpc = request.headers.get("sec-gpc") === "1";
+  const choice = cookieChoice(cookie, gpc);
+  const scoped = body.measurementVersion === choiceVersion || cookie.split(";").some(c=>c.trim().startsWith(choiceName+"="));
+  if ((scoped && !choice) || (!scoped && body.measurementConsent !== true)) return { consent:false };
   const source = body.attribution && typeof body.attribution === "object" ? body.attribution : {};
   // Cached versions of the live shop only mentioned Google. Never broaden an earlier choice.
   const both = body.measurementVersion === "shop-google-pinterest-v2";
-  const result = { consent: true, consent_version: both ? "shop-google-pinterest-v2" : mode === "test" ? "shop-pilot-v1" : "shop-google-v1" };
-  const fields = [...campaignKeys.filter(k => k !== "epik"), "ga_client_id", "ga_session_id"];
-  if (both || mode === "test") {
-    fields.push("epik");
+  const analytics = scoped ? choice.analytics : true;
+  const pinterest = scoped ? choice.pinterest : !gpc && (both || mode === "test");
+  const result = scoped ? { consent: analytics || pinterest, consent_version: choiceVersion, analytics, pinterest, saved_at: choice.savedAt }
+    : { consent: true, ...(gpc ? {pinterest:false} : {}), consent_version: both ? "shop-google-pinterest-v2" : mode === "test" ? "shop-pilot-v1" : "shop-google-v1" };
+  const fields = [...campaignKeys, "ga_client_id", "ga_session_id"].filter(k=>permittedField(k,analytics,pinterest));
+  if (pinterest) {
     result.user_agent = (request.headers.get("user-agent") || "").slice(0, 512);
   }
   for (const key of fields)

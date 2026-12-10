@@ -148,8 +148,10 @@ async function eventRequest(env, type = "checkout.session.completed", object = {
   return new Request(`${env.BLOOM_SHOP_ORIGIN}/api/shop/webhook`, { method: "POST", headers: { "stripe-signature": `t=${timestamp},v1=${signature}` }, body: raw });
 }
 
-async function start(fixture, body = {}) {
-  const response = await checkout(post("checkout", { productId: "BW-030", ...body }, undefined, fixture.env.BLOOM_SHOP_ORIGIN), fixture.env);
+async function start(fixture, body = {}, cookie) {
+  const request = post("checkout", { productId: "BW-030", ...body }, undefined, fixture.env.BLOOM_SHOP_ORIGIN);
+  if (cookie) request.headers.set("cookie",cookie);
+  const response = await checkout(request, fixture.env);
   assert.equal(response.status, 200, await response.clone().text());
   const order = await getOrder(fixture.env, fixture.session.metadata.bloom_order_id);
   return { order, token: await orderToken(order, fixture.env.BLOOM_SHOP_ACCESS_SECRET) };
@@ -947,8 +949,8 @@ test("isolated vendor purchase verification", { skip: !process.env.BW_VENDOR_CHE
   const v = makeVerifier(process.env, globalThis.fetch.bind(globalThis));
   const f = liveFixture(t, { BLOOM_SHOP_AUTOMATIC_TAX: "true" }, v.measure);
   t.mock.method(globalThis.crypto, "randomUUID", () => v.orderId);
-  const { order } = await start(f, { measurementConsent:true, measurementVersion:"shop-google-pinterest-v2",
-    attribution:{ utm_source:"release_qa", utm_medium:"test", utm_campaign:"shop_verification", ga_client_id:v.clientId, ga_session_id:String(Math.floor(Date.now()/1000)) } });
+  const { order } = await start(f, { measurementVersion:"shop-cookies-v3",
+    attribution:{ utm_source:"release_qa", utm_medium:"test", utm_campaign:"shop_verification", ga_client_id:v.clientId, ga_session_id:String(Math.floor(Date.now()/1000)) } }, "bw_cookie_choices=v3.11."+Math.floor(Date.now()/1000));
   f.changeSession({ amount_total:1053, total_details:{amount_tax:0} });
   for (let i=0; i<2; i++) {
     const r = await webhook(await livePayment(f), f.env);
@@ -1012,4 +1014,27 @@ test("cart is opt-in and rejects duplicate or unknown product IDs",async t=>{
   const f=setup(t);assert.equal((await checkout(post("checkout",{productIds:cartIds}),f.env)).status,403);
   f.env.BLOOM_SHOP_CART_ENABLED="true";for(const productIds of [[],["BW-013","BW-013"],["unknown"],Array(31).fill("BW-013")])
     assert.equal((await checkout(post("checkout",{productIds}),f.env)).status,400);
+});
+
+for (const [label,bits,gpc,google,pinterest] of [
+  ["both","11",false,1,1], ["analytics only","10",false,1,0], ["advertising only","01",false,0,1],
+  ["essential only","00",false,0,0], ["no cookie",null,false,0,0], ["expired","expired",false,0,0],
+  ["malformed","invalid",false,0,0], ["Global Privacy Control","11",true,1,0]
+]) test("site cookie on paid order: "+label, async t=>{
+  const f=liveFixture(t,{BLOOM_SHOP_AUTOMATIC_TAX:"true"});
+  const req=post("checkout",{productId:"BW-030",measurementVersion:"shop-cookies-v3",measurementConsent:true,
+    attribution:{utm_source:"pinterest",epik:"test-pin",ga_client_id:"123.456",access:"private"}},undefined,LIVE_ORIGIN);
+  const now=Math.floor(Date.now()/1000);
+  if(bits) req.headers.set("Cookie","bw_cookie_choices="+(bits==="expired"?"v3.11."+ (now-181*86400):"v3."+bits+"."+now));
+  if(gpc) req.headers.set("Sec-GPC","1");
+  const res=await checkout(req,f.env);assert.equal(res.status,200,await res.clone().text());
+  const orderId=f.session.metadata.bloom_order_id, order=await getOrder(f.env,orderId), a=JSON.parse(order.attribution_json);
+  assert.equal(a.epik,pinterest?"test-pin":undefined);assert.equal(a.ga_client_id,google?"123.456":undefined);assert.equal(a.access,undefined);
+  f.changeSession({amount_total:1053,total_details:{amount_tax:207}});
+  for(let n=0;n<2;n++) assert.equal((await webhook(await livePayment(f),f.env)).status,200);
+  const ga=f.calls.filter(c=>c.url.includes("google-analytics.com")),pin=f.calls.filter(c=>c.url.includes("api.pinterest.com"));
+  assert.equal(f.calls.filter(c=>c.url.includes("resend.com")).length,1);
+  assert.equal(ga.length,google);assert.equal(pin.length,pinterest);
+  if(google){const e=JSON.parse(ga[0].options.body).events[0].params;assert.equal(e.transaction_id,orderId);assert.equal(e.currency,"USD");assert.equal(e.value,8.46);assert.equal(e.tax,2.07);}
+  if(pinterest){const e=JSON.parse(pin[0].options.body).data[0];assert.equal(e.event_id,orderId);assert.equal(e.custom_data.value,"10.53");assert.equal(e.custom_data.currency,"USD");}
 });

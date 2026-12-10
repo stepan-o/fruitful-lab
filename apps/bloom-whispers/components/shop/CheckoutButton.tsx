@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { optedInShopVisit } from "@/lib/shop/pinterest";
-import { checkoutAttribution } from "@/lib/shop/browser";
+import { shopMeasurementFields } from "@/lib/shop/measurement";
 import type { CheckoutMode } from "@/lib/shop/storefront";
 import styles from "./Shop.module.css";
 import listingStyles from "./ProductListing.module.css";
@@ -12,7 +10,6 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
   const [availability, setAvailability] = useState<{ ready: boolean; sampleFiles?: boolean; message?: string }>({ ready: false });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -34,7 +31,7 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
     setBusy(true); setError("");
     try {
       const response = await fetch("/api/shop/checkout", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ productId, measurementConsent: consent, ...(consent ? { measurementVersion: "shop-google-pinterest-v2" } : {}), attribution: checkoutAttribution(consent) }) });
+        body: JSON.stringify({ productId, ...shopMeasurementFields() }) });
       const data = await response.json();
       if (!response.ok || !data.ok || data.mode !== mode) throw new Error(data.message || "We couldn't open checkout. Please try again.");
       const url = new URL(data.url);
@@ -52,22 +49,13 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
   let status = error;
   if (!status && listing && loading) status = "Checking availability…";
   if (!status && !loading && !availability.ready) status = availability.message || "Checkout is being prepared.";
-  const consentControl = <label className={styles.consent}>
-    <input type="checkbox" checked={consent} onChange={event => {
-      setConsent(event.target.checked);
-      if (event.target.checked && mode === "live") optedInShopVisit(productId);
-    }} />
-    <span>Allow Google Analytics and Pinterest to measure this visit and purchase. This is optional. <Link href="/privacy/#purchase-measurement">Privacy details</Link></span>
-  </label>;
   return <div className={listing ? listingStyles.checkout : styles.checkout}>
     {mode === "test" && <p className={styles.testNote}>Shop preview · test checkout only. No money will be charged.
       {availability.sampleFiles ? " This checkout delivers a sample file to test download access." : ""}</p>}
-    {!listing && consentControl}
     <button className={listing ? listingStyles.buy : styles.buyButton} onClick={startCheckout} disabled={loading || busy || !availability.ready} aria-describedby="checkout-status">
       {buttonLabel}
     </button>
     <p id="checkout-status" role="status" className={listing ? listingStyles.status : styles.status}>{status}</p>
-    {listing && consentControl}
   </div>;
 }
 

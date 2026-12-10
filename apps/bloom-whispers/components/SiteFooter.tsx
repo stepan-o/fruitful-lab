@@ -1,3 +1,4 @@
+import { CookiePreferences } from "./CookiePreferences";
 import Image from "next/image";
 import Link from "next/link";
 import { GlitterField } from "@/components/GlitterField";
@@ -207,6 +208,8 @@ export function SiteFooter() {
         <p className="footer-legal">
           <span>© 2026 {SITE_NAME}</span>
           <Link href="/privacy">Privacy</Link>
+          <span aria-hidden="true">·</span>
+          <CookiePreferences />
           <span aria-hidden="true">·</span>
           <Link href="/terms">Terms</Link>
           <span aria-hidden="true">·</span>

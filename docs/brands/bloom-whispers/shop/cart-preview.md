@@ -18,9 +18,9 @@ Repeat notifications use the existing per-order delivery records. Consented Goog
 
 ## Campaigns on a saved cart
 
-After a shopper opts in on a tagged shop or listing page, store only the allowlisted campaign parameters with the cart on that browser for up to seven days. A later tagged visit with consent replaces the earlier campaign. An untagged return can reuse it only with consent. An unchecked checkout sends no measurement attribution. Explicitly unchecking, removing the final item or clearing a purchased cart clears the saved campaign. Browsers with storage blocked can still check out and use the current tagged URL.
+The public site asks once in Cookie settings and remembers choices for up to 180 days. Both cart and single-item checkout use this browser’s current preferences. Tagged shop visits can retain permitted campaign details for seven days. Analytics and Pinterest advertising choices are independent. Clearing the cart or withdrawing a previously enabled choice clears its saved campaign.
 
-On opt-in, the public grid sends a Pinterest PageVisit without item IDs. A product page sends only its own product ID, even if multiple items are in the cart. The cart and the single-item fallback share visit deduplication. Checkout conversions are still sent only by the paid webhook.
+The Pinterest tag measures the actual page being viewed. The grid has no product ID. Listings send only their own ID. Only the signed payment webhook sends a paid conversion, once per eligible platform and order. Stripe payment and email delivery remain independent of measurement.
 
 ## Payment page appearance
 

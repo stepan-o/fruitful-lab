@@ -1,3 +1,4 @@
+import { permitsDelivery } from "../../lib/shop/cookie-policy.mjs";
 import { approvedBatchPrices } from "./approved-batch-prices.mjs";
 import { orderFilesVersion, requireProduct } from "./catalog.mjs";
 import { ShopError, orderMode, orderToken, sha256 } from "./security.mjs";
@@ -123,7 +124,7 @@ async function sendDelivery(env, order, kind, mode, session) {
     return;
   }
   const attribution = JSON.parse(order.attribution_json);
-  if (attribution.consent !== true) return;
+  if (!permitsDelivery(attribution,kind,!live)) return;
   if (kind === "ga4") {
     const url = new URL(live ? "/mp/collect" : "/debug/mp/collect", "https://www.google-analytics.com");
     const tax = await purchaseTax(env, order, live, session);
@@ -140,6 +141,7 @@ async function sendDelivery(env, order, kind, mode, session) {
     url.searchParams.set("measurement_id", env.BLOOM_SHOP_GA_MEASUREMENT_ID);
     url.searchParams.set("api_secret", env.BLOOM_SHOP_GA_API_SECRET);
     const response = await providerFetch(url.toString(), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
+      consent: { ad_user_data:"DENIED", ad_personalization:"DENIED" },
       client_id: purchaseClientId(attribution.ga_client_id, order.id),
       ...(live ? { timestamp_micros: order.paid_at * 1_000_000 } : { validation_behavior: "ENFORCE_RECOMMENDATIONS" }),
       events: [{ name: "purchase", params: { transaction_id: order.id, currency: order.currency.toUpperCase(), value,
@@ -155,7 +157,7 @@ async function sendDelivery(env, order, kind, mode, session) {
     if (!Array.isArray(result.validationMessages) || result.validationMessages.length) throw new Error("Analytics validation failed");
     return;
   }
-  if (kind === "pinterest" && (!live || attribution.consent_version === "shop-google-pinterest-v2")) {
+  if (kind === "pinterest") {
     if (!/^\d+$/.test(env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID || "")) throw new Error("Invalid advertiser configuration");
     const response = await providerFetch(`https://api.pinterest.com/v5/ad_accounts/${env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID}/events${live ? "" : "?test=true"}`, {
       method: "POST", headers: { authorization: `Bearer ${env.BLOOM_SHOP_PINTEREST_TOKEN}`, "content-type": "application/json" },

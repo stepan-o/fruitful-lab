@@ -1,3 +1,4 @@
+import { saveChoices } from "@/lib/shop/cookies";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import ShopPage from "@/app/shop/page";
 import { generateStaticParams, generateMetadata } from "@/app/shop/[slug]/page";
@@ -17,6 +18,7 @@ const liveFlag = process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE;
 const reviewFlag = process.env.BLOOM_SHOP_LISTING_REVIEW;
 beforeEach(() => { window.history.replaceState(null, "", "/shop/dopamine-flower-print-set/"); });
 afterEach(() => {
+  document.cookie="bw_cookie_choices=; Path=/; Max-Age=0"; localStorage.removeItem("bw-shop-cart-campaign-v1");
   global.fetch = originalFetch;
   if (cartFlag === undefined) delete process.env.NEXT_PUBLIC_BLOOM_SHOP_CART; else process.env.NEXT_PUBLIC_BLOOM_SHOP_CART = cartFlag;
   if (releaseIds === undefined) delete process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS;
@@ -107,13 +109,12 @@ it("opens a paid checkout only in live mode with the approved files and optional
   global.fetch = fetchMock;
   render(<CheckoutButton productId="BW-030" mode="live" />);
   const button = await screen.findByRole("button", { name: "Buy digital download →" });
-  const consent = screen.getByRole("checkbox", { name: /Google Analytics/ });
-  expect(consent).not.toBeChecked();
-  fireEvent.click(consent);
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  saveChoices(true,true);
   fireEvent.click(button);
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("We couldn't open checkout."));
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
-    productId: "BW-030", measurementConsent: true, measurementVersion: "shop-google-pinterest-v2", attribution: { utm_source: "pinterest", epik: "pilot-click" },
+    productId: "BW-030", measurementVersion: "shop-cookies-v3", attribution: { utm_source: "pinterest", epik: "pilot-click" },
   });
 });
 
@@ -246,10 +247,10 @@ it.each(["BW-030", "BW-034"])("checks availability and starts checkout for %s wh
   render(<CheckoutButton productId={productId} />);
   const button = await screen.findByRole("button", { name: "Try test checkout →" });
   expect(fetchMock.mock.calls[0][0]).toBe(`/api/shop/availability?productId=${productId}`);
-  expect(screen.getByRole("checkbox")).not.toBeChecked();
+  expect(screen.queryByRole("checkbox")).toBeNull();
   fireEvent.click(button);
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Please try checkout again."));
-  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ productId, measurementConsent: false, attribution: {} });
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ productId, measurementVersion: "shop-cookies-v3", attribution: {} });
   expect(button).toBeEnabled();
 });
 
@@ -260,9 +261,9 @@ it("includes landing-page attribution only after an explicit opt-in", async () =
   global.fetch = fetchMock;
   render(<CheckoutButton productId="BW-030" />);
   await screen.findByRole("button", { name: "Try test checkout →" });
-  fireEvent.click(screen.getByRole("checkbox")); fireEvent.click(screen.getByRole("button"));
+  saveChoices(true,false); fireEvent.click(screen.getByRole("button"));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({ measurementConsent: true, attribution: { utm_source: "pinterest", gclid: "click123" } });
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({ measurementVersion: "shop-cookies-v3", attribution: { utm_source: "pinterest", gclid: "click123" } });
   expect(screen.getByText(/sample file/)).toBeInTheDocument();
 });
 

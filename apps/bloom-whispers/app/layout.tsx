@@ -1,22 +1,12 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Poppins } from "next/font/google";
+import "./site-fonts.css";
 import "./globals.css";
 import { DirectTracking } from "@/components/DirectTracking";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CANONICAL_URL, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
-const displaySerif = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
-});
-
-const bodySans = Poppins({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700", "800"],
-});
+const preloadedFonts = ["/assets/fonts/0484562807a97172-s.p.woff2", "/assets/fonts/7b89a4fd5e90ede0-s.p.woff2", "/assets/fonts/7db6c35d839a711c-s.p.woff2", "/assets/fonts/8888a3826f4a3af4-s.p.woff2", "/assets/fonts/b957ea75a84b6ea7-s.p.woff2", "/assets/fonts/eafabf029ad39a43-s.p.woff2"];
 
 export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_URL),
@@ -63,7 +53,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body className={`${displaySerif.variable} ${bodySans.variable}`}>
+      <head>{preloadedFonts.map(href=><link key={href} rel="preload" as="font" href={href} type="font/woff2" crossOrigin="anonymous" />)}</head>
+      <body>
         <DirectTracking />
         <SiteHeader />
         <main>{children}</main>

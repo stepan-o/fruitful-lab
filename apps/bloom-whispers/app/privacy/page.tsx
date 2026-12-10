@@ -58,9 +58,10 @@ export default function PrivacyPage() {
           <section id="purchase-measurement">
             <h2>Optional purchase measurement</h2>
             <p>
-              If you check the optional purchase measurement box, Pinterest can record the product page visit. Google Analytics and Pinterest receive the item,
+              If you check the optional purchase measurement box, Pinterest can record a shop or product page visit. Google Analytics and Pinterest receive the item,
               order ID, amount and currency after payment. We use campaign links and available click or session IDs
-              to understand which visits lead to orders. Pinterest may match a hashed version of your email address,
+              to understand which visits lead to orders. If you opt in with items in your cart, this browser can keep the latest campaign link details for up to seven days so a return visit can be credited. Unchecking the cart’s box or emptying your cart clears those saved details.
+              Pinterest may match a hashed version of your email address,
               along with browser information, to an ad interaction. Your private download link is never included.
               You can leave the box unchecked and still buy and download your art.
             </p>

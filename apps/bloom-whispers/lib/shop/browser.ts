@@ -1,8 +1,8 @@
 import { campaignQuery } from "./campaign.mjs";
 
-export function checkoutAttribution(consent: boolean) {
+export function checkoutAttribution(consent: boolean, search = window.location.search) {
   if (!consent) return {};
-  const params = new URLSearchParams(campaignQuery(window.location.search));
+  const params = new URLSearchParams(campaignQuery(search));
   const result: Record<string, string> = Object.fromEntries(params);
   const cookies = Object.fromEntries(document.cookie.split(";").map(item => {
     const [key, ...value] = item.trim().split("="); return [key, value.join("=")];

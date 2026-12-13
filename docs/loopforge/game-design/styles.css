@@ -11,9 +11,28 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{body{background:white;color:#161a17;font-size:11pt;--muted:#343d35;--text:#161a17;--gold:#544020;--line:#aaa;--bg:white;--cyan:#164f44}.masthead,.sidebar,.hero-image,.choice-row,.people-picker,.phase-strip,.footer,.link-button{display:none!important}.shell,.record{padding:0;max-width:none}.layout,.hero,.phase-detail,.trajectory-head,.person{display:block}.panel[hidden]{display:block!important}.panel{break-before:page}.hero{padding:0 0 20px}.section-head{padding-top:0}figure{max-width:380px;break-inside:avoid}.subsurface,.consequence-grid{background:none;padding:12px 0}h2,h3,h4{break-after:avoid}p,li{orphans:3;widows:3}a{color:inherit}.record a[href]{text-decoration:none}}
 
-/* Conceptual BDI comparison, without simulating unfinished game rules. */
-.horizon-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 28px}.horizon-time{display:block;font:32px/1.1 var(--serif);color:var(--gold);margin-bottom:12px}.horizon-picker .choice{min-height:130px}.horizon-picker b{font-size:13px;line-height:1.5}.loop-detail .quote{font-size:25px;margin:10px 0 20px}.loop-detail .definition dd,.mechanic-detail .definition dd{font-size:14px}.loop-detail dl{margin:0}.loop-detail>.inheritance{margin-top:10px}.layer-list{display:grid;grid-template-columns:1fr 1fr;gap:24px}.layer-list article{border-top:1px solid var(--line);padding-top:18px}.layer-list h4{color:var(--cyan)}.complexity-axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:24px 0}.complexity-axes article{border-top:1px solid var(--cyan);padding-top:17px}.complexity-axes h4{color:var(--cyan)}.complexity-axes p{font-size:14px;color:var(--muted)}.mechanic-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:25px 0}.mechanic-picker .choice{font-size:12px;line-height:1.5;min-height:68px;padding:10px 12px}.mechanic-detail{border-top:1px solid var(--line);padding-top:25px}.mechanic-detail .two-col{margin-top:22px}.mechanic-detail dl{margin-top:8px}.document-links{font-size:13px;margin:8px 0 24px}
-@media(max-width:600px){.horizon-picker{gap:6px}.horizon-picker .choice{padding:12px 9px;min-height:145px}.horizon-time{font-size:26px}.horizon-picker b{font-size:12px}.complexity-axes,.layer-list{grid-template-columns:1fr}.mechanic-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.mechanic-picker .choice{min-height:80px;padding:10px}.loop-detail .two-col{gap:0}.document-links{line-height:1.9}}
+/* Attention horizons and mechanics reading panels. */
+.horizon-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 12px}
+.horizon-picker .choice{min-height:78px;padding:10px 12px}
+.horizon-time{display:block;font:24px/1.1 var(--serif);color:var(--gold);margin-bottom:5px}
+.horizon-picker b{font-size:13px;line-height:1.4}
+.loop-detail dl{margin:0}
+.loop-detail .definition dd,.mechanic-detail .definition dd{font-size:14px}
+#loop-detail .loop-detail dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#loop-detail .definition{padding:9px 0}
+.loop-pair.fork-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.loop-pair .fork-option{min-width:0;margin:0;padding:14px}
+.loop-pair h4{margin-top:0}
+.loop-pair p:last-child{margin-bottom:0}
+.loop-boundary{margin:18px 0}
+.loop-calibration{width:100%;border-collapse:collapse;font-size:13px}
+.loop-calibration caption{text-align:left;margin-bottom:6px}
+.loop-calibration th,.loop-calibration td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+.loop-calibration td{text-align:center}
+@media(max-width:760px){.horizon-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.horizon-picker .choice{min-height:65px}.horizon-time{font-size:21px}#loop-detail .loop-detail dl,.loop-pair.fork-list{grid-template-columns:1fr;gap:6px}}
+.layer-list{display:grid;grid-template-columns:1fr 1fr;gap:24px}.layer-list article{border-top:1px solid var(--line);padding-top:18px}.layer-list h4{color:var(--cyan)}.complexity-axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:24px 0}.complexity-axes article{border-top:1px solid var(--cyan);padding-top:17px}.complexity-axes h4{color:var(--cyan)}.complexity-axes p{font-size:14px;color:var(--muted)}.mechanic-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:25px 0}.mechanic-picker .choice{font-size:12px;line-height:1.5;min-height:68px;padding:10px 12px}.mechanic-detail{border-top:1px solid var(--line);padding-top:25px}.mechanic-detail .two-col{margin-top:22px}.mechanic-detail dl{margin-top:8px}.document-links{font-size:13px;margin:8px 0 24px}
+@media(max-width:600px){.complexity-axes,.layer-list{grid-template-columns:1fr}.mechanic-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.mechanic-picker .choice{min-height:80px;padding:10px}.document-links{line-height:1.9}}
 .bdi-triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:28px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0}.bdi-triad h3{font-size:22px;line-height:1.2;margin:10px 0}.bdi-triad p{font-size:14px}.bdi-case{padding:22px 0}.bdi-case .quote{font-size:20px}.bdi-trace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.bdi-trace>div{padding:18px 18px 18px 0;border-top:1px solid var(--line)}.bdi-trace h4{margin:8px 0;color:var(--cyan)}.bdi-trace p{font-size:14px}
 @media(max-width:760px){.bdi-triad{grid-template-columns:1fr;gap:12px}.bdi-triad article+article{border-top:1px solid var(--line);padding-top:18px}.bdi-trace{grid-template-columns:1fr}.bdi-trace>div{padding-right:0}}
 

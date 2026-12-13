@@ -559,6 +559,8 @@ Conditional situations, not seven compulsory missions. No scenario below is clai
 
 *Generated from game-design/core-loop-study.json and core-loop-media.v1.json.*
 
+Historical comparative research. [Open the current Core loops and sessions](/stepanoskin/loopforge/design#loops).
+
 ## What makes me want another turn?
 
 A useful core loop describes a recurring player decision, its consequence, and the reason to act again. The reward might be mastery, a working machine, a discovery, or a world that answers back. Loopforge needs the satisfaction of making a factory—and a way of leading—your own.
@@ -2326,13 +2328,17 @@ Play the complete loop with the live 3D view absent. Ask whether adviser choice 
 
 ## Attention horizons
 
-**1 second.** Is this working as I intended?
+**1 second.** Where is work getting stuck?
 
-**1 minute.** Whose judgment will I back today, and what did it cost?
+**~30 seconds.** Did the intervention reach the line?
 
-**30 minutes.** What kind of factory did my successful decisions create?
+**~5 minutes.** What did this posting get done by the bell?
 
-One second is immediate feedback. One minute is the routine cycle of review, advice, approval, operation and allocation. Heavier days target two to three minutes; reading has no deadline. Thirty minutes spans several days and delivery cycles. Building is removed.
+**7 shifts.** How much can we deliver and what can we keep?
+
+Read the floor, make a call and watch the next tray. The picker shows proposed timings for testing player attention.
+
+The deployed campaign uses guided staffing orders under STILETTO, station clearances under LIMEN and rack-based quota credit. The truck, intercom and press-count rules below are proposals for ENGINE integration.
 
 [Core loops and sessions](GAME_DESIGN.md#core-loops-and-sessions)
 

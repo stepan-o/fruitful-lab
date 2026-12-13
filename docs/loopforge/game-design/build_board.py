@@ -225,32 +225,94 @@ shifts = shifts_intro + shifts_links + (
 )
 
 lp=d['loops'];ui=d['uiDesign']
-def loop_scale(s):
-    return '<article class="loop-detail"><span class="kicker">'+e(s['time'])+'</span><h3>'+e(s['name'])+'</h3><blockquote class="quote">'+e(s['question'])+'</blockquote>'+defs([('Player activity',s['player']),('World activity',s['system']),('Feedback',s['feedback']),('Payoff',s['reward']),('Carried outward',s['carry']),('Example',s['example']),('Design trap',s['failure'])])+'</article>'
+def horizon_rows(scale):
+    return [('Action', scale['player']), ('Visible consequence', scale['feedback']), ('Carryover', scale['carry'])]
+
+def loop_scale(scale, interactive):
+    name = e(scale['name'])
+    ident = e(scale['id'])
+    attrs = (f' id="horizon-{ident}" data-horizon-detail="{ident}"'
+             + (' hidden' if ident != 'second' else '')) if interactive else ''
+    title = f'<h3>{e(scale["time"])} · {name}</h3>' if not interactive else ''
+    return f'<article class="loop-detail"{attrs}>{title}{defs(horizon_rows(scale))}</article>'
+
+def loop_links():
+    return '<p class="document-links">' + ' · '.join(
+        f'<a href="{e(url)}">{e(label)}</a>' for label, url in lp['links']) + '</p>'
+
+def calibration_table(calibration):
+    cells = ''.join(f'<th scope="col">{e(col)}</th>' for col in calibration['columns'])
+    rows = ''.join(f'<tr><th scope="row">{e(policy)}</th>'
+                   + ''.join(f'<td>{value}</td>' for value in values) + '</tr>'
+                   for policy, *values in calibration['rows'])
+    return (f'<table class="loop-calibration"><caption>{e(calibration["caption"])}</caption>'
+            f'<thead><tr>{cells}</tr></thead><tbody>{rows}</tbody></table>')
+
+def current_loops(interactive=True):
+    content = (f'<header class="section-head"><h2>{e(lp["title"])}</h2>{p(lp["intro"])}'
+               f'<p class="small">{e(lp["status"])}</p></header>')
+    if interactive:
+        picker = ''.join(
+            f'<button type="button" class="choice" data-horizon="{e(s["id"])}" aria-controls="loop-detail"'
+            f' aria-pressed="{str(s["id"] == "second").lower()}">'
+            f'<span class="horizon-time">{e(s["time"])}</span><b>{e(s["name"])}</b></button>'
+            for s in lp['scales'])
+        content += f'<div class="horizon-picker" role="group" aria-label="Explore attention horizons">{picker}</div>'
+    cards = ''.join(loop_scale(s, interactive) for s in lp['scales'])
+    content += f'<div id="loop-detail">{cards}</div>' if interactive else cards
+    content += '<h3>The next tray, in the same wide shot</h3><div class="fork-list loop-pair">'
+    content += ''.join(f'<article class="fork-option"><h4>{e(label)}</h4>{p(body)}</article>'
+                       for label, body in lp['wideShot']) + '</div>'
+    content += f'<p class="loop-boundary">{e(lp["boundary"])}</p>'
+    content += '<h3>Day 2 postings</h3><div class="fork-list loop-pair">'
+    for posting in lp['postings']:
+        rows = posting['details']
+        extra = defs(rows)
+        if 'call' in posting:
+            extra = defs(rows[:1]) + f'<blockquote>{p(posting["call"])}</blockquote>' + defs(posting['replies']) + defs(rows[1:])
+        content += (f'<article class="fork-option"><h4>{e(posting["title"])}</h4>'
+                    f'<p><strong>{e(posting["rooms"])}</strong></p>{p(posting["summary"])}'
+                    + detail('How this posting plays', extra) + '</article>')
+    content += '</div>'
+    for note in lp['notes']:
+        content += detail(note['title'], defs(note['fields']))
+    cal = lp['calibration']
+    content += detail(cal['title'], p(cal['intro']) + calibration_table(cal)
+                      + ul(cal['comparison']) + p(cal['matchedCheck']) + p(cal['limits']) + p(cal['test']))
+    content += detail('Reading and playtest checks', p('Tynan Sylvester, Designing Games. Page references verified by the commissioning specialist.') + defs(lp['reading']))
+    return content + loop_links()
+
 def mechanic(m):
     return '<article class="mechanic-detail"><span class="status">'+e(m['stage'])+'</span><h3>'+e(m['name'])+'</h3>'+defs([('Player perceives',m['see']),('Player can influence',m['do']),('Engine resolves',m['engine']),('History carried forward',m['carry']),('Interface demand',m['uiCost'])])+'</article>'
-loops=heading('Core loop and session design',lp['title'],lp['intro'])+status(lp['status'])
-loops+='<div class="horizon-picker" role="group" aria-label="Explore attention horizons">'+''.join('<button class="choice" data-horizon="'+s['id']+'" aria-pressed="'+str(i==1).lower()+'"><span class="horizon-time">'+e(s['time'])+'</span><b>'+e(s['name'])+'</b></button>' for i,s in enumerate(lp['scales']))+'</div><div id="loop-detail"></div>'
-loops+='<div class="callout">'+e(lp['boundary'])+'</div>'
-loops+=detail('The shared decision cycle',defs(lp['cycle']))
-loops+='<div class="section-divider"></div><h3>'+e(daily['title'])+'</h3>'+status(daily['status'])+flow_cards(daily['flow'],'shift-flow')+'<div class="inheritance"><span class="kicker">Agreed daily cadence</span>'+p(daily['cadence'])+'</div>'+p(lp['shift']['density'])
-loops+=detail('Interfaces and their jobs',table(daily['interfaces']))
-loops+=detail('Requirements for a satisfying short day',ul(daily['requirements']))
-loops+=detail('What exists and what the next pass must prove',table(daily['gaps'])+ul(daily['checks'])+p(daily['boundary']))
-loops+='<h3>Part 01 sets the requirements for this loop</h3>'+status(daily['partOne']['status'])+p(daily['partOne']['principle'])+p(daily['partOne']['target'])+flow_cards(daily['partOne']['days'],'shift-flow')
-loops+=detail('Readiness, weekly quota and required interface delivery',p(daily['partOne']['gate'])+p(daily['partOne']['week'])+table(daily['partOne']['mustDeliver'])+p(daily['partOne']['test'])+p(daily['partOne']['boundary']))
-loops+=detail('The player’s recurring levers',table(lp['controls']))
-loops+=detail('Six connected layers','<div class="layer-list">'+''.join('<article><h4>'+e(name)+'</h4><p><strong>'+e(question)+'</strong></p>'+p(body)+p(reveal)+'</article>' for name,question,body,reveal in lp['layers'])+'</div>'+p(lp['coupling']))
-loops+=detail('Feedback loops that produce the pressure',table(lp['feedbacks']))
+history=lp['historical']
+historical_loops=heading('Earlier Systems proposal',history['title'],history['intro'])+p(history['boundary'])
+historical_loops+=detail('The shared decision cycle',defs(history['cycle']))
+historical_loops+=detail('Earlier attention scales',''.join(
+    f'<h4>{e(s["time"])} · {e(s["name"])}</h4>'+p(s['question'])+
+    defs([('Player activity',s['player']),('World activity',s['system']),('Feedback',s['feedback']),
+          ('Payoff',s['reward']),('Carried outward',s['carry']),('Example',s['example']),
+          ('Design trap',s['failure'])]) for s in history['scales']))
+historical_loops+='<div class="section-divider"></div><h3>'+e(daily['title'])+'</h3>'+status(daily['status'])+flow_cards(daily['flow'],'shift-flow')+'<div class="inheritance"><span class="kicker">Agreed daily cadence</span>'+p(daily['cadence'])+'</div>'+p(lp['shift']['density'])
+historical_loops+=detail('Interfaces and their jobs',table(daily['interfaces']))
+historical_loops+=detail('Requirements for a satisfying short day',ul(daily['requirements']))
+historical_loops+=detail('What exists and what the next pass must prove',table(daily['gaps'])+ul(daily['checks'])+p(daily['boundary']))
+historical_loops+='<h3>Part 01 sets the requirements for this loop</h3>'+status(daily['partOne']['status'])+p(daily['partOne']['principle'])+p(daily['partOne']['target'])+flow_cards(daily['partOne']['days'],'shift-flow')
+historical_loops+=detail('Readiness, weekly quota and required interface delivery',p(daily['partOne']['gate'])+p(daily['partOne']['week'])+table(daily['partOne']['mustDeliver'])+p(daily['partOne']['test'])+p(daily['partOne']['boundary']))
+historical_loops+=detail('The player’s recurring levers',table(lp['controls']))
+historical_loops+=detail('Six connected layers','<div class="layer-list">'+''.join('<article><h4>'+e(name)+'</h4><p><strong>'+e(question)+'</strong></p>'+p(body)+p(reveal)+'</article>' for name,question,body,reveal in lp['layers'])+'</div>'+p(lp['coupling']))
+historical_loops+=detail('Feedback loops that produce the pressure',table(lp['feedbacks']))
 op=lp['opening']
-loops+='<div class="section-divider"></div><h3>'+e(op['title'])+'</h3>'+p(op['note'])+defs(op['beats'])
-loops+='<div class="fork-list">'+''.join('<article class="fork-option"><span class="kicker">'+e(b0['short'])+'</span><h3>'+e(b0['name'])+'</h3>'+defs([('Choice',b0['choice']),('Gain',b0['gain']),('Cost',b0['cost']),('Later echo',b0['echo']),('Design check',b0['test'])])+'</article>' for b0 in op['branches'])+'</div>'
-loops+=detail('The whole day shares a minute',p('Illustrative pacing budget; not a forced countdown. Heavier days, weekly calls and introductions can use two to three minutes in total.')+table(lp['shift']['dayBudget'])+'<p><a href="ONE_MINUTE_LOOP.md">Read the flow, interface inventory and implementation gaps →</a></p>')
-loops+=detail('How later Act 1 sessions deepen the same loop',table(lp['laterSessions']))
-loops+=detail('Where the model contributes',p(lp['llm']))
-loops+=detail('Avoiding busywork and disconnected drama',ul(lp['guardrails']))
-loops+=detail('What to test before increasing scope',ul(lp['tests']))
-loops+='<button class="link-button" data-panel="ui-mechanics">Connect each mechanic to its UI and engine →</button>'
+historical_loops+='<div class="section-divider"></div><h3>'+e(op['title'])+'</h3>'+p(op['note'])+defs(op['beats'])
+historical_loops+='<div class="fork-list">'+''.join('<article class="fork-option"><span class="kicker">'+e(b0['short'])+'</span><h3>'+e(b0['name'])+'</h3>'+defs([('Choice',b0['choice']),('Gain',b0['gain']),('Cost',b0['cost']),('Later echo',b0['echo']),('Design check',b0['test'])])+'</article>' for b0 in op['branches'])+'</div>'
+historical_loops+=detail('The whole day shares a minute',p('Illustrative pacing budget; not a forced countdown. Heavier days, weekly calls and introductions can use two to three minutes in total.')+table(lp['shift']['dayBudget'])+'<p><a href="ONE_MINUTE_LOOP.md">Read the flow, interface inventory and implementation gaps →</a></p>')
+historical_loops+=detail('How later Act 1 sessions deepen the same loop',table(lp['laterSessions']))
+historical_loops+=detail('Where the model contributes',p(lp['llm']))
+historical_loops+=detail('Avoiding busywork and disconnected drama',ul(lp['guardrails']))
+historical_loops+=detail('What to test before increasing scope',ul(lp['tests']))
+historical_loops+='<button class="link-button" data-panel="ui-mechanics">Connect each mechanic to its UI and engine →</button>'
+
+historical_loops=detail('Historical proposal · the one-minute day', historical_loops)
+loops=current_loops()+historical_loops
 
 ui_html=heading('The player and the underlying world',ui['title'],ui['intro'])+status(ui['status'])
 ui_html+='<div class="callout">'+e(daily['cadence'])+'</div>'+detail('Daily-loop requirements',ul(daily['requirements']))
@@ -270,7 +332,7 @@ ui_html+=detail('Progression along independent axes',table(ui['progression']))
 ui_html+=detail('The first playable slice must prove this',ul(ui['slice']))
 ui_html+=detail('Legacy UI documents and what changes',p(ui['legacy'])+'<p><a href="sources/legacy-ux.md" target="_blank" rel="noopener">Original UX specification ↗</a> · <a href="sources/legacy-ui.md" target="_blank" rel="noopener">Original Director Console UI specification ↗</a></p>')
 ui_html+=detail('Decisions still open',ul(ui['open']))
-ui_html+='<button class="link-button" data-panel="loops">Return to the second, minute and session loops →</button>'
+ui_html+='<button class="link-button" data-panel="loops">Current attention horizons →</button>'
 
 f=d['factory']
 factory=heading('Production and population','One chain, several kinds of consequence',f['intro'])
@@ -359,12 +421,11 @@ ui_html+=for_panel_link
 
 loop_study_link='<button class="link-button" data-panel="loop-study">Core loop patterns, visual references and arc feedback →</button>'
 desires+=loop_study_link
-loops+=loop_study_link
 engine+=loop_study_link
 ui_html+=loop_study_link
 arc+=loop_study_link
 conveyor_link='<button class="link-button" data-panel="conveyor">Conveyor mini-game: spatial production, machinery and policies →</button>'
-loops+=conveyor_link
+loops+='<button class="link-button" data-panel="conveyor">Earlier Conveyor mini-game study →</button>'
 experience+=conveyor_link
 engine+=conveyor_link
 ui_html+=conveyor_link
@@ -449,7 +510,7 @@ pixel_art_plan = (
     f'<h3>{e(plan_title.removeprefix("Loopforge | "))}</h3>{plan_body}</div>'
 )
 
-panels=[('player-desires','Player desires & scenarios',desires),('day-one-intro',intro_title,intro),('floor-layout',floor_title,floor_panel),('engine-boundary','Engine boundary',engine),('floor-scale','Factory floor: scale & feel',floor_scale),('2d-shifts','2D Shifts',shifts),('pixel-art-plan','Pixel-art production plan',pixel_art_plan),('narrative-cast','The cast',cast),('writing-style',writing_style_title,writing_style),('dramaturgy','Character dramaturgy and narrative design',dramaturgy),('dialogue-engine','Dialogue Engine',dialogue_engine),('music-engine','Music engine',build_music(ROOT, OUT)),('forge-study','Forge UI study',FORGE_PANEL),('supervisor-rooms','Supervisor × room',supervisor_panel),('agents','Agents: character & motion',agent_direction),('loop-study','Core loop study',loop_study),('conveyor','Conveyor mini-game',conveyor),('first-turn','First turn: prebuilt factory',first_turn),('model-briefs','Model briefs',render_model_briefs()),('arc','Long arc',arc),('loops','Core loops and sessions',loops),('trajectories','Player trajectories',routes),('commitments','Act 1 forks',commit),('people','Supervisors and reports',people),('stress','Stress and rumours',stress),('bdi','BDI and agency',bdi),('episodes','Episode arcs and traces',episodes),('experience','Player experience',experience),('producer-console','Producer console',producer_review),('ui-styles','UI style studies',style_review),('focused-console','Focused console',focused_console),('interface-hierarchy','Interface hierarchy',render_cinematic_console()),('themes-assets','Themes & assets',theme_system),('ui-structure','UI structure',structure),('ui-mechanics','UI and mechanics',ui_html),('sound-library','Sound library',sounds),('factory','Production and workers',factory),('foundations','Principles and sources',foundations),('decisions','Open decisions',decisions)]
+panels=[('player-desires','Player desires & scenarios',desires),('day-one-intro',intro_title,intro),('floor-layout',floor_title,floor_panel),('loops','Core loops and sessions',loops),('engine-boundary','Engine boundary',engine),('floor-scale','Factory floor: scale & feel',floor_scale),('2d-shifts','2D Shifts',shifts),('pixel-art-plan','Pixel-art production plan',pixel_art_plan),('narrative-cast','The cast',cast),('writing-style',writing_style_title,writing_style),('dramaturgy','Character dramaturgy and narrative design',dramaturgy),('dialogue-engine','Dialogue Engine',dialogue_engine),('music-engine','Music engine',build_music(ROOT, OUT)),('forge-study','Forge UI study',FORGE_PANEL),('supervisor-rooms','Supervisor × room',supervisor_panel),('agents','Agents: character & motion',agent_direction),('loop-study','Core loop study',loop_study),('conveyor','Conveyor mini-game',conveyor),('first-turn','First turn: prebuilt factory',first_turn),('model-briefs','Model briefs',render_model_briefs()),('arc','Long arc',arc),('trajectories','Player trajectories',routes),('commitments','Act 1 forks',commit),('people','Supervisors and reports',people),('stress','Stress and rumours',stress),('bdi','BDI and agency',bdi),('episodes','Episode arcs and traces',episodes),('experience','Player experience',experience),('producer-console','Producer console',producer_review),('ui-styles','UI style studies',style_review),('focused-console','Focused console',focused_console),('interface-hierarchy','Interface hierarchy',render_cinematic_console()),('themes-assets','Themes & assets',theme_system),('ui-structure','UI structure',structure),('ui-mechanics','UI and mechanics',ui_html),('sound-library','Sound library',sounds),('factory','Production and workers',factory),('foundations','Principles and sources',foundations),('decisions','Open decisions',decisions)]
 studio_panel, studio_css = build_studio(ROOT.parent, OUT)
 panels.insert(0, ('studio', 'Studio briefs', studio_panel))
 panels.insert(0, ('ai-lab', 'Loopforge AI Lab', AI_LAB_PANEL))
@@ -510,7 +571,7 @@ episodes_full=episodes_full[:start]+episodes_full[end:]
 def remove_picker(body,cls):
     start=body.index('<div class="'+cls+'"');end=body.index('</div>',start)+6
     return body[:start]+body[end:]
-loops_full=remove_picker(loops.replace('<div id="loop-detail"></div>',''.join(loop_scale(s) for s in lp['scales'])),'horizon-picker')
+loops_full=current_loops(interactive=False)+historical_loops
 ui_full=remove_picker(ui_html.replace('<div id="mechanic-detail"></div>',''.join(mechanic(m) for m in ui['mechanics'])),'mechanic-picker')
 structure_full=remove_picker(structure,'screen-picker').replace(' hidden>','>')
 full+='<section>'+loops_full+'</section><section>'+stress_full+'</section><section>'+bdi_full+'</section><section>'+episodes_full+'</section><section>'+experience+'</section><section>'+structure_full+'</section><section>'+ui_full+'</section><section>'+engine+'</section><section>'+factory+'</section><section>'+foundations+'</section><section>'+decisions+'</section></main></body></html>'
@@ -519,7 +580,7 @@ full=full.replace('<details>','<details open>')
 full=re.sub(r'<button class="link-button" data-panel="([^"]+)">(.*?)</button>', r'<a class="link-button" href="index.html#\1">\2</a>', full)
 full=full.replace('</main>','<section>'+sounds+'</section><section>'+style_review+'</section><section>'+producer_review+'</section><section>'+focused_console+'</section><section>'+theme_system+'</section></main>').replace('</body>',sound_script+style_script+producer_script+'</body>')
 (OUT/'full-record.html').write_text(full.replace('</head>', intro_css+cast_css+'</head>'))
-ui_record=head.replace('<title>Loopforge — Game design</title>','<title>Loopforge — UI design</title>')+'<main class="record"><a href="index.html#ui-mechanics">← Interactive UI and mechanics board</a><header class="hero" style="display:block"><span class="kicker">Design direction · 8 October 2026</span><h1>Loopforge UI design</h1>'+p('Four integrated console skins are implemented: Foundry desk, Broadcast control, Dispatch office and Obedience organ. Only those four appear in Settings; the old six studies remain historical and their focused-screen materials remain internal. Start at the console, Answer leadership, Acknowledge quota, then Choose adviser. Hardware uses registered CSS fragments cropped from clean plates, not separate alpha handsets. Local visual and full-flow checks passed; the hosted first shift was also completed. All four dedicated portrait plates are generated, catalogued and implemented. Owner review remains pending. Adaptive wide, portrait, small/short and compact-landscape modes preserve the selected camera, run and pending decision through resize. That describes the implemented baseline. The 9 October conveyor proposal makes a common cinematic 3D factory the operating surface of the next prototype, with spatial machinery and room puzzles. Existing focused decision interfaces remain; the new room simulation is not implemented by this study.')+'</header>'+early_rules+structure_full+ui_full+advice_full+'<p><a href="index.html#ui-styles">View the historical six material studies →</a></p><section><h2>Delivery scope</h2>'+table(d['experience']['scope'])+'</section><section>'+day1_visual+'</section><section><h2>Approved shift rhythm</h2>'+table(d['experience']['rhythm'])+'</section><section><h2>Attention horizons</h2>'+table([(s['time'],s['question']) for s in lp['scales']])+p(lp['boundary'])+'<a href="index.html#loops">Inspect the core loops and session design →</a></section><section><h2>Mobile and art</h2>'+p(d['experience']['mobile'])+table(d['experience']['art'])+'</section></main></body></html>'
+ui_record=head.replace('<title>Loopforge — Game design</title>','<title>Loopforge — UI design</title>')+'<main class="record"><a href="index.html#ui-mechanics">← Interactive UI and mechanics board</a><header class="hero" style="display:block"><span class="kicker">Design direction · 8 October 2026</span><h1>Loopforge UI design</h1>'+p('Four integrated console skins are implemented: Foundry desk, Broadcast control, Dispatch office and Obedience organ. Only those four appear in Settings; the old six studies remain historical and their focused-screen materials remain internal. Start at the console, Answer leadership, Acknowledge quota, then Choose adviser. Hardware uses registered CSS fragments cropped from clean plates, not separate alpha handsets. Local visual and full-flow checks passed; the hosted first shift was also completed. All four dedicated portrait plates are generated, catalogued and implemented. Owner review remains pending. Adaptive wide, portrait, small/short and compact-landscape modes preserve the selected camera, run and pending decision through resize. That describes the implemented baseline. The 9 October conveyor proposal makes a common cinematic 3D factory the operating surface of the next prototype, with spatial machinery and room puzzles. Existing focused decision interfaces remain; the new room simulation is not implemented by this study.')+'</header>'+early_rules+structure_full+ui_full+advice_full+'<p><a href="index.html#ui-styles">View the historical six material studies →</a></p><section><h2>Delivery scope</h2>'+table(d['experience']['scope'])+'</section><section>'+day1_visual+'</section><section><h2>Approved shift rhythm</h2>'+table(d['experience']['rhythm'])+'</section><section><h2>Attention horizons</h2>'+table([(s['time'],s['question']) for s in lp['scales']])+p(lp['intro'])+p(lp['boundary'])+'<a href="index.html#loops">Inspect the core loops and session design →</a></section><section><h2>Mobile and art</h2>'+p(d['experience']['mobile'])+table(d['experience']['art'])+'</section></main></body></html>'
 ui_record=ui_record.replace('</main>', '<section id="dramaturgy">'+dramaturgy+'</section><section>'+first_turn+'</section><section id="agents">'+agent_direction+'</section><section id="floor-scale">'+floor_scale+'</section><section>'+webview_links+'</section><section>'+loop_study_full+'</section><section>'+conveyor_full+'</section><section>'+desires+'</section><section>'+producer_review+'</section><section>'+focused_console+'</section><section>'+theme_system+'</section></main>')
 ui_record=ui_record.replace('<details>','<details open>')
 ui_record=re.sub(r'<button class="link-button" data-panel="([^"]+)">(.*?)</button>',r'<a class="link-button" href="index.html#\1">\2</a>',ui_record)
@@ -535,16 +596,37 @@ def fields(items):
     for k,v in items:mp('**'+k+'.** '+v)
 mh('World and story grounding')
 for x in d['world']:mh(x['title'],3);mp(x['text'])
-mh('Core loops and sessions');mp(lp['intro']);mp('*'+lp['status']+'*');mp(lp['boundary']);fields(lp['cycle'])
+mh(lp['title']);mp(lp['status']);mp(lp['intro']);mp(lp['boundary'])
 for s in lp['scales']:
-    mh(s['time']+' · '+s['name'],3);mp(s['question']);fields([('Player activity',s['player']),('World activity',s['system']),('Feedback',s['feedback']),('Payoff',s['reward']),('Carried outward',s['carry']),('Example',s['example']),('Design trap',s['failure'])])
-mh(daily['title'],3);mp(daily['status']);mp(daily['cadence']);fields(daily['flow']);fields(daily['interfaces']);mh('Daily-loop requirements',3);ml(daily['requirements']);mh('Part 01: when the third room should enter',3);mp(daily['partOne']['status']);mp(daily['partOne']['principle']);mp(daily['partOne']['target']);fields(daily['partOne']['days']);mp(daily['partOne']['gate']);mp(daily['partOne']['week']);fields(daily['partOne']['mustDeliver']);mp(daily['partOne']['test']);mp(daily['partOne']['boundary']);mh('Current implementation and remaining work',3);fields(daily['gaps']);mp(daily['boundary']);mh('Illustrative seconds budget',3);fields(lp['shift']['dayBudget']);mp('Proposed split for testing, not an agreed timer.');
-mh('The shift inside the session',3);mp(lp['shift']['intro']);fields(lp['shift']['beats']);mp(lp['shift']['target']);mp(lp['shift']['density']);mh('Recurring levers',3);fields(lp['controls'])
-mh('Connected layers',3)
-for name,question,body,reveal in lp['layers']:mh(name,4);mp(question);mp(body);mp(reveal)
-mp(lp['coupling']);mh('Feedback loops',3);fields(lp['feedbacks']);mh(op['title'],3);mp(op['note']);fields(op['beats'])
-for b0 in op['branches']:mh(b0['name'],4);fields([('Choice',b0['choice']),('Gain',b0['gain']),('Cost',b0['cost']),('Later echo',b0['echo']),('Design check',b0['test'])])
-mh('Later Act 1 sessions',3);fields(lp['laterSessions']);mp(lp['llm']);mh('Guardrails',3);ml(lp['guardrails']);mh('Session tests',3);ml(lp['tests'])
+    mh(s['time']+' · '+s['name'],3);mp(s['question']);fields(horizon_rows(s))
+mh('The next tray, in the same wide shot',3);fields(lp['wideShot'])
+mh('Day 2 postings',3)
+for posting in lp['postings']:
+    mh(posting['title'],4);mp(posting['rooms']);mp(posting['summary']);fields(posting['details'])
+    if 'call' in posting:
+        mp('> '+posting['call']);fields(posting['replies'])
+for note in lp['notes']:
+    mh(note['title'],3);fields(note['fields'])
+cal=lp['calibration']
+mh(cal['title'],3);mp(cal['intro']);mp(cal['caption'])
+mp('\n'.join('| '+' | '.join(map(str, row))+' |' for row in
+    [cal['columns'], ['---','---:','---:','---:'], *cal['rows']]))
+ml(cal['comparison']);mp(cal['matchedCheck']);mp(cal['limits']);mp(cal['test'])
+mh('Reading and playtest checks',3)
+mp('Tynan Sylvester, *Designing Games*. Page references verified by the commissioning specialist.')
+fields(lp['reading'])
+mp(' · '.join(f'[{label}]({url})' for label,url in lp['links']))
+mh('Historical proposal · the one-minute day',3)
+mp(history['intro']);mp('*'+history['status']+'*');mp(history['boundary']);fields(history['cycle'])
+for s in history['scales']:
+    mh(s['time']+' · '+s['name'],4);mp(s['question']);fields([('Player activity',s['player']),('World activity',s['system']),('Feedback',s['feedback']),('Payoff',s['reward']),('Carried outward',s['carry']),('Example',s['example']),('Design trap',s['failure'])])
+mh(daily['title'],4);mp(daily['status']);mp(daily['cadence']);fields(daily['flow']);fields(daily['interfaces']);mh('Daily-loop requirements',4);ml(daily['requirements']);mh('Part 01: when the third room should enter',4);mp(daily['partOne']['status']);mp(daily['partOne']['principle']);mp(daily['partOne']['target']);fields(daily['partOne']['days']);mp(daily['partOne']['gate']);mp(daily['partOne']['week']);fields(daily['partOne']['mustDeliver']);mp(daily['partOne']['test']);mp(daily['partOne']['boundary']);mh('Current implementation and remaining work',4);fields(daily['gaps']);mp(daily['boundary']);mh('Illustrative seconds budget',4);fields(lp['shift']['dayBudget']);mp('Proposed split for testing, not an agreed timer.');
+mh('The shift inside the session',4);mp(lp['shift']['intro']);fields(lp['shift']['beats']);mp(lp['shift']['target']);mp(lp['shift']['density']);mh('Recurring levers',4);fields(lp['controls'])
+mh('Connected layers',4)
+for name,question,body,reveal in lp['layers']:mh(name,5);mp(question);mp(body);mp(reveal)
+mp(lp['coupling']);mh('Feedback loops',4);fields(lp['feedbacks']);mh(op['title'],4);mp(op['note']);fields(op['beats'])
+for b0 in op['branches']:mh(b0['name'],5);fields([('Choice',b0['choice']),('Gain',b0['gain']),('Cost',b0['cost']),('Later echo',b0['echo']),('Design check',b0['test'])])
+mh('Later Act 1 sessions',4);fields(lp['laterSessions']);mp(lp['llm']);mh('Guardrails',4);ml(lp['guardrails']);mh('Session tests',4);ml(lp['tests'])
 mh('Foundational principles')
 for x in d['principles']:
     mh(x['title'],3);mp('*'+x['status']+'*');mp(x['text'])
@@ -619,7 +701,7 @@ mh(ui['playability']['title']);mp(ui['playability']['intro']);fields(ui['playabi
 ui_md=['# Loopforge UI design' ,d['version'],'Four integrated console skins are implemented: Foundry desk, Broadcast control, Dispatch office and Obedience organ. Only those four appear in Settings; the old six studies remain historical and their focused-screen materials remain internal. Start at the console, Answer leadership, Acknowledge quota, then Choose adviser. Hardware uses registered CSS fragments cropped from clean plates, not separate alpha handsets. Local visual and full-flow checks passed; the hosted first shift was also completed. All four dedicated portrait plates are generated, catalogued and implemented. Owner review remains pending. Adaptive wide, portrait, small/short and compact-landscape modes preserve the selected camera, run and pending decision through resize. That describes the implemented baseline. The 9 October conveyor proposal makes a common cinematic 3D factory the operating surface of the next prototype, with spatial machinery and room puzzles. Existing focused decision interfaces remain; the new room simulation is not implemented by this study.']+md[ui_start:]
 ui_md+=['## Delivery scope']+['**'+k+'.** '+v for k,v in d['experience']['scope']]
 ui_md+=['## Approved shift rhythm']+['**'+k+'.** '+v for k,v in d['experience']['rhythm']]
-ui_md+=['## Attention horizons']+['**'+s['time']+'.** '+s['question'] for s in lp['scales']]+[lp['boundary'],'[Core loops and sessions](GAME_DESIGN.md#core-loops-and-sessions)','## Mobile and art',d['experience']['mobile']]+['**'+k+'.** '+v for k,v in d['experience']['art']]
+ui_md+=['## Attention horizons']+['**'+s['time']+'.** '+s['question'] for s in lp['scales']]+[lp['intro'],lp['boundary'],'[Core loops and sessions](GAME_DESIGN.md#core-loops-and-sessions)','## Mobile and art',d['experience']['mobile']]+['**'+k+'.** '+v for k,v in d['experience']['art']]
 (OUT/'UI_DESIGN.md').write_text('\n\n'.join(ui_md)+'\n')
 mh('Production and population');mp(f['intro']);fields(f['flows']);mh('Economy',3);ml(f['economy']);mh('Workers',3);ml(f['workers']);mh('Constraints to resolve',3);ml(f['constraints'])
 mp('First-floor delegation is an agreed Act 2 direction. Candidate policies include staffing, maintenance, dispatch priorities and exception escalation. Exact requirements remain open.')

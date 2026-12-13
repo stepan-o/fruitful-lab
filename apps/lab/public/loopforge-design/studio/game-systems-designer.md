@@ -23,6 +23,9 @@ Do not treat old two-room assumptions, fixed unlock days, numerical outcome tabl
 
 ## Key references
 
+- [Current Core loops and sessions](/stepanoskin/loopforge/design#loops)
+- [Historical comparative loop study](/stepanoskin/loopforge/design#loop-study)
+- [LEVEL’s Day 1 rehearsal](/loopforge-design/level-design-studio/index.html?mode=day-one-shift)
 - [Player desires and scenarios](/stepanoskin/loopforge/design#player-desires)
 - [Current intro](/stepanoskin/loopforge/design#day-one-intro)
 - [Supervisor × room](/stepanoskin/loopforge/design#supervisor-rooms)
@@ -59,6 +62,16 @@ Once the rules select speaker, listener and intent, you may ask the local Qwen m
 The earlier Conveyor specification records scope for two control schemes. LIMEN’s operators wait for the player to clear each station. Under STILETTO the player assigns workers by portrait and can move them during the shift. Both use four stations, concurrent carriers, a bell and a weekly rack count. Cycle times, worker values, team limits and interruptions are proposed tuning. Check implementation against the current campaign and the [ENGINE handoff](/stepanoskin/loopforge/design/studio/engine-master).
 
 [Conveyor rules and comparisons](/loopforge-design/studio/day-2-conveyor-rules.html) · [Mechanical entry states](/loopforge-design/studio/day-2-conveyor-minigame.html) · [Days 2–4 evidence and validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html)
+
+### 13 December 2026 · Core loops and sessions
+
+**Design board candidate for owner review.** The [four attention horizons](/stepanoskin/loopforge/design#loops) connect a one-second floor read to interventions, the shift and weekly pressure. Day 2 now compares LIMEN’s inspection and reassignment calls with STILETTO’s supply and speed controls. The paired Wash example shows a missed dirty tray and a corrected interception from the same wide shot. Day 1’s three clean press credits carry into Leadership’s 3/60 reveal, with physical rack delivery tracked separately for shipment or retention.
+
+The reduced simulation finds similar clean-press counts for routine supply and attentive play. Dirty strikes and leftover raw stock separate the policies more clearly. For the next Systems review, test whether players can identify the cause of a delay, anticipate the next wave and keep the line running from the wide shot. Preference thresholds, stress and recovery, and weekly tuning remain open. [Calibration and reading](/stepanoskin/loopforge/design#loops) · [Dated evidence note](/stepanoskin/loopforge/design/studio/dev-blog#13-december-2026-systems-when-to-intervene)
+
+**Playtest review.** The owner has asked PRODUCER to review the smallest useful playable test with them and decide whether an ENGINE MASTER assessment comes next. The current campaign uses guided staffing, station clearances and rack-based quota credit. The new posting rules and clean press count are design proposals. ENGINE owns any future runtime work. The reviewed board at `5a3a3a899c365530000414c7ff1bc7b804f1d50f` is carried forward on `6c8d3f45fbbed0f4838c36a6ce63e42407f0d29a` with the dialogue restrictions from PR #237. OpenAI ChatGPT/Codex, GPT-6 family. The PR identifies the integrated revision and its checks.
+
+Candidate job `job-ce8d9f9f1f0c9484`.
 
 ### Earlier Days 2–4 study
 

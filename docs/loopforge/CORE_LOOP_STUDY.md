@@ -4,6 +4,8 @@
 
 *Generated from game-design/core-loop-study.json and core-loop-media.v1.json.*
 
+Historical comparative research. [Open the current Core loops and sessions](/stepanoskin/loopforge/design#loops).
+
 ## What makes me want another turn?
 
 A useful core loop describes a recurring player decision, its consequence, and the reason to act again. The reward might be mastery, a working machine, a discovery, or a world that answers back. Loopforge needs the satisfaction of making a factory—and a way of leading—your own.

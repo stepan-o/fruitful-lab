@@ -77,7 +77,7 @@ The normal Day 2 line includes Intake, Wash, Belt, Forge and the rack. Stations 
 
 ## What to hear in session 02
 
-The owner selected 164/82 after the short-grid comparison. Keep session 02 as evidence of the original doorway and staged wait/restart. Use the new dedicated recordings for extended musical development. The fixed-picture speech test remains open.
+The owner selected 164/82 after the short-grid comparison. Keep session 02 as evidence of the original doorway and staged wait/restart. Use the new dedicated recordings for extended musical development. The fixed-picture speech test remains open. Use timing stubs or specifically approved material for future speech checks. Existing Day 2 dialogue is unapproved and excluded from testing.
 
 Sylvester, *Designing Games*, chapter 1, “Emotion Through Music,” printed pp. 24–25 / PDF pp. 32–33, treats music as a source of feeling that can be evaluated separately from action. That led to the two score-only takes plus a fixed-picture speech comparison. In “Emotion Through Spectacle,” printed p. 25 / PDF p. 33, he describes the diminishing effect of repeating spectacle without earned context. That informed the single bass reply to resumed movement and a bell ending with room for the actual bell. Judge those decisions by ear in a repeated shift. Neither passage prescribes a tempo, a mix level or a technical event contract.
 

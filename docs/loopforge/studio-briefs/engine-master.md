@@ -27,7 +27,7 @@ ENGINE MASTER owns the Loopforge kernel and guards [KVP-0001](https://github.com
 
 ## Key references
 
-- [Approved script](/stepanoskin/loopforge/design#day-one-intro)
+- [Approved Day 1 script](/stepanoskin/loopforge/design#day-one-intro)
 - [Approved layout and rehearsal](/stepanoskin/loopforge/design#floor-layout)
 - [Art plan and calibration](/stepanoskin/loopforge/design#pixel-art-plan)
 - [Historical TypeScript Days 2–4 prototype](/loopforge-shifts/index.html)
@@ -50,6 +50,12 @@ ENGINE MASTER owns the Loopforge kernel and guards [KVP-0001](https://github.com
 Use *Designing Games* when an engineering choice affects agency, feedback, learning or pacing. Cite its actual application; technical performance claims also require measurements, not a book citation.
 
 ## Current handoff
+
+### 12 December 2026 · Days 2–4 study boundary
+
+**Existing Day 2 dialogue is unapproved.** Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval. The [Days 2–4 validation companion](/loopforge-design/studio/days-2-4-dialogue-validation.html) supersedes earlier text-based tests. The existing UI walkthrough, floor, campaign and mechanics records remain references for their stated scope.
+
+The [SYSTEMS study](/stepanoskin/loopforge/design/studio/game-systems-designer#run-a-matched-study) records design transitions and may include optional wording proposals for human review. ENGINE owns any later live admission in the Rust kernel, including attributed receipts, legal action, ordered events and replay through KVP-0001. A design-study replay reads saved records. Any future integration needs its own approved scope and native, Wasm and ordinary-entry checks.
 
 ### 27 November 2026 · Menu 06 on the first factory click
 
@@ -115,15 +121,13 @@ The remaining art includes registered floor sprites for eight workers and the bo
 
 ### Earlier deliveries
 
-**20 November 2026 · Days 2–4 dialogue is playable. The first implementation merged through PR #172 at `944b57c7`.** Start with either morning bid to follow the crew toward the grate and hear LIMEN’s customary welcome. For the two matched readings, use the G5 cutoff and exit checkpoints, then the 4D firsthand and W1 reported return checkpoints. The runtime handoff gives the exact controls, expected movement, evidence chains and comparable rack counts. [Player](/loopforge-shifts/index.html) · [Gameplay, review steps and portable player](/loopforge-shifts/review/dialogue/index.html) · [Runtime handoff](/loopforge-shifts/ENGINE-HANDOFF.md) · [Implementation PR](https://github.com/stepan-o/fruitful-lab/pull/172)
-
-The player uses the accepted writing and SYSTEMS rules on the corrected floor from master at `7f5436ce`. One 20 Hz TypeScript worker owns both rooms, the gate and desk, word and sight receipts, chat reservations, staffing and physical cards. The embedded, full-screen and portable viewers share its `shift_floor_1` interface. LIMEN’s welcome has an audible reading in the Security view and in the portable file. Its deterministic fixtures provide comparisons for Rust ports. G1–G11 and all 37 conditional scene readings have executable checks. The owner’s visual judgment and merge authorization are pending. [WRITER package](/loopforge-design/dialogue-engine-review.zip) · [SYSTEMS specification](/loopforge-design/studio/days-2-4-dialogue-validation.html)
+**20 November 2026 · Historical Days 2–4 implementation.** PR #172 merged the earlier TypeScript slice at `944b57c7`. One 20 Hz worker owned both rooms, receipt attribution, chat reservations, staffing and physical cards. The embedded, full-screen and portable viewers shared the `shift_floor_1` interface. The November dialogue-backed checkpoints document that delivery. The [current restriction](#12-december-2026-days-2-4-study-boundary) supersedes their use for dialogue testing.
 
 **19 November 2026 · Days 2–4 floor correction · owner play review pending.** [Open the player](/loopforge-shifts/index.html), [compare the four 1× gameplay recordings](/loopforge-shifts/review/floors/index.html) or [download the offline player](/loopforge-shifts/review/floors/Loopforge-Days-2-4-review.zip). The [runtime handoff](/loopforge-shifts/ENGINE-HANDOFF.md) covers the controls, measured branches and remaining character dependencies.
 
 [ENGINE PR #167](https://github.com/stepan-o/fruitful-lab/pull/167) landed on the floor branch and reached master through [ART PR #166](https://github.com/stepan-o/fruitful-lab/pull/166). [Integration `13dedce7`](https://github.com/stepan-o/fruitful-lab/commit/13dedce79122bd12d83cdbebb535a00c2483b331) binds the four `raking-floor/1` exports to the existing camera over `approved-factory/day-one-3`. The repeated material and fixed room lighting use the same factory transform as the floor fixtures. Both the hosted and portable viewers consume verified `shift_floor_1` frames. The public worker bundle, Day One artwork and nine replay fixtures retain their original bytes. The bounded TypeScript simulation and its KVP command boundary remain the reference for a later Rust port and 3D skin.
 
-Restore **Missing ID**, inspect the held queue, issue a pass and watch jo take the next place. Restore **Conveyor chat** and follow the first carrier to the rack. The matched desktop and 320 px touch recordings show both checkpoints. Read the [previous PR #163 measurements](/loopforge-shifts/review/2026-11-19.md) for the underlying cast, speech, credential and station bindings. Physical detention staging still needs a measured destination and route. Final visual acceptance and merge authorization remain with the owner.
+The historical Missing ID comparison recorded the held queue, pass and jo taking the next place. The Conveyor comparison recorded the first carrier reaching the rack. The matched desktop and 320 px touch recordings show both checkpoints. Read the [previous PR #163 measurements](/loopforge-shifts/review/2026-11-19.md) for the underlying cast, speech, credential and station bindings. Physical detention staging still needs a measured destination and route. Final visual acceptance and merge authorization remain with the owner.
 
 ## Delivery and continuity
 

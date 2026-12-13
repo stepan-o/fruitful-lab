@@ -1,6 +1,6 @@
 # PRODUCER coordination playbook
 
-10 December 2026 · Use with the [role brief](/stepanoskin/loopforge/design/studio/producer), [source reader](/stepanoskin/loopforge/design/studio/producer-reading) and [shared instructions](/stepanoskin/loopforge/design/studio)
+12 December 2026 · Use with the [role brief](/stepanoskin/loopforge/design/studio/producer), [source reader](/stepanoskin/loopforge/design/studio/producer-reading) and [shared instructions](/stepanoskin/loopforge/design/studio)
 
 ## The next useful conversation
 
@@ -38,6 +38,8 @@ Use the commission fields in the [shared delivery procedure](/stepanoskin/loopfo
 Name the cases the owner and specialist should be able to try, the relevant viewport or context, and the kind of evidence needed from the actual game or art proof. Specify performance comparisons where they are relevant and measurable. Preserve saved art and existing systems unless the accepted outcome requires changes.
 
 Use the role page's copyable starting prompt as the common introduction, then replace its task placeholder with this commission. Links alone are insufficient when an important invariant or owner correction would otherwise be easy to miss. Avoid copying full generated HTML, entire books or historical conversations into the prompt.
+
+For the Days 2–4 design iteration, use [PRODUCER’s four commission inputs](/stepanoskin/loopforge/design/studio/producer#commission-the-next-systems-study) and ask for the [SYSTEMS paired record](/stepanoskin/loopforge/design/studio/game-systems-designer#run-a-matched-study). Check the wording status independently of playable mechanics evidence. Existing Day 2 dialogue is unapproved and excluded from all test inputs, scoring and fallbacks.
 
 ## Keep one compact production register
 

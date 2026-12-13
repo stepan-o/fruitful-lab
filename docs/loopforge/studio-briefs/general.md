@@ -1,6 +1,6 @@
 # How we build Loopforge
 
-Maintained instructions · 10 December 2026 · Owner-directed studio
+Maintained instructions · 12 December 2026 · Owner-directed studio
 
 The owner commissions the same specialists in either client, sets priorities, resolves creative decisions and validates the playable result. [PRODUCER](/stepanoskin/loopforge/design/studio/producer) prepares commissions, maintains the briefs with specialist contributions, checks delivery and coordinates owner review. The owner decides whether to continue, iterate or ship.
 
@@ -19,6 +19,8 @@ Read these instructions, your role brief and the owner's specific task. Then rea
 Use the latest approved design, source and delivered artifacts. Current owner instructions determine intended behavior; code and observed results establish what actually runs. A proposal, a successful source check and an owner-approved experience are different kinds of evidence. Keep them distinct. Historical documents do not override newer decisions.
 
 The playable uses sprite-based 2D over a frontend-independent simulation. The approved factory is shared by the rehearsal, placement data, artist handoff and runtime. ENGINE MASTER owns the shared Rust kernel, browser Wasm build, BDI decisions and verified public projection, and guards KVP-0001. Every new episode, tutorial, custom event and shift loop belongs in that kernel. Consult the current ENGINE handoff for each route’s implementation status. Each specialist supplies content or presentation that respects those boundaries. A future 3D skin must consume the same simulation, not introduce a second world.
+
+For the Days 2–4 handoff, [PRODUCER](/stepanoskin/loopforge/design/studio/producer#commission-the-next-systems-study) frames the owner question and [SYSTEMS](/stepanoskin/loopforge/design/studio/game-systems-designer#run-a-matched-study) studies one matched comparison. Existing Day 2 dialogue is unapproved and excluded from tests, prompts and fallbacks. The host design runner and its optional local wording proposals are separate from the interactive clients and the isolated repository worker.
 
 ## Onboard, interview, plan, build, review
 

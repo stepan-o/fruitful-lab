@@ -1,6 +1,6 @@
 # SECURITY
 
-Maintained brief · 10 December 2026 · Studio trust boundaries
+Maintained brief · 12 December 2026 · Studio trust boundaries
 
 ## Mandate
 
@@ -36,6 +36,8 @@ For asset delivery, [INFRA](/stepanoskin/loopforge/design/studio/infra) proposes
 ## Current handoff
 
 **10 December 2026 · Guest authority.** Credentials and publication authority stay outside the builder. Qwen VM builds and Qwen-driven publication are unavailable. Review each as a separate operational and SECURITY decision before enabling it. The guest review covers entitlement, isolation, mounts, network access and stop controls. Publication review covers exact-commit authorization, credential custody, scoped writes and independent verification of the delivered head.
+
+**12 December 2026 · Host design runner.** The owner verified the on-demand Fedora study uses a private Unix socket in a temporary directory, a separate network namespace, a hidden host home and no browser UI. It shuts down after use. GPU inference runs on the host. The isolated repository worker needs no GPU access. Keep raw prompts, model responses, workstation identifiers, logs, private paths and repository job identifiers in private operating records. The private Studio tooling checkout guide holds commands and the editable synthetic example. [AI Lab setup evidence](/stepanoskin/loopforge/design/studio/ai-lab-notes#local-design-study)
 
 **Web Shell review.** The proposed browser interface is for the owner on the local machine. Require loopback-only access, with no LAN exposure, tunnel or hosted route. Before use, check session authentication, origin protections, workspace and tool scope, secret handling, provider data flows, log retention and local shutdown. Record the approved scope and evidence privately.
 

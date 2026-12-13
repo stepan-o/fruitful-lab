@@ -4,7 +4,7 @@
 
 ## Table read
 
-*Owner-approved opening through the waiting second carrier at Forge. Read the dialogue aloud. Draw one walking remark and three running replies. The subsequent rack and departure readings are conditional examples for SYSTEMS.*
+**Archive status · 12 December 2026.** Existing Day 2 dialogue is unapproved. Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. The reading and BDI notes below are from the November draft. See the [current validation companion](/loopforge-design/studio/days-2-4-dialogue-validation.html) and [mechanical entry reference](/loopforge-design/studio/day-2-conveyor-minigame.html).
 
 ### 2P · Before the second shift
 
@@ -213,7 +213,7 @@ This reading uses one walking pair, one draw of three runners, and one set of Co
 
 **R2 / K05, the rack.** After intervening work, ed comes for empty trays. He bends, his pocket clears the stack and gus, stationed opposite him, can see two edges. Neither face turns out. lou is watching for the load and misses the sight. After ed leaves, lou sees gus cup his hands and wants to know what it will be like working opposite yesterday’s caller. gus enjoys giving the smallest NEXT he can manage. He mouths it. lou knows gus worked the desk and heard bob’s question that morning. With the same partner still waiting on the same load, they ask about loose cards. gus wants to be of use without saying more than he saw. lou hears his whole answer. bob receives none of it at Wash. The load arriving puts both pairs of hands back to work.
 
-If gus’s hands stay down, lou can open with the approved K05 question directly. If the stack hides the edges, gus cannot supply K05’s answer. The little NEXT can still be their entire conversation if its own cue occurs. If a load interrupts after “two” but before “in ed’s pocket,” lou has no named holder for K12. Hearing ed at the bench is independent of what gus could see at the rack.
+If gus’s hands stay down, lou can open with the draft K05 question directly. If the stack hides the edges, gus cannot supply K05’s answer. The little NEXT can still be their entire conversation if its own cue occurs. If a load interrupts after “two” but before “in ed’s pocket,” lou has no named holder for K12. Hearing ed at the bench is independent of what gus could see at the rack.
 
 ### At the bell · K12
 
@@ -223,8 +223,8 @@ If lou’s opener misses bob, he gains no lead and the departure opportunity sta
 
 ### Opportunities and carryover
 
-In the approved opening, the queue clears without a Security chat. K04 spends the first of two Conveyor opportunities when ed hears sam’s question. One Conveyor opportunity and the departure opportunity remain at handoff. A later rack conversation can spend the remaining Conveyor slot. Only a worker who saw the edges can report the sighting. If lou hears gus and reaches bob at departure, K12 can give bob a lead attributed to gus. sam’s independent account stays with sam until delivered. Keep the cards with ed until a physical handover.
+In the draft opening, the queue clears without a Security chat. K04 spends the first of two Conveyor opportunities when ed hears sam’s question. One Conveyor opportunity and the departure opportunity remain at handoff. A later rack conversation can spend the remaining Conveyor slot. Only a worker who saw the edges can report the sighting. If lou hears gus and reaches bob at departure, K12 can give bob a lead attributed to gus. sam’s independent account stays with sam until delivered. Keep the cards with ed until a physical handover.
 
 The other seven S1 running lines and the two NEW rack lines await wording review. Keep the opening’s two timed silences distinct. A replay or resume at minigame entry must preserve the one finished cortex, pending second Forge and actual listeners.
 
-[Day 2 with LIMEN at Security](/loopforge-design/days-2-4-table-read.html#day-2-the-photograph) · [SYSTEMS handoff](/loopforge-design/studio/game-systems-designer.html#day-2-conveyor-minigame) · [Worker chat bank](/loopforge-design/room-chat-bank.html)
+[Current SYSTEMS handoff](/stepanoskin/loopforge/design/studio/game-systems-designer#run-a-matched-study) · [Mechanical entry states](/loopforge-design/studio/day-2-conveyor-minigame.html)

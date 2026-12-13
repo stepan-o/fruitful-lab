@@ -41,27 +41,28 @@ Read *Designing Games* in depth for the relevant decisions and provide verified 
 
 ## Current handoff
 
-### Day 2 Conveyor minigame
+**12 December 2026 · Days 2–4 design iteration.** Start from the [PRODUCER commission](/stepanoskin/loopforge/design/studio/producer#commission-the-next-systems-study). The owner will direct the design in the primary ChatGPT Studio route before commissioning implementation through the alternative coding client.
 
-**20 November 2026 · Owner review of the Day 2 Conveyor specification.** The morning appointment selects the minigame. LIMEN’s operators wait for the player to clear each station. Under STILETTO the player assigns workers by portrait and can move them during the shift. Both use the same four stations, concurrent carriers, shift bell and weekly rack count.
+**Existing Day 2 dialogue is unapproved.** Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval. The revised Day 1 dialogue in Day 1 shift mode on the 2D Conveyor floor is a performance reference. Its generated variants are exploratory.
 
-[Read the design and ENGINE specification](/loopforge-design/studio/day-2-conveyor-rules.html) · [Compare the worker bars and station needs](/loopforge-design/studio/day-2-conveyor-rules.html#portrait-bars-and-station-needs) · [Review the three matched comparisons](/loopforge-design/studio/day-2-conveyor-rules.html#three-comparisons-for-engine)
+### Run a matched study
 
-The owner approved the scope and control schemes. Cycle times, worker values, team limits and interruptions are proposed tuning. The specification includes the exact second-Forge save, lost calls, blocked receivers and kit’s reassignment between two working stations. ENGINE integration follows the owner’s review. [WRITER’s approved starting state](/loopforge-design/studio/day-2-conveyor-minigame.html) · [Current playable baseline](/loopforge-shifts/index.html)
+1. **Start with zero dialogue.** Record the initial state, including day and tick, positions, staffing, custody and other facts relevant to the owner's question. Identify what the player can observe and change.
+2. **Describe opportunities and legal transitions.** Record the day and tick of each opportunity and exactly which facts each actor received, from whom or what. For the actor at that opportunity, show the legal actions and their next state, including wait or no eligible action. Keep world state and each actor's evidence distinct. Mark unwritten dialogue slots as silence.
+3. **Record two matched routes.** Keep the initial state and unrelated inputs fixed. Change the agreed intervention or receipt, then record the actual decision or silence and the resulting state on both routes. Trace a consequence on a later day to the event and evidence that caused it. Keep the control actor's evidence comparable where relevant.
+4. **Replay the saved records.** Read the recorded outcomes with zero model calls. Return the pair, expected and observed transitions, a negative case or failed expectation, and the remaining decisions about player feedback and consequences. Use the private Studio tooling checkout guide for the runner commands and its editable synthetic example.
 
-**20 November 2026 · SYSTEMS accepts the corrected Days 2–4 writing package for ENGINE implementation.** WRITER applied all eight owner-approved corrections at `91067933` on PR #169. The subsequent handoff commit is `d829b0ef`. Source review verified the five documents against the downloadable ZIP, all 37 scene and alternate IDs, all 60 chat entries and G1–G11. The table read’s spoken lines and approved response banks match the earlier reviewed revision.
+Once the rules select speaker, listener and intent, you may ask the local Qwen model for one short line using the cue and only that speaker's evidence. Unwritten slots, unavailable inference or an unusable proposal yield silence in the study. Humans review player feedback, fidelity to the actor's facts, implied authority and voice. Model output has no authority over event order, knowledge, staffing, custody or cross-day state. WRITER owns wording and ENGINE owns any future admission to the live runtime. [Verified setup and limits](/stepanoskin/loopforge/design/studio/ai-lab-notes#local-design-study)
 
-[Corrected table read](https://github.com/stepan-o/fruitful-lab/blob/9106793390eae36254145457aa26aa1b0793910d/docs/loopforge/DAYS_2_4_TABLE_READ.md) · [Five-document download](https://github.com/stepan-o/fruitful-lab/raw/9106793390eae36254145457aa26aa1b0793910d/apps/lab/public/loopforge-design/dialogue-engine-review.zip) · [WRITER handoff](https://github.com/stepan-o/fruitful-lab/blob/d829b0efa9549dcd118bb066baaceff7704731f8/docs/loopforge/studio-briefs/writer.md)
+### Existing mechanics references
 
-ENGINE should apply the approved specification at `1eb05b0b` to that writing revision. Begin with G5, where hearing “ed’s desk” changes bob’s exit partner, and 4D/W1, where witnessing yesterday’s handoff changes whether ben follows jo. E2 replaces V06 with kit’s report to mae at an occupied working face. In Q1 the elbow demonstration spends one Conveyor slot at the stopped control. LIMEN can resume individual checks after the clash; staffing and time left determine rack output.
+The earlier Conveyor specification records scope for two control schemes. LIMEN’s operators wait for the player to clear each station. Under STILETTO the player assigns workers by portrait and can move them during the shift. Both use four stations, concurrent carriers, a bell and a weekly rack count. Cycle times, worker values, team limits and interruptions are proposed tuning. Check implementation against the current campaign and the [ENGINE handoff](/stepanoskin/loopforge/design/studio/engine-master).
 
-[Read the ENGINE behavioral specification and regression cases](/loopforge-design/studio/days-2-4-dialogue-validation.html) · [Download the specification](/loopforge-design/studio/days-2-4-dialogue-validation.md)
-
-The specification records the original verdict on `09c63edf` and the nine existing kernel replays at `73658a93`. The new acceptance covers the corrected writing. ENGINE’s integrated replays and the owner’s normal-speed review of the playable result are next.
+[Conveyor rules and comparisons](/loopforge-design/studio/day-2-conveyor-rules.html) · [Mechanical entry states](/loopforge-design/studio/day-2-conveyor-minigame.html) · [Days 2–4 evidence and validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html)
 
 ### Earlier Days 2–4 study
 
-This entry records the 19 November review at `73658a93`. The later acceptance and Conveyor specification are recorded above.
+This entry records the 19 November review at `73658a93`. The current dialogue restriction and Conveyor references are above.
 
 **19 November 2026 · study drafted locally.** The SYSTEMS draft at `16a54fc` contains the interview record, proposed build plan and specialist prompts. The proposed design-board tab after Supervisor × room awaits owner approval of the plan. No published tab or associated PR was found. Its proposed accident dispute, Theatre expansion and weekly settlement remain design material.
 

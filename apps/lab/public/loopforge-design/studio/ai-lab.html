@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Explore Loopforge’s proposed AI studio, Bob’s Day 2 decision and the evidence the owner reviews.">
+  <meta name="description" content="Explore Loopforge’s studio workflow, host design study and proposed game inference boundary.">
   <title>AI lab architecture · Loopforge Studio</title>
   <link rel="stylesheet" href="/loopforge-design/studio/ai-lab.css">
   <script src="/loopforge-design/studio/ai-lab.js" defer></script>
@@ -18,16 +18,17 @@
   <main class="wrap">
     <div class="intro">
       <div class="intro-copy">
-        <p class="meta">Architecture proposal <span>·</span> 10 December 2026</p>
+        <p class="meta">Architecture and study status <span>·</span> 12 December 2026</p>
         <h1>Loopforge <br>AI lab</h1>
-        <p class="lead">Who makes the work, who decides what enters the game, and what evidence survives each decision?</p>
+        <p class="lead">The Studio verified the on-demand Fedora design runner on the host with the invented signal bench. The isolated repository worker and the interactive coding clients are separate routes.</p>
+        <p>Existing Day 2 dialogue is unapproved and excluded from testing. <a href="/stepanoskin/loopforge/design/studio/ai-lab-notes#local-design-study">Read the synthetic setup results</a>.</p>
       </div>
       <a class="case-cover" href="#game">
         <picture>
           <source media="(max-width: 540px)" srcset="/loopforge-design/missing-id-bob/v1/held-line/phone-390.eadab5e582da.webp">
           <img width="1440" height="960" fetchpriority="high" src="/loopforge-design/missing-id-bob/v1/held-line/desktop-1440.16770b362a99.webp" alt="Bob faces LIMEN across the Security checkpoint.">
         </picture>
-        <span class="case-caption"><span class="meta">Day 2 · worked example</span><strong>Who will Bob ask?</strong><span class="round-arrow" aria-hidden="true">↗</span></span>
+        <span class="case-caption"><span class="meta">Day 2 · mechanics illustration</span><strong>Who will Bob ask?</strong><span class="round-arrow" aria-hidden="true">↗</span></span>
       </a>
     </div>
     <nav id="views" aria-label="Architecture views">
@@ -80,30 +81,30 @@
     </section>
 
     <section class="view" id="game" aria-labelledby="game-title">
-      <header class="view-head"><h2 id="game-title" tabindex="-1">Who will Bob ask at the exit?</h2><p>Same crew, timing, available listeners and seed. Change one fact Bob heard.</p></header>
+      <header class="view-head"><h2 id="game-title" tabindex="-1">Who will Bob ask at the exit?</h2><p>This earlier mechanics sketch illustrates how receiving one fact can change a choice. Existing Day 2 dialogue is unapproved. Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback.</p></header>
       <div class="experiment">
         <fieldset class="choice">
           <legend>What did Bob hear?</legend>
           <input type="radio" id="heard-card" name="heard" checked><label for="heard-card">A card was found</label>
           <input type="radio" id="heard-desk" name="heard"><label for="heard-desk">A card was found at Ed’s desk</label>
           <div class="outcomes" aria-live="polite">
-            <div class="outcome" id="h2"><img src="/media/loopforge-cast/ben-320.c5fc8e7521cf6b9b.webp" width="320" height="480" loading="lazy" alt=""><div><span class="meta">H2 · authored baseline</span><h3>Ask Ben.</h3><p>Bob remembers Ben as a witness at the rear. Sam’s interrupted remark gives him no closer lead.</p></div></div>
-            <div class="outcome" id="h1"><img src="/media/loopforge-cast/ed-320.2200cd9ab6cbb9af.webp" width="320" height="480" loading="lazy" alt=""><div><span class="meta">H1 · authored baseline</span><h3>Ask Ed.</h3><p>Bob heard where the loose card turned up. Ed can answer a question about his desk. The card’s owner is still unknown.</p></div></div>
+            <div class="outcome" id="h2"><img src="/media/loopforge-cast/ben-320.c5fc8e7521cf6b9b.webp" width="320" height="480" loading="lazy" alt=""><div><span class="meta">Without the location</span><h3>Ask Ben.</h3><p>Bob remembers Ben as a witness at the rear. Sam’s interrupted remark gives him no closer lead.</p></div></div>
+            <div class="outcome" id="h1"><img src="/media/loopforge-cast/ed-320.2200cd9ab6cbb9af.webp" width="320" height="480" loading="lazy" alt=""><div><span class="meta">With the location</span><h3>Ask Ed.</h3><p>Bob heard where the loose card turned up. Ed can answer a question about his desk. The card’s owner is still unknown.</p></div></div>
           </div>
         </fieldset>
       </div>
-      <h3 class="subhead">How a proposal becomes a game event</h3>
+      <h3 class="subhead">How the local design study handles wording</h3>
       <div class="admission">
-        <div class="gate-input"><b>Decision window</b><p>Rust supplies perceived facts, legal options and an expiry tick.</p></div>
-        <div class="branches"><div><b>Model proposal</b><p>Suggest a listener or a line grounded in Bob’s evidence.</p></div><div><b>Authored fallback</b><p>Used on a timeout, invalid response or budget stop.</p></div></div>
-        <div class="gate-output"><b>Rust admits one outcome</b><p>Validate current beliefs, availability and timing. Record the tick, provenance and exact displayed line.</p></div>
+        <div class="gate-input"><b>Rules select the opportunity</b><p>SYSTEMS records the speaker, listener, intent and actor’s evidence.</p></div>
+        <div class="branches"><div><b>Optional wording</b><p>Local Qwen can propose a short line from the cue and that actor’s evidence.</p></div><div><b>Silence</b><p>Unwritten slots stay silent, including when inference is unavailable.</p></div></div>
+        <div class="gate-output"><b>Humans review the record</b><p>Assess the feedback, fidelity to facts, implied authority and voice. ENGINE owns any future runtime admission.</p></div>
       </div>
-      <p class="projection"><strong>Recorded replay</strong> Both 2D and 3D read the same public projection. Replaying the recorded choice makes zero inference calls.</p>
+      <p class="projection"><strong>Recorded replay</strong> The study reads saved records with no model calls. The verified synthetic run recorded six windows, two GPU proposals and four silent decisions. <a href="/stepanoskin/loopforge/design/studio/ai-lab-notes#local-design-study">Read the setup evidence</a>.</p>
       <details class="notes"><summary>What evidence would support playable integration?</summary><dl>
-        <dt>Isolate the change</dt><dd>Compare authored rules and line, proposed line with recipient fixed, and proposed recipient with line fixed. Combine them only after each shows a benefit.</dd>
-        <dt>Challenge the evaluator</dt><dd>Reject an H2 claim that mentions Ed’s desk or any claim of ownership. Accept a faithful paraphrase. Try unavailable listeners, competing actors, duplicates and rewind.</dd>
-        <dt>Review the evidence</dt><dd>Blind-score voice, grounding, repetition and timing on held-out scenes. Ask fresh players why Bob chose his listener. Require native/Wasm agreement and zero clock stalls.</dd></dl>
-      </details>
+        <dt>Isolate the change</dt><dd>Compare matched routes with one changed receipt or intervention and trace the later consequence. Start with rules and silence.</dd>
+        <dt>Challenge the review</dt><dd>Use a fresh synthetic case or specifically approved material. Include an absent fact, unavailable action and a valid outcome.</dd>
+        <dt>Verify runtime admission</dt><dd>For any separately approved integration, ENGINE checks legal actions and attributed facts, and verifies native and Wasm replay.</dd></dl>
+
     </section>
 
     <section class="view" id="monitoring" aria-labelledby="monitor-title">
@@ -112,24 +113,24 @@
         <div class="sources">
           <div><b>Studio assignment</b><span>Brief and artifact IDs, provider, client, model, time, owner verdict</span></div>
           <div><b>Art job or browser test</b><span>Meshy task → selected asset and credits; browser journey → build and verdict</span></div>
-          <div><b>Curated local experiment</b><span>Versioned fixture, proposal, score, latency and fallback</span></div>
+          <div><b>Curated local experiment</b><span>Versioned study, proposal, outcome and latency</span></div>
           <div><b>Proposed game service</b><span>Aggregate timing, cost, failures and fallback counts</span></div>
         </div>
         <div class="trace-sink"><span class="meta">Observation</span><h3>Langfuse</h3><p>Import buffered records by run and attempt. Inspect an outlier or compare two reviewed artifacts.</p></div>
       </div>
-      <div class="workbench"><div class="workbench-label"><h3>What gets measured?</h3><p>A comparison would use one repeatable assignment and fixed acceptance checks. No quality or performance results have been reported.</p></div><div class="metric-list">
+      <div class="workbench"><div class="workbench-label"><h3>What gets measured?</h3><p>A matched comparison of the interactive Studio clients would use one repeatable assignment and fixed acceptance checks. That comparison remains open.</p></div><div class="metric-list">
         <div><b>Studio quality</b><span>First-pass acceptance and owner correction time</span></div>
         <div><b>Studio efficiency</b><span>Time to review and cost per accepted artifact</span></div>
         <div><b>Game performance</b><span>Cold start, p50/p95 latency, missed windows and frame time</span></div>
       </div></div>
       <details class="notes"><summary>Local capacity and budgets</summary><dl>
         <dt>Legion · local testing</dt><dd>Measure free VRAM, RAM, sustained thermals and frame timing with the editor, game and browser open. Repeat during a build and with Langfuse on and off.</dd>
-        <dt>Proposed hosted game · C$25/month inclusive</dt><dd>A separately approved service reserves worst-case CAD cost before dispatch, including in-flight calls, retries, fees and fixed hosting. Use the authored fallback when the next call would exceed the cap.</dd>
+        <dt>Proposed hosted game · C$25/month inclusive</dt><dd>A separately approved service reserves worst-case CAD cost before dispatch, including in-flight calls, retries, fees and fixed hosting. Specify the approved behavior when the next call would exceed the cap.</dd>
         <dt>Studio budgets</dt><dd>Token Plan Pro lists $43/month and 200,000 credits. Record credit usage separately from fees and actual spending. Actual credit usage and spend are unreported. Track included ChatGPT subscription usage and Meshy job credits against their own entitlements.</dd></dl>
       </details>
     </section>
 
-    <aside class="next"><div><span class="meta">Planned interface</span><h2>Web Shell</h2><p>Browser access stays local to the owner’s machine pending review. Review session access, tool and workspace permissions, data handling and shutdown with operations and SECURITY before use. The offline evaluator has no commission.</p></div>
+    <aside class="next"><div><span class="meta">Planned interface</span><h2>Web Shell</h2><p>Browser access stays local to the owner’s machine pending review. Review session access, tool and workspace permissions, data handling and shutdown with operations and SECURITY before use.</p></div>
       <a href="/stepanoskin/loopforge/design/studio/ai-lab-notes">Technical notes &amp; sources <span aria-hidden="true">↗</span></a>
     </aside>
   </main>

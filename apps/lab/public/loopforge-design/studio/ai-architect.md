@@ -1,6 +1,6 @@
 # AI ARCHITECT
 
-Maintained brief · 10 December 2026 · Studio tooling and in-game AI
+Maintained brief · 12 December 2026 · Studio tooling and in-game AI
 
 Read the [shared Studio instructions](/stepanoskin/loopforge/design/studio) with this brief. Begin a new architecture commission with an interview: one question at a time, suggested answers, their tradeoffs and a recommendation. Carry forward settled owner decisions. No installation, service provisioning, credential changes or runtime integration precedes an approved plan.
 
@@ -65,7 +65,7 @@ KVP-0001 governs the Rust-native, frontend-independent simulation. Check the cur
 - Keep routine perception, movement, reservations and action execution cheap and deterministic where appropriate. Consider event-driven, bounded planning instead of one model call per actor per tick.
 - Model outputs are proposals. ENGINE owns typed validation, permissions, preconditions, stale-result rejection, resource bounds and admission to the simulation's ordered input history.
 - Preserve recorded admitted inputs for replay; replay must not call a live model again. A fixed model seed alone does not establish reproducibility of asynchronously arriving results.
-- Specify timeout, cancellation, duplicate handling, offline/unavailable-model behavior and a bounded fallback. An inference delay must not freeze the simulation or silently change approved scene timing.
+- For a separately commissioned integration, specify timeout, cancellation, duplicate handling, offline/unavailable-model behavior and a bounded fallback. An inference delay must not freeze the simulation or silently change approved scene timing.
 - Keep dialogue faithfulness and voice evaluation separate from planning legality and behavioral evaluation. Include matched cases in which knowledge changes, a proposal is stale, inference fails or two actors compete for a resource.
 
 These are architecture requirements and evaluation questions, not a commission to replace current game behavior. WRITER owns voice and approved text, SYSTEMS owns gameplay rules, and ENGINE owns shared runtime implementation. Bring changes to their contracts and the owner's review before integration.
@@ -92,7 +92,7 @@ Maintain a concise private handoff through the owner's approved private channel:
 
 - [PRODUCER and production direction](/stepanoskin/loopforge/design/studio/producer) and [source reader](/stepanoskin/loopforge/design/studio/producer-reading)
 - [ENGINE MASTER](/stepanoskin/loopforge/design/studio/engine-master), [runtime handoff](/loopforge-shifts/ENGINE-HANDOFF.md) and [engine boundary](/stepanoskin/loopforge/design#engine-boundary)
-- [GAME SYSTEMS DESIGNER](/stepanoskin/loopforge/design/studio/game-systems-designer), [BDI design](/stepanoskin/loopforge/design#bdi) and [behavioral regression cases](/loopforge-design/studio/days-2-4-dialogue-validation.html)
+- [GAME SYSTEMS DESIGNER](/stepanoskin/loopforge/design/studio/game-systems-designer), [BDI design](/stepanoskin/loopforge/design#bdi) and [Days 2–4 validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html)
 - [WRITER](/stepanoskin/loopforge/design/studio/writer) and [approved intro](/stepanoskin/loopforge/design#day-one-intro)
 - [KVP-0001 source](https://github.com/stepan-o/loopforge/blob/master/docs/sim5/SOPs/KVP-0001.md)
 - [BDI and recorded-input architecture review — dated design input](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/BDI_AND_PROTOCOL_REVIEW.md)
@@ -100,8 +100,12 @@ Maintain a concise private handoff through the owner's approved private channel:
 - [Agentic Systems field book](/stepanoskin/agentic-systems) and [research sources](/stepanoskin/agentic-systems/sources)
 ## Current handoff
 
-**10 December 2026 · Two interactive routes.** The Qwen Code planning session establishes use of the selected alternative. Actual spend, credit usage, quality and performance have not been reported. The [AI Lab proposal](/stepanoskin/loopforge/design/studio/ai-lab) presents the studio workflow, Bob’s matched decision and proposed monitoring.
+**12 December 2026 · Verified host design study.** On Fedora, llama.cpp ran Qwen3-4B-Instruct-2507 Q4_K_M with all 37 layers on the host RTX 4070 Laptop GPU. The Studio verified the invented signal bench and replay from saved records on the host. The runner supports the [SYSTEMS workflow](/stepanoskin/loopforge/design/studio/game-systems-designer#run-a-matched-study) with optional wording proposals for a selected speaker, listener and intent. Silence covers unwritten slots. Timing under a representative workload, concurrent game headroom, the 8B comparison and production service clearance remain open. [AI Lab setup results](/stepanoskin/loopforge/design/studio/ai-lab-notes#local-design-study) · [SECURITY boundary](/stepanoskin/loopforge/design/studio/security#current-handoff)
 
-**Planned interface · Web Shell.** Define an owner-operated local browser session. Bind the listener to loopback and keep it off shared networks, tunnels and public routes. Before use, obtain owner approval and operational and SECURITY review of session access, the workspace and tool permissions, provider data flows, logging and shutdown. The offline evaluator has no commission.
+**Existing Day 2 dialogue is unapproved.** Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval. The revised Day 1 dialogue from Day 1 shift mode on the 2D Conveyor floor can be used as a performance reference. Its generated variants are exploratory.
+
+**Two interactive routes.** The Qwen Code planning session establishes use of the selected alternative. Actual spend, credit usage, quality and performance have not been reported. The [AI Lab proposal](/stepanoskin/loopforge/design/studio/ai-lab) presents the studio workflow, an earlier mechanics illustration and proposed monitoring.
+
+**Planned interface · Web Shell.** Define an owner-operated local browser session. Bind the listener to loopback and keep it off shared networks, tunnels and public routes. Before use, obtain owner approval and operational and SECURITY review of session access, the workspace and tool permissions, provider data flows, logging and shutdown.
 
 After plan approval and the private security review, deliver the agreed implementation or study, a scoped PR where applicable, reproducible evidence and clear limitations for owner review. Update this brief and the relevant public design handoff with sanitized results; keep private operating records separate. Add a dated dev-blog case study after review. Do not merge without owner authorization.

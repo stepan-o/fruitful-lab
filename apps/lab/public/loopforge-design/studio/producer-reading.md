@@ -8,6 +8,8 @@ Onboarding should produce understanding of this game and the next production pro
 
 Current owner instructions define intent. Current code and observed behavior establish implementation. Approved design records explain agreed decisions. Dated studies offer hypotheses, experience and reusable material. If these disagree, name the contradiction and its consequence; do not quietly promote the oldest or most detailed document into authority.
 
+For the Days 2–4 study, the revised Day 1 dialogue in Day 1 shift mode on the 2D Conveyor floor is a performance reference. Generated variants are exploratory. Existing Day 2 dialogue is unapproved and excluded from testing. Use the [current validation companion](/loopforge-design/studio/days-2-4-dialogue-validation.html) for the scope of the mechanical references and the [PRODUCER brief](/stepanoskin/loopforge/design/studio/producer#commission-the-next-systems-study) for the commission.
+
 ## Read the evidence for a delivery
 
 Start from the commission, the owning role’s current handoff and the candidate’s actual diff. Use the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker) and the [coordination playbook](/stepanoskin/loopforge/design/studio/producer-playbook#guest-build-and-owner-review) for the review sequence.

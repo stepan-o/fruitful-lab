@@ -125,7 +125,7 @@ The first live phone recording put the flag too close to the gate. ENGINE regist
 
 The same failed check held both Security desks while sam finished the first Intake handoff. With no intervention, LIMEN detained bob at 24.40 seconds and jo stepped forward 0.45 seconds later. Wash stayed uncovered. At the same desk an immediate pass brought bob to Wash and seven finished pieces reached the rack.
 
-The paired Conveyor run kept the crew and assignments. The extra words “ed logged a loose card” sent bob back to the register. The rushed run delivered only sam’s opening phrase. The [playable shifts](/loopforge-shifts/index.html) and [ordered fixtures](/loopforge-shifts/fixtures/index.json) expose both outcomes. ENGINE used provisional station art and the approved Day One sprites. Owner play review is pending.
+The earlier Conveyor comparison illustrated how a difference in an actor’s receipt can change a later destination. The 12 December handoff classifies existing Day 2 dialogue as unapproved and excludes it from testing. See the [current validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html).
 
 ## A studio carried by its pages
 

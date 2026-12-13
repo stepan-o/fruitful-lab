@@ -1,6 +1,6 @@
 # PRODUCER
 
-Maintained onboarding package · 10 December 2026 · Owner-directed production
+Maintained onboarding package · 12 December 2026 · Owner-directed production
 
 ## Start here
 
@@ -84,7 +84,22 @@ Budget time for integration, sustained performance and the owner's play session.
 
 ## Current handoff
 
-**10 December 2026 · Production handoff.** Use the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker) and keep the production checkpoint current for the owner’s next session.
+**12 December 2026 · Days 2–4 systems design handoff.** The owner directs the next design iteration through the primary ChatGPT Studio route. The alternative coding client is a separate route for a later implementation commission. Use the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker) when preparing that commission.
+
+### Commission the next systems study
+
+Give GAME SYSTEMS DESIGNER four things to start:
+
+1. **The owner question.** State the decision this study should inform and what the owner needs to see to decide.
+2. **A current playable reference.** Pin the route and revision. Identify the relevant observed mechanics. The revised Day 1 dialogue in Day 1 shift mode on the 2D Conveyor floor is a performance reference. Its generated variants are exploratory.
+3. **One intervention to compare.** Ask for matched routes from the same starting conditions, changing a single intervention or receipt. Ask to see who received what, the resulting legal action or wait, and what changes on a later day. A study can start with zero dialogue.
+4. **Open decisions.** List unresolved rules, feedback and limits for the owner. Bring back the paired records, their replay result, and the decision the owner can make from them.
+
+**Existing Day 2 dialogue is unapproved.** Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval.
+
+[GAME SYSTEMS DESIGNER’s workflow](/stepanoskin/loopforge/design/studio/game-systems-designer#run-a-matched-study) defines the study record and optional local wording. [AI Lab notes](/stepanoskin/loopforge/design/studio/ai-lab-notes#local-design-study) carry the owner-verified setup evidence. WRITER and the owner review wording. ENGINE owns any future admission to the live runtime.
+
+### Earlier production evidence
 
 The gameplay record below covers the earlier delivery review at commit `73658a93`. For subsequent owner decisions and runtime changes, consult the maintained [ENGINE](/stepanoskin/loopforge/design/studio/engine-master), [SYSTEMS](/stepanoskin/loopforge/design/studio/game-systems-designer) and [WRITER](/stepanoskin/loopforge/design/studio/writer) handoffs.
 
@@ -98,7 +113,7 @@ The gameplay record below covers the earlier delivery review at commit `73658a93
 
 **Delivery check.** PRODUCER played the Day One opening and sampled the rehearsal at the bell and ending. On the reviewed shifts preview, PRODUCER issued a pass, restored the case, watched staffed Intake during the hold and reopened bob’s custody record. Slowing Conveyor gave three new arrivals and six carried into Day 3. On production, backing STILETTO sent jo, kit and ben to work while bob stayed. PRODUCER also inspected the 320 px composed gallery proof, sampled the [1× game recording](/loopforge-shifts/review/shifts-art-1x.mp4) and independently reproduced all nine fixture results. [Hosted measurements](/loopforge-shifts/review/2026-11-19.md) cover Chromium and emulated viewports. Physical-device performance remains unmeasured.
 
-**Recommendation.** Review the three comparisons at 1× before commissioning another pass. First try them with the actor inspector closed. Sylvester, *Designing Games*, ch. 9, printed pp. 230–231 (PDF pp. 238–239), explains how different cues can carry the same information. Here the desk signal, queue movement and report should let the player tell who released the line. ENGINE owns a control or feedback defect. ART DIRECTOR owns unreadable acting, with LEVEL supplying any new custody route. The owner chooses the next scope.
+**November review recommendation.** PRODUCER wanted the owner to judge whether the state was legible at 1× with the actor inspector closed. The current handoff governs any new study. Sylvester, *Designing Games*, ch. 9, printed pp. 230–231 (PDF pp. 238–239), explains how different cues can carry the same information. Here the desk signal, queue movement and report should let the player tell who released the line. ENGINE owns a control or feedback defect. ART DIRECTOR owns unreadable acting, with LEVEL supplying any new custody route. The owner chooses the next scope.
 
 ## Maintain continuity
 

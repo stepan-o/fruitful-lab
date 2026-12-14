@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { EmailSignupForm } from "@/components/EmailSignupForm";
 import { GlitterField } from "@/components/GlitterField";
 import styles from "./FlowerMeaningGuidePage.module.css";
+
+const guidePdf = "/downloads/bloom-whispers-flower-meaning-guide.pdf";
 
 const occasions = [
   { label: "Valentine's / Romance", image: "/assets/red-rose-bloom.png" },
@@ -139,11 +140,11 @@ export default function FlowerMeaningGuidePage() {
             </p>
           </div>
 
-          <aside className={styles.signupCard} aria-labelledby="guide-signup-heading">
+          <aside className={styles.signupCard} aria-labelledby="guide-download-heading">
             <GlitterField className="site-glitter--section" />
             <div className={styles.signupCopy}>
               <p className={styles.eyebrow}>Free Guide</p>
-              <h2 id="guide-signup-heading">Get the Flower Meaning Guide</h2>
+              <h2 id="guide-download-heading">Get the Flower Meaning Guide</h2>
               <p>A beautifully illustrated PDF to help you choose flowers with meaning.</p>
             </div>
             <Image
@@ -154,25 +155,16 @@ export default function FlowerMeaningGuidePage() {
               height={900}
               priority
             />
-            <EmailSignupForm
-              buttonChildren={
-                <>
-                  Get the Flower Meaning Guide
-                  <span aria-hidden="true">✦</span>
-                </>
-              }
-              buttonLabel="Get the Flower Meaning Guide"
-              className={styles.guideForm}
-              firstNameId="guide-first-name"
-              group="flower-guide"
-              inputId="guide-email"
-              layout="plain"
-              note="Free PDF. Delivery will connect in the next pass. We'll never share your information."
-              noteClassName={styles.formNote}
-              placeholder="you@example.com"
-              showFirstName
-              source="flower_meaning_guide_page"
-            />
+            <div className={styles.guideLinks}>
+              <a className={styles.download} href={guidePdf} download>
+                Download the free guide
+              </a>
+            </div>
+            <p className={styles.downloadNote}>
+              11 pages · PDF · 4 MB · No email required
+              <br />
+              <a href={guidePdf}>Open the PDF in your browser</a>
+            </p>
           </aside>
         </div>
       </section>

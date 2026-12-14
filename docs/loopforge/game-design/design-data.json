@@ -1842,10 +1842,10 @@
     "sourceBoundary": "The old Sim4 specification already describes a Rust-aligned kernel, narrative sidecar and integration phase. Current code shows phased scheduling and command buffers, but some integration phases are described as stubs. Preserve the boundary doctrine; do not assume the complete new BDI or live-model pipeline already exists. The working old world viewer is Sim4/KVP feeding a Pixi isometric scene; Sim5’s Web/Godot/Unreal documents are strategy drafts. Preserve their replaceable-viewer doctrine without claiming a finished inherited 3D implementation."
   },
   "loops": {
-    "title": "From a second to a session",
-    "intro": "Build at night, choose whose judgment to trust in the morning, operate the prepared factory, then decide what output to keep. Evidence from that day informs the next night. The routine whole cycle targets about one minute; heavier days take two to three.",
-    "status": "Agreed cadence · proposed interface budget · runtime unchanged",
-    "boundary": "One second is immediate feedback. One minute is the routine cycle of review, advice, approval, operation and allocation. Heavier days target two to three minutes; reading has no deadline. Thirty minutes spans several days and delivery cycles. Building is removed.",
+    "title": "Core loops and sessions",
+    "intro": "Read the floor, make a call and watch the next tray. The picker shows proposed timings for testing player attention.",
+    "status": "13 December 2026 · For owner review",
+    "boundary": "The deployed campaign uses guided staffing orders under STILETTO, station clearances under LIMEN and rack-based quota credit. The truck, intercom and press-count rules below are proposals for ENGINE integration.",
     "cycle": [
       [
         "Build at night",
@@ -1876,41 +1876,38 @@
       {
         "id": "second",
         "time": "1 second",
-        "name": "Read the living factory",
-        "question": "Is this working as I intended?",
-        "player": "Follow a batch or supervisor, notice a change, or select something to inspect. Most seconds require no input. Consequential decisions pause, so a missed visual cue is not a reflex penalty.",
-        "system": "Batches, worker tasks, access routes, machine queues, equipment condition and supervisor actions drive continuous feedback. The next spatial conveyor proposal needs explicit station processing and worker task state, while keeping staffing automated rather than adding station allocation sliders.",
-        "feedback": "In the current prototype, artwork state, readable instruments, physical control response, sound and persistent incident cues show accepted, queued, rejected and completed actions. Resolved adviser-room events remain visible; decisions elsewhere bring forward a response interface. The future 3D view adds continuous belt, queue and posture changes over the same events.",
-        "reward": "The pleasure of a dense machine working, and recognition of a person’s characteristic behaviour. Visual variation helps identify meaningful changes.",
-        "carry": "A visible hesitation or growing queue becomes a question for the minute loop. Inspection retains the event and its source rather than demanding the player remember a fleeting animation.",
-        "example": "LIMEN’s procedure or STILETTO’s output policy changes the confirmed production and condition readouts. A matching illustrated room state and recorded report ground the result. Future spatial motion can show the different cadence; present feedback must work without it.",
-        "failure": "A constant spectacle with no readable state is noise. A click required every second turns direction into busywork. Neither should be the main source of difficulty."
+        "name": "Read the floor",
+        "question": "Where is work getting stuck?",
+        "player": "Scan Intake stock, room at Wash, the clean belt, Press, Output and the next arrival from Security.",
+        "feedback": "An unattended Wash lets a dirty tray through. A vacant treadle, full Output and pending drive request each tell a different story.",
+        "carry": "Remember the constraint. The next wave shows whether it cleared or moved downstream."
       },
       {
         "id": "minute",
-        "time": "1 minute",
-        "name": "Direct one factory day",
-        "question": "Whose judgment will I back today, and what did it cost?",
-        "player": "Read the useful starting context, choose today’s adviser, hear their concise assessment and approve or revise the arrangement. Run the shift, accept or override event recommendations outside their delegated room, then permanently allocate output and carry the result into tomorrow. This whole sequence targets about one minute; heavier days take two to three at most.",
-        "system": "The chosen adviser sets the priority and automatic authority in their assigned room. Production, equipment condition, individual workers and supervisor memories evolve through deterministic work and admitted choices. The day settles output to factory or weekly quota without resetting its consequences.",
-        "feedback": "Use short pitches, structured advice and concrete actions before commitment. During operation, distinguish automatic acts from decisions awaiting the player. End with completed output, known cost and a relevant reaction or outstanding issue; tomorrow reuses this result without repeating the full report.",
-        "reward": "A complete daily decision pays off: the factory made progress, a tradeoff became visible and the next adviser choice has context.",
-        "carry": "Retained workers, committed quota, wear, memories and unresolved issues persist. Early relief does not repair damage. Later engineering, conditioning and information dynamics deepen the same daily cadence.",
-        "example": "Choose STILETTO for output, approve her arrangement, observe her automatic Conveyor response, decide whether to back or override her Security recommendation, then split today’s completed robots between factory and quota. The resulting wear and reactions give tomorrow’s choice meaning.",
-        "failure": "A minute of production followed by several minutes of mandatory menus misses the pace. Reading every supervisor’s full brief, repeating yesterday’s report or confirming every automatic act creates busywork. Quiet successful days remain valid, with no compulsory accident or repair action."
+        "time": "~30 seconds",
+        "name": "Intervene, then watch a wave",
+        "question": "Did the intervention reach the line?",
+        "player": "Dispatch a truck for future work, or use the posting’s intercom controls to address the current constraint. Give the call time to reach the floor.",
+        "feedback": "A truck adds raw stock after unloading. Actual speed changes moving trays. A corrected Wash catches the next tray in the bath.",
+        "carry": "Carry queues, scrap and wear into the next decision. Check whether clean work reaches Press and runners free Output."
+      },
+      {
+        "id": "shift",
+        "time": "~5 minutes",
+        "name": "Shift and supervision",
+        "question": "What did this posting get done by the bell?",
+        "player": "Back a supervisor in the morning, work within that posting’s authority, and respond to events as the floor changes. Both supervisors hold their rooms all day.",
+        "feedback": "Read clean strokes, rack arrivals and work left at the bell. Structured events and dialogue respond to visible conditions.",
+        "carry": "Output, wear, custody and witnessed rulings shape tomorrow. A checkout ruling on supervisor IDs matters to actual witnesses on Day 3."
       },
       {
         "id": "session",
-        "time": "30 minutes",
-        "name": "Establish a way of running the place",
-        "question": "What kind of factory did my successful decisions create?",
-        "player": "Across several days, choose advisers whose judgment seems suited to the known situation. Learn what their priorities achieve, accept or override their actions, and carry the resulting production and relationships into later choices.",
-        "system": "Workers and supervisors retain history. Daily permanent allocations build capacity or weekly quota progress; equipment condition and relationship consequences carry forward. Engineering joins those tradeoffs in Part 03.",
-        "feedback": "Connect the session’s end to its beginning: committed quota progress, retained workers, changed equipment condition and a supervisor whose method you backed. Later sessions may also show engineering work; the recap uses actual history.",
-        "reward": "Competence plus authorship: “I can run this place, and this is how I chose to run it.” An earned new capability can open the next problem; a recovered setback can provide an equally complete session arc.",
-        "carry": "Save the exact factory, people, commitments and unresolved matters. A session boundary does not reset relationships, reroll incidents or manufacture an ending.",
-        "example": "Across early delivery cycles, LIMEN’s procedures preserve the line but limit output. Retaining completed robots strengthens the factory while leaving more quota for later. Choosing STILETTO on a later day changes the operating approach, while prior commitments and wear remain.",
-        "failure": "Thirty minutes of unrelated alerts has no arc. Thirty minutes without a visible payoff feels like preparation for a game that has not started. A session need not complete Act 1 or Brain 2.0."
+        "time": "7 shifts",
+        "name": "Weekly pressure",
+        "question": "How much can we deliver and what can we keep?",
+        "player": "Track the weekly target and consider retention. Keep running into Week 2 even if Week 1 ends short.",
+        "feedback": "Leadership opens Day 2 at 3/60 with one of seven days gone. Each clean press credits production once. Physical rack delivery makes the unit available for shipment or retention.",
+        "carry": "The same roster must cover CATHEXIS at Burn-in Theatre in Week 2. Injury accidents begin from Day 4 and breakdowns needing repair from Week 3."
       }
     ],
     "shift": {
@@ -2146,7 +2143,272 @@
       "Does the opening foreground adviser choice before any assignments, without exposing repair or station-staffing controls?",
       "Does daily allocation clearly show irreversible factory/weekly-quota commitments without implying payment at an unagreed time?",
       "Can the asset-driven interfaces and illustrated scenes carry the entire loop, its atmosphere and understandable consequences with no live 3D viewer?"
-    ]
+    ],
+    "wideShot": [
+      [
+        "Wash left empty",
+        "A dirty tray passes the bath and strikes Press. The press takes damage and the dirty stroke earns no clean production."
+      ],
+      [
+        "Wash staffed in time",
+        "From the same wide shot, the next tray drops into the bath and travels clean toward Press. Watch the treadle and Output to see whether the correction yields a clean stroke and whether its runner clears a place at Output."
+      ]
+    ],
+    "postings": [
+      {
+        "title": "Back STILETTO",
+        "rooms": "STILETTO at Security · LIMEN on Conveyor",
+        "summary": "Two notifications, clearance within one minute and scrambled posts. The Operator can send four-brain trucks once the previous truck has left, ring LIMEN for inspections or reassignments, change speed up to Medium and respond to events.",
+        "details": [
+          [
+            "Inspect or reassign",
+            "Ring LIMEN at the room intercom to inspect Intake, Wash, Drive or Press, or send one worker by a learned shift nickname to a station. Reassignment changes staffing counts. Passive rounds teach LIMEN nicknames and he corrects some mistakes slowly. On a call he hurries to collect the requested order, then travels to the post. The call spends real travel time."
+          ],
+          [
+            "Tomorrow’s preference",
+            "After good production, STILETTO favors keeping the rooms and an exhausted LIMEN wants Security. After poor production, she wants Conveyor and he wants another shift there. The threshold is open."
+          ]
+        ]
+      },
+      {
+        "title": "Back LIMEN",
+        "rooms": "LIMEN at Security · STILETTO on Conveyor",
+        "summary": "Security admits specialists in stages. The Operator gets New truck, Medium or High requests, and responses to calls and events. Inspections and reassignments sit outside this posting’s authority.",
+        "details": [
+          [
+            "The call at 4/60",
+            "In the working sketch, bob, sam, jo, kit and max are on the floor by 4/60. As max carries to Logistics and lou still waits in line, STILETTO calls from the Conveyor intercom."
+          ],
+          [
+            "Control latency",
+            "A speed request stays pending until STILETTO’s next physical pass at the intercom. kit then switches the drive. Show the pending request and actual speed separately."
+          ],
+          [
+            "What Security carries forward",
+            "Optional Security dialogue plays alongside work. Keeping the clerks opens the question of whether recognized supervisors still need ID. A ruling applied at checkout carries to its actual Day 3 witnesses."
+          ]
+        ],
+        "call": "Operator. My pressman’s in Logistics and my fucking runner’s still in line. Tell LIMEN to lift the bar. I want the two behind the desks, too.",
+        "replies": [
+          [
+            "Lift the bar",
+            "All ten to Conveyor."
+          ],
+          [
+            "Protocol is important",
+            "Keep ed and gus under LIMEN for the shift and clear the remaining floor crew promptly (working interpretation)."
+          ],
+          [
+            "Protocol is paramount",
+            "Keep both desks and admit each worker gradually by the Security chief’s procedures."
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "title": "Supply, speed and buffers",
+        "fields": [
+          [
+            "Intake and Wash",
+            "A truck takes the next two available Intake hands first while waiting space exists. Intake has 8 waiting, 2 prep, 2 ready and one loading lip. One washer attends three concurrent washes off the running belt. Output has three places."
+          ],
+          [
+            "Read the whole floor",
+            "Look for shrinking raw standing stock, free Wash slots, clean belt length, whether Press and its runners can clear Output, and the next arrival from Security. Dispatch before Intake empties if downstream is draining. Hold trucks while hands are unloading or work is piling up downstream. Waiting to call a truck leaves hands free for prep, but cannot slow trays already on the floor."
+          ],
+          [
+            "Choose and verify",
+            "Use Medium when Wash falls behind or Output fills. Use High when clean work can reach a staffed Press before the bell. Check Wash interceptions and missed dirty trays, an empty treadle or shorter queue, clean strokes, cleared Output, scrap, wear and work left at the bell. Judge the floor as a whole across a wave of work."
+          ]
+        ]
+      },
+      {
+        "title": "From the Day 1 shelf to Week 2",
+        "fields": [
+          [
+            "Day 1 handoff",
+            "Three clean cortexes. #3 is on Output and #4 sits raw on the shelf. Day 2 Leadership reveals 3/60 with one day gone."
+          ],
+          [
+            "Produced and delivered",
+            "A clean press increments produced once per unit. Delivery to a Logistics rack makes that unit eligible for eventual shipment or retention. There is no Logistics worker. Press workers carry only to the next station, directly to the racks or to Theatre. Theatre staff take conditioned output to the racks."
+          ],
+          [
+            "Weekly choices under study",
+            "A Week 1 shortfall carries forward into continued play. In Week 2, study 3–5 staff for CATHEXIS at Burn-in Theatre from the same roster. Options include modest retention or asking for more in exchange for an 80-cortex Week 2 quota. Allowances are open."
+          ]
+        ]
+      }
+    ],
+    "calibration": {
+      "title": "Provisional Day 2 calibration",
+      "intro": "Exploratory Systems observations from 192 matched Day 2 starts per policy in a reduced 300 s simulation. #4 was usable, with one worker on each earlier specialist post and staged arrivals. Estimated intercom passes every 22–30 s, two seconds to switch drive, and High after the decision in the fixed-speed comparisons.",
+      "caption": "Median new clean presses on Day 2, excluding the original three",
+      "columns": [
+        "Policy",
+        "All ten",
+        "Eight admitted promptly",
+        "Eight admitted gradually"
+      ],
+      "rows": [
+        [
+          "No truck",
+          1,
+          1,
+          1
+        ],
+        [
+          "One truck, then drift",
+          5,
+          5,
+          5
+        ],
+        [
+          "Routine supply + High",
+          8,
+          8,
+          8
+        ],
+        [
+          "Send whenever available + High",
+          9,
+          9,
+          8
+        ],
+        [
+          "Refill low Intake, watch Wash and Output, vary speed",
+          9,
+          9,
+          8
+        ]
+      ],
+      "comparison": [
+        "With eight workers admitted promptly, calling every available truck at High and pacing deliveries and speed both yielded a median of nine clean strokes.",
+        "At least one dirty brain reached Press in 82% of shifts with frequent trucks at High and 40% with paced control. Mean strikes fell from 1.35 to 0.51, and the median number of raw brains awaiting the belt at the bell fell from ten to two, including any still on the truck.",
+        "With paced control, two or more of the three Output slots were occupied for a median of 8 seconds with all ten workers, 38 seconds with eight admitted promptly, and 70 seconds with eight admitted gradually. Clean strokes ranged from 6–13, 6–11 and 6–10, respectively."
+      ],
+      "matchedCheck": "In a separate matched check with the same truck schedule and the same eight workers admitted promptly, requesting High near the bell with clean work heading to Press and two free Output slots yielded more clean strokes than staying at Medium in 34 of 192 shifts, fewer in 3 and the same in 155, with just one shift delivering more.",
+      "limits": "Routine supply is close to attentive play. Speed affects misses more than quota and some runs exceed ten. Stress and recovery events remain uncalibrated. Use these figures for design comparison only. Live telemetry, approved balance and weekly success odds remain open.",
+      "test": "Check whether players can read the cause of delays and sustain a run using whole-floor feedback without micromanaging trays."
+    },
+    "reading": [
+      [
+        "Ch. 5, “Predictability” · print pp. 123–124, PDF pp. 131–132",
+        "Predictable unloading priority and visible stock let the player anticipate the next batch. Check whether they can tell who will unload and when supplies will reach the line."
+      ],
+      [
+        "Ch. 5, “Decision Scope” and “Avoiding Flow Gaps” · print pp. 140–143, PDF pp. 148–151",
+        "Test when dispatch timing changes the outcome and when sending a truck becomes a habitual click."
+      ],
+      [
+        "Ch. 9, “Signal and Noise” · print pp. 225–226, PDF pp. 233–234",
+        "Show accumulated trays, a vacant treadle and requested versus actual speed at game scale. Check that players can read them from the wide shot without close-ups."
+      ]
+    ],
+    "links": [
+      [
+        "Day 1 Intro",
+        "/stepanoskin/loopforge/design#day-one-intro"
+      ],
+      [
+        "LEVEL’s Day 1 rehearsal",
+        "/loopforge-design/level-design-studio/index.html?mode=day-one-shift"
+      ],
+      [
+        "Supervisor × room matrix",
+        "/stepanoskin/loopforge/design#supervisor-rooms"
+      ],
+      [
+        "Deployed playable",
+        "/stepanoskin/loopforge/play"
+      ],
+      [
+        "SYSTEMS handoff",
+        "/stepanoskin/loopforge/design/studio/game-systems-designer#current-handoff"
+      ],
+      [
+        "Studio journal",
+        "/stepanoskin/loopforge/design/studio/dev-blog#13-december-2026-systems-when-to-intervene"
+      ],
+      [
+        "Historical comparative study",
+        "/stepanoskin/loopforge/design#loop-study"
+      ]
+    ],
+    "historical": {
+      "title": "From a second to a session",
+      "intro": "Build at night, choose whose judgment to trust in the morning, operate the prepared factory, then decide what output to keep. Evidence from that day informs the next night. The routine whole cycle targets about one minute; heavier days take two to three.",
+      "status": "Agreed cadence · proposed interface budget · runtime unchanged",
+      "boundary": "One second is immediate feedback. One minute is the routine cycle of review, advice, approval, operation and allocation. Heavier days target two to three minutes; reading has no deadline. Thirty minutes spans several days and delivery cycles. Building is removed.",
+      "cycle": [
+        [
+          "Build at night",
+          "Review the previous result and the remaining weekly obligation. Keep or change the operating approach. No placement, purchase or build mode; night remains the charging and review period."
+        ],
+        [
+          "Morning context",
+          "Read workforce, condition, funds and remaining weekly quota. The first morning introduces leadership’s mandate; later mornings use the previous result."
+        ],
+        [
+          "Choose adviser",
+          "Compare current short pitches, inspect the known tradeoff and appoint one adviser. This is the daily choice of whose judgment to trust, after preparing the physical factory."
+        ],
+        [
+          "Hear and authorize",
+          "Read the structured assessment and proposed arrangement for the prepared floor. Accept or override assignments with delegated authority visible. Detailed placement controls remain optional."
+        ],
+        [
+          "Operate",
+          "Use the console’s room feeds to read the constraint, then change eligible machinery/flow in a focused workspace and see the physical result. Return to the same console context. The adviser’s own-room incident decisions remain automatic; elsewhere consequential responses allow acceptance or override. No forced busywork on a sound line."
+        ],
+        [
+          "Commit and inherit",
+          "Permanently split completed robots between factory and weekly quota. Known losses, queues, wear and people carry into the next day’s operating choices."
+        ]
+      ],
+      "scales": [
+        {
+          "id": "second",
+          "time": "1 second",
+          "name": "Read the living factory",
+          "question": "Is this working as I intended?",
+          "player": "Follow a batch or supervisor, notice a change, or select something to inspect. Most seconds require no input. Consequential decisions pause, so a missed visual cue is not a reflex penalty.",
+          "system": "Batches, worker tasks, access routes, machine queues, equipment condition and supervisor actions drive continuous feedback. The next spatial conveyor proposal needs explicit station processing and worker task state, while keeping staffing automated rather than adding station allocation sliders.",
+          "feedback": "In the current prototype, artwork state, readable instruments, physical control response, sound and persistent incident cues show accepted, queued, rejected and completed actions. Resolved adviser-room events remain visible; decisions elsewhere bring forward a response interface. The future 3D view adds continuous belt, queue and posture changes over the same events.",
+          "reward": "The pleasure of a dense machine working, and recognition of a person’s characteristic behaviour. Visual variation helps identify meaningful changes.",
+          "carry": "A visible hesitation or growing queue becomes a question for the minute loop. Inspection retains the event and its source rather than demanding the player remember a fleeting animation.",
+          "example": "LIMEN’s procedure or STILETTO’s output policy changes the confirmed production and condition readouts. A matching illustrated room state and recorded report ground the result. Future spatial motion can show the different cadence; present feedback must work without it.",
+          "failure": "A constant spectacle with no readable state is noise. A click required every second turns direction into busywork. Neither should be the main source of difficulty."
+        },
+        {
+          "id": "minute",
+          "time": "1 minute",
+          "name": "Direct one factory day",
+          "question": "Whose judgment will I back today, and what did it cost?",
+          "player": "Read the useful starting context, choose today’s adviser, hear their concise assessment and approve or revise the arrangement. Run the shift, accept or override event recommendations outside their delegated room, then permanently allocate output and carry the result into tomorrow. This whole sequence targets about one minute; heavier days take two to three at most.",
+          "system": "The chosen adviser sets the priority and automatic authority in their assigned room. Production, equipment condition, individual workers and supervisor memories evolve through deterministic work and admitted choices. The day settles output to factory or weekly quota without resetting its consequences.",
+          "feedback": "Use short pitches, structured advice and concrete actions before commitment. During operation, distinguish automatic acts from decisions awaiting the player. End with completed output, known cost and a relevant reaction or outstanding issue; tomorrow reuses this result without repeating the full report.",
+          "reward": "A complete daily decision pays off: the factory made progress, a tradeoff became visible and the next adviser choice has context.",
+          "carry": "Retained workers, committed quota, wear, memories and unresolved issues persist. Early relief does not repair damage. Later engineering, conditioning and information dynamics deepen the same daily cadence.",
+          "example": "Choose STILETTO for output, approve her arrangement, observe her automatic Conveyor response, decide whether to back or override her Security recommendation, then split today’s completed robots between factory and quota. The resulting wear and reactions give tomorrow’s choice meaning.",
+          "failure": "A minute of production followed by several minutes of mandatory menus misses the pace. Reading every supervisor’s full brief, repeating yesterday’s report or confirming every automatic act creates busywork. Quiet successful days remain valid, with no compulsory accident or repair action."
+        },
+        {
+          "id": "session",
+          "time": "30 minutes",
+          "name": "Establish a way of running the place",
+          "question": "What kind of factory did my successful decisions create?",
+          "player": "Across several days, choose advisers whose judgment seems suited to the known situation. Learn what their priorities achieve, accept or override their actions, and carry the resulting production and relationships into later choices.",
+          "system": "Workers and supervisors retain history. Daily permanent allocations build capacity or weekly quota progress; equipment condition and relationship consequences carry forward. Engineering joins those tradeoffs in Part 03.",
+          "feedback": "Connect the session’s end to its beginning: committed quota progress, retained workers, changed equipment condition and a supervisor whose method you backed. Later sessions may also show engineering work; the recap uses actual history.",
+          "reward": "Competence plus authorship: “I can run this place, and this is how I chose to run it.” An earned new capability can open the next problem; a recovered setback can provide an equally complete session arc.",
+          "carry": "Save the exact factory, people, commitments and unresolved matters. A session boundary does not reset relationships, reroll incidents or manufacture an ending.",
+          "example": "Across early delivery cycles, LIMEN’s procedures preserve the line but limit output. Retaining completed robots strengthens the factory while leaving more quota for later. Choosing STILETTO on a later day changes the operating approach, while prior commitments and wear remain.",
+          "failure": "Thirty minutes of unrelated alerts has no arc. Thirty minutes without a visible payoff feels like preparation for a game that has not started. A session need not complete Act 1 or Brain 2.0."
+        }
+      ]
+    }
   },
   "uiDesign": {
     "title": "UI and simulation complexity",

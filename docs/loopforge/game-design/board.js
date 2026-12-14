@@ -43,9 +43,9 @@
     if(notify)announce(x.name+' selected');
   }
   function renderHorizon(id,notify=true){
-    const s=d.loops.scales.find(x=>x.id===id)||d.loops.scales[1];
+    const s=d.loops.scales.find(x=>x.id===id)||d.loops.scales[0];
     document.querySelectorAll('[data-horizon]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.horizon===s.id)));
-    document.getElementById('loop-detail').innerHTML=`<article class="loop-detail"><span class="status">Proposed attention horizon</span><h3>${escape(s.name)}</h3><blockquote class="quote">${escape(s.question)}</blockquote><div class="two-col"><dl>${def('Player activity',s.player)}${def('World activity',s.system)}${def('Feedback',s.feedback)}</dl><dl>${def('Payoff',s.reward)}${def('Carried outward',s.carry)}${def('Design trap',s.failure)}</dl></div><div class="inheritance"><span class="kicker">One example</span>${p(s.example)}</div></article>`;
+    document.querySelectorAll('[data-horizon-detail]').forEach(detail=>{detail.hidden=detail.dataset.horizonDetail!==s.id;});
     if(notify)announce(s.time+' horizon selected');
   }
   function renderMechanic(id,notify=true){
@@ -286,11 +286,11 @@
     if (!panel) return;
     const revealTarget = panel.hidden && target !== panel;
     openPanel(panel.id, false);
-    if (revealTarget || ['#level-design-studio', '#floor-layout'].includes(location.hash)) {
+    if (revealTarget || ['#level-design-studio', '#floor-layout', '#loops', '#loop-study'].includes(location.hash)) {
       target.scrollIntoView({block: 'start'});
     }
   }
   window.addEventListener('hashchange',openFromHash);
-  renderStage('line',false);renderRoute('order',false);renderPerson('limen',false);renderRumor('accident',false);renderBDI('blame',false);renderBeat('mandate',false);renderHorizon('minute',false);renderMechanic('flow',false);renderScreen('factory',false);renderAdviser('limen',false);
+  renderStage('line',false);renderRoute('order',false);renderPerson('limen',false);renderRumor('accident',false);renderBDI('blame',false);renderBeat('mandate',false);renderMechanic('flow',false);renderScreen('factory',false);renderAdviser('limen',false);
   openFromHash();
 })();

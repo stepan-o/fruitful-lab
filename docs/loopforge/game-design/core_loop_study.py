@@ -20,6 +20,7 @@ def figure(f,m,interactive,full_width=False):
 
 def render_core_loop_study(d,media,interactive=True):
     out='<div class="loop-study"><header class="section-head"><span class="kicker">Core loop study · decisions, returns and expression</span><h2>'+e(d['thesis'])+'</h2>'+p(d['intro'])+'</header>'
+    out+='<p>Historical comparative research. <a href="/stepanoskin/loopforge/design#loops">Open the current Core loops and sessions →</a></p>'
     out+='<div class="study-thesis"><b>Loopforge’s proposed centre</b>'+p('Make the machine work. Choose how to lead. Inherit the response.')+cycle(['Read the facts','Back an adviser','Commit and operate','Allocate output','Meet the consequences'])+'</div>'
     out+=detail('What we mean by a loop',p(d['status'])+fields(d['definitions'])+''.join('<h4>'+e(s['title'])+'</h4>'+p(s['text'])+links([('Primary reference',s['url'])]) for s in d['methods']))
     out+='<h3>Nine useful patterns</h3>'+p('Select a pattern for examples, a counterexample and its relevance to Loopforge. These overlap; the counterexamples challenge a rule, not the quality of a game.')+'<div class="study-families">'
@@ -45,6 +46,7 @@ def render_core_loop_study(d,media,interactive=True):
 
 def core_loop_markdown(d,media):
     out=['# '+d['title'],d['date'],'*Generated from game-design/core-loop-study.json and core-loop-media.v1.json.*','## '+d['thesis'],d['intro'],d['status']]
+    out.insert(3, 'Historical comparative research. [Open the current Core loops and sessions](/stepanoskin/loopforge/design#loops).')
     def rows(items):out.extend('**'+k+'.** '+v for k,v in items)
     def sources(items):out.append(' · '.join('['+k+']('+u+')' for k,u in items))
     out.append('## What we mean by a loop');rows(d['definitions'])

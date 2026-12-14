@@ -2,6 +2,14 @@
 
 Concrete problems, decisions and reviewed results from the owner-directed studio.
 
+## 13 December 2026 · SYSTEMS · When to intervene
+
+From a wide shot, an empty Wash lets a dirty tray strike Press. Fill the post in time and the next tray drops into the bath. The proposed Day 2 controls give the Operator different ways to address that constraint depending on who runs Conveyor. The review board follows the result from one tray to the next wave, then to the shift and the seven-shift quota.
+
+In a reduced simulation with 192 matched starts per policy and eight workers admitted promptly, calling every available truck at High and pacing deliveries and speed both yielded a median of nine clean strokes. With paced control, the share of shifts where a dirty brain reached Press fell from 82% to 40%, and mean strikes fell from 1.35 to 0.51. The median number of raw brains awaiting the belt at the bell fell from ten to two, including any still on the truck.
+
+Waiting to call a truck leaves hands free for prep, but cannot slow trays already on the floor. The open question is whether players can read those costs from the wide shot and choose a useful time to act. The figures are exploratory and balance remains uncalibrated. [Core loops and sessions](/stepanoskin/loopforge/design#loops) · [SYSTEMS handoff](/stepanoskin/loopforge/design/studio/game-systems-designer#current-handoff)
+
 ## 27 November 2026 · ENGINE · One click from the front page to Menu 06
 
 The public **Enter the factory** card opened the game in the same browser document, but the menu waited for a second click before starting its score. It now uses the activation from that first click. The ordinary browser regression waited a full minute for the recording on the earlier build. The corrected build played one loop in both Chromium and Fedora Firefox. Opening the game directly still gives the player a **Play music** control, and a saved mute carries into the next visit.

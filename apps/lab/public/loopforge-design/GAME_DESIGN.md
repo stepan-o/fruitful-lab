@@ -26,6 +26,144 @@ Brain 2.0 enables a generation intended to replace the workers building it. Neit
 
 ## Core loops and sessions
 
+13 December 2026 · For owner review
+
+Read the floor, make a call and watch the next tray. The picker shows proposed timings for testing player attention.
+
+The deployed campaign uses guided staffing orders under STILETTO, station clearances under LIMEN and rack-based quota credit. The truck, intercom and press-count rules below are proposals for ENGINE integration.
+
+### 1 second · Read the floor
+
+Where is work getting stuck?
+
+**Action.** Scan Intake stock, room at Wash, the clean belt, Press, Output and the next arrival from Security.
+
+**Visible consequence.** An unattended Wash lets a dirty tray through. A vacant treadle, full Output and pending drive request each tell a different story.
+
+**Carryover.** Remember the constraint. The next wave shows whether it cleared or moved downstream.
+
+### ~30 seconds · Intervene, then watch a wave
+
+Did the intervention reach the line?
+
+**Action.** Dispatch a truck for future work, or use the posting’s intercom controls to address the current constraint. Give the call time to reach the floor.
+
+**Visible consequence.** A truck adds raw stock after unloading. Actual speed changes moving trays. A corrected Wash catches the next tray in the bath.
+
+**Carryover.** Carry queues, scrap and wear into the next decision. Check whether clean work reaches Press and runners free Output.
+
+### ~5 minutes · Shift and supervision
+
+What did this posting get done by the bell?
+
+**Action.** Back a supervisor in the morning, work within that posting’s authority, and respond to events as the floor changes. Both supervisors hold their rooms all day.
+
+**Visible consequence.** Read clean strokes, rack arrivals and work left at the bell. Structured events and dialogue respond to visible conditions.
+
+**Carryover.** Output, wear, custody and witnessed rulings shape tomorrow. A checkout ruling on supervisor IDs matters to actual witnesses on Day 3.
+
+### 7 shifts · Weekly pressure
+
+How much can we deliver and what can we keep?
+
+**Action.** Track the weekly target and consider retention. Keep running into Week 2 even if Week 1 ends short.
+
+**Visible consequence.** Leadership opens Day 2 at 3/60 with one of seven days gone. Each clean press credits production once. Physical rack delivery makes the unit available for shipment or retention.
+
+**Carryover.** The same roster must cover CATHEXIS at Burn-in Theatre in Week 2. Injury accidents begin from Day 4 and breakdowns needing repair from Week 3.
+
+### The next tray, in the same wide shot
+
+**Wash left empty.** A dirty tray passes the bath and strikes Press. The press takes damage and the dirty stroke earns no clean production.
+
+**Wash staffed in time.** From the same wide shot, the next tray drops into the bath and travels clean toward Press. Watch the treadle and Output to see whether the correction yields a clean stroke and whether its runner clears a place at Output.
+
+### Day 2 postings
+
+#### Back STILETTO
+
+STILETTO at Security · LIMEN on Conveyor
+
+Two notifications, clearance within one minute and scrambled posts. The Operator can send four-brain trucks once the previous truck has left, ring LIMEN for inspections or reassignments, change speed up to Medium and respond to events.
+
+**Inspect or reassign.** Ring LIMEN at the room intercom to inspect Intake, Wash, Drive or Press, or send one worker by a learned shift nickname to a station. Reassignment changes staffing counts. Passive rounds teach LIMEN nicknames and he corrects some mistakes slowly. On a call he hurries to collect the requested order, then travels to the post. The call spends real travel time.
+
+**Tomorrow’s preference.** After good production, STILETTO favors keeping the rooms and an exhausted LIMEN wants Security. After poor production, she wants Conveyor and he wants another shift there. The threshold is open.
+
+#### Back LIMEN
+
+LIMEN at Security · STILETTO on Conveyor
+
+Security admits specialists in stages. The Operator gets New truck, Medium or High requests, and responses to calls and events. Inspections and reassignments sit outside this posting’s authority.
+
+**The call at 4/60.** In the working sketch, bob, sam, jo, kit and max are on the floor by 4/60. As max carries to Logistics and lou still waits in line, STILETTO calls from the Conveyor intercom.
+
+**Control latency.** A speed request stays pending until STILETTO’s next physical pass at the intercom. kit then switches the drive. Show the pending request and actual speed separately.
+
+**What Security carries forward.** Optional Security dialogue plays alongside work. Keeping the clerks opens the question of whether recognized supervisors still need ID. A ruling applied at checkout carries to its actual Day 3 witnesses.
+
+> Operator. My pressman’s in Logistics and my fucking runner’s still in line. Tell LIMEN to lift the bar. I want the two behind the desks, too.
+
+**Lift the bar.** All ten to Conveyor.
+
+**Protocol is important.** Keep ed and gus under LIMEN for the shift and clear the remaining floor crew promptly (working interpretation).
+
+**Protocol is paramount.** Keep both desks and admit each worker gradually by the Security chief’s procedures.
+
+### Supply, speed and buffers
+
+**Intake and Wash.** A truck takes the next two available Intake hands first while waiting space exists. Intake has 8 waiting, 2 prep, 2 ready and one loading lip. One washer attends three concurrent washes off the running belt. Output has three places.
+
+**Read the whole floor.** Look for shrinking raw standing stock, free Wash slots, clean belt length, whether Press and its runners can clear Output, and the next arrival from Security. Dispatch before Intake empties if downstream is draining. Hold trucks while hands are unloading or work is piling up downstream. Waiting to call a truck leaves hands free for prep, but cannot slow trays already on the floor.
+
+**Choose and verify.** Use Medium when Wash falls behind or Output fills. Use High when clean work can reach a staffed Press before the bell. Check Wash interceptions and missed dirty trays, an empty treadle or shorter queue, clean strokes, cleared Output, scrap, wear and work left at the bell. Judge the floor as a whole across a wave of work.
+
+### From the Day 1 shelf to Week 2
+
+**Day 1 handoff.** Three clean cortexes. #3 is on Output and #4 sits raw on the shelf. Day 2 Leadership reveals 3/60 with one day gone.
+
+**Produced and delivered.** A clean press increments produced once per unit. Delivery to a Logistics rack makes that unit eligible for eventual shipment or retention. There is no Logistics worker. Press workers carry only to the next station, directly to the racks or to Theatre. Theatre staff take conditioned output to the racks.
+
+**Weekly choices under study.** A Week 1 shortfall carries forward into continued play. In Week 2, study 3–5 staff for CATHEXIS at Burn-in Theatre from the same roster. Options include modest retention or asking for more in exchange for an 80-cortex Week 2 quota. Allowances are open.
+
+### Provisional Day 2 calibration
+
+Exploratory Systems observations from 192 matched Day 2 starts per policy in a reduced 300 s simulation. #4 was usable, with one worker on each earlier specialist post and staged arrivals. Estimated intercom passes every 22–30 s, two seconds to switch drive, and High after the decision in the fixed-speed comparisons.
+
+Median new clean presses on Day 2, excluding the original three
+
+| Policy | All ten | Eight admitted promptly | Eight admitted gradually |
+| --- | ---: | ---: | ---: |
+| No truck | 1 | 1 | 1 |
+| One truck, then drift | 5 | 5 | 5 |
+| Routine supply + High | 8 | 8 | 8 |
+| Send whenever available + High | 9 | 9 | 8 |
+| Refill low Intake, watch Wash and Output, vary speed | 9 | 9 | 8 |
+
+- With eight workers admitted promptly, calling every available truck at High and pacing deliveries and speed both yielded a median of nine clean strokes.
+- At least one dirty brain reached Press in 82% of shifts with frequent trucks at High and 40% with paced control. Mean strikes fell from 1.35 to 0.51, and the median number of raw brains awaiting the belt at the bell fell from ten to two, including any still on the truck.
+- With paced control, two or more of the three Output slots were occupied for a median of 8 seconds with all ten workers, 38 seconds with eight admitted promptly, and 70 seconds with eight admitted gradually. Clean strokes ranged from 6–13, 6–11 and 6–10, respectively.
+
+In a separate matched check with the same truck schedule and the same eight workers admitted promptly, requesting High near the bell with clean work heading to Press and two free Output slots yielded more clean strokes than staying at Medium in 34 of 192 shifts, fewer in 3 and the same in 155, with just one shift delivering more.
+
+Routine supply is close to attentive play. Speed affects misses more than quota and some runs exceed ten. Stress and recovery events remain uncalibrated. Use these figures for design comparison only. Live telemetry, approved balance and weekly success odds remain open.
+
+Check whether players can read the cause of delays and sustain a run using whole-floor feedback without micromanaging trays.
+
+### Reading and playtest checks
+
+Tynan Sylvester, *Designing Games*. Page references verified by the commissioning specialist.
+
+**Ch. 5, “Predictability” · print pp. 123–124, PDF pp. 131–132.** Predictable unloading priority and visible stock let the player anticipate the next batch. Check whether they can tell who will unload and when supplies will reach the line.
+
+**Ch. 5, “Decision Scope” and “Avoiding Flow Gaps” · print pp. 140–143, PDF pp. 148–151.** Test when dispatch timing changes the outcome and when sending a truck becomes a habitual click.
+
+**Ch. 9, “Signal and Noise” · print pp. 225–226, PDF pp. 233–234.** Show accumulated trays, a vacant treadle and requested versus actual speed at game scale. Check that players can read them from the wide shot without close-ups.
+
+[Day 1 Intro](/stepanoskin/loopforge/design#day-one-intro) · [LEVEL’s Day 1 rehearsal](/loopforge-design/level-design-studio/index.html?mode=day-one-shift) · [Supervisor × room matrix](/stepanoskin/loopforge/design#supervisor-rooms) · [Deployed playable](/stepanoskin/loopforge/play) · [SYSTEMS handoff](/stepanoskin/loopforge/design/studio/game-systems-designer#current-handoff) · [Studio journal](/stepanoskin/loopforge/design/studio/dev-blog#13-december-2026-systems-when-to-intervene) · [Historical comparative study](/stepanoskin/loopforge/design#loop-study)
+
+### Historical proposal · the one-minute day
+
 Build at night, choose whose judgment to trust in the morning, operate the prepared factory, then decide what output to keep. Evidence from that day informs the next night. The routine whole cycle targets about one minute; heavier days take two to three.
 
 *Agreed cadence · proposed interface budget · runtime unchanged*
@@ -44,7 +182,7 @@ One second is immediate feedback. One minute is the routine cycle of review, adv
 
 **Commit and inherit.** Permanently split completed robots between factory and weekly quota. Known losses, queues, wear and people carry into the next day’s operating choices.
 
-### 1 second · Read the living factory
+#### 1 second · Read the living factory
 
 Is this working as I intended?
 
@@ -62,7 +200,7 @@ Is this working as I intended?
 
 **Design trap.** A constant spectacle with no readable state is noise. A click required every second turns direction into busywork. Neither should be the main source of difficulty.
 
-### 1 minute · Direct one factory day
+#### 1 minute · Direct one factory day
 
 Whose judgment will I back today, and what did it cost?
 
@@ -80,7 +218,7 @@ Whose judgment will I back today, and what did it cost?
 
 **Design trap.** A minute of production followed by several minutes of mandatory menus misses the pace. Reading every supervisor’s full brief, repeating yesterday’s report or confirming every automatic act creates busywork. Quiet successful days remain valid, with no compulsory accident or repair action.
 
-### 30 minutes · Establish a way of running the place
+#### 30 minutes · Establish a way of running the place
 
 What kind of factory did my successful decisions create?
 
@@ -98,7 +236,7 @@ What kind of factory did my successful decisions create?
 
 **Design trap.** Thirty minutes of unrelated alerts has no arc. Thirty minutes without a visible payoff feels like preparation for a game that has not started. A session need not complete Act 1 or Brain 2.0.
 
-### The first shift, then repeated days
+#### The first shift, then repeated days
 
 Owner-approved R10 opening · repeated-day pacing and decisions remain proposed
 
@@ -134,7 +272,7 @@ The demonstrated first shift is an authored introduction with six manual gates: 
 
 **Development and help.** Open at a relevant milestone or on demand; not required visits in every daily loop.
 
-### Daily-loop requirements
+#### Daily-loop requirements
 
 - Budget all required reading, clicks and cinematic transitions. A minute of running plus several minutes of menus misses the requirement.
 - Keep adviser choice prominent. Inspection is free; explicit appointment fixes the adviser for the day. The player cannot supply a different priority.
@@ -146,7 +284,7 @@ The demonstrated first shift is an authored introduction with six manual gates: 
 - Avoid duplicate debrief/morning reports and compulsory visits to every focused screen. Keep detailed inspection and edits available.
 - One-second motion supports this short day; it must not delay interaction or substitute for an understandable consequence.
 
-### Part 01: when the third room should enter
+#### Part 01: when the third room should enter
 
 Agreed expression-first framing · proposed four-to-five-day test
 
@@ -184,7 +322,7 @@ Compare four and five completed two-room days in owner playtests. Ask what the p
 
 This is a proposed arc, not an implemented schedule. The one-day kernel cannot validate it. Use explicit world requirements for commissioning, never an invisible judgment of player understanding. Payment timing must allow investment when the factory is ready; do not require money that arrives only after the weekly deadline.
 
-### Current implementation and remaining work
+#### Current implementation and remaining work
 
 **Current scene.** R10 shows the opening, Security admission, four tutorial operations, paired production, a staffed cycle and departure into night. Its six manual gates pace an authored introduction; they do not yet offer adviser selection, alternative attendance or daily allocation. The terminal export records one tutorial, one paired and one staffed completion, with twelve original cast members outside.
 
@@ -200,7 +338,7 @@ This is a proposed arc, not an implemented schedule. The one-day kernel cannot v
 
 Reading pause freezes authoritative time and state. Cosmetic life during the pause grants no production, movement, rest, healing, release or shutdown. Physical safe stopping is a separate world action, not a reading aid. The broader routine-day timing and roughly 10–20 minute full-floor unlock target remain unmeasured proposals; they do not authorize shortening the approved opening or changing its state progression. The earlier three-shifts-per-thirty-minutes proposal remains discarded.
 
-### Illustrative seconds budget
+#### Illustrative seconds budget
 
 **Review · ~10s.** See the useful change and choose what deserves attention. The factory is prebuilt; no placement chores precede advice.
 
@@ -214,7 +352,7 @@ Reading pause freezes authoritative time and state. Cosmetic life during the pau
 
 Proposed split for testing, not an agreed timer.
 
-### The shift inside the session
+#### The shift inside the session
 
 One shift is the whole daily loop: about one minute for routine play, two to three for heavier days. Preparation, running, decisions and settlement all share that budget.
 
@@ -232,7 +370,7 @@ Owner direction: a routine game day lasts about one minute; a heavier day takes 
 
 Each day has one primary adviser choice, a concise plan and enough visible work to feel its result. Add consequential interruptions only when warranted. The UI budget includes every required screen, caption and transition; do not spend it on repeated summaries or automatic-action confirmations.
 
-### Recurring levers
+#### Recurring levers
 
 **Assignment and operating mandate.** Choose the adviser, who selects the daily priority and proposes assignments. Accept or override particular placements. Overrides are remembered challenges to their judgment; the proposal remains distinct from the actual orders and their execution.
 
@@ -246,9 +384,9 @@ Each day has one primary adviser choice, a concise plan and enough visible work 
 
 **Daily production allocation.** Commit completed robots to the factory or weekly quota. Every confirmed split is permanent; retained workers cannot later rescue a delivery shortage. Money and development use their own defined transactions.
 
-### Connected layers
+#### Connected layers
 
-#### 1 · Material flow
+##### 1 · Material flow
 
 Where is the line constrained?
 
@@ -256,7 +394,7 @@ Room production, completed output, worker counts and equipment condition. The co
 
 Present from the start. First make the physical cause readable.
 
-#### 2 · Delegated authority
+##### 2 · Delegated authority
 
 Whose method am I relying on?
 
@@ -264,7 +402,7 @@ LIMEN and STILETTO pursue different priorities; the same order can provoke diffe
 
 Also present from the start. Introduce personalities through work before explaining a psychology model.
 
-#### 3 · Strain and recovery
+##### 3 · Strain and recovery
 
 What is the operation consuming?
 
@@ -272,7 +410,7 @@ Work pressure, wear and stress affect capability and responses. Relief or preven
 
 Early operation reveals strain and physical cost. Engineering repair appears in Part 03 and THRUM’s specialist relief later; hidden worker history already exists.
 
-#### 4 · Accounts and beliefs
+##### 4 · Accounts and beliefs
 
 Who knows, believes or reports what?
 
@@ -280,7 +418,7 @@ Witnesses, reports and rumours influence interpretation. Claims may fail to spre
 
 Surface when a relevant disagreement, incident or contact occurs. Do not require an accident to teach incomplete information.
 
-#### 5 · Memory and commitment
+##### 5 · Memory and commitment
 
 Why did yesterday’s solution change today’s response?
 
@@ -288,7 +426,7 @@ Honoured promises, blame, respect and confidence influence later intentions.
 
 Close the feedback loop across shifts. Introduce deeper inspection only when the game permits it.
 
-#### 6 · Investment and capability
+##### 6 · Investment and capability
 
 What can this factory attempt next?
 
@@ -298,7 +436,7 @@ Unlock through mastery. Add one new decision family at a time rather than anothe
 
 These are views of connected state, not six standalone minigames. Pressure changes work; work produces evidence; people interpret that evidence; their next actions alter work. Money and workforce counts keep the consequences concrete.
 
-### Feedback loops
+#### Feedback loops
 
 **Growth.** Completed output → permanent factory allocation → usable workforce capacity → future output. Committing output to the weekly quota gives up that internal contribution. More workers help only where the factory can use them.
 
@@ -308,7 +446,7 @@ These are views of connected state, not six standalone minigames. Pressure chang
 
 **Information.** Incident or claim → selective exposure and interpretation → changed trust or stress → different behaviour → new evidence and further accounts.
 
-### The unassigned opening and the first weekly quota
+#### The unassigned opening and the first weekly quota
 
 Agreed opening rules; example trajectories and mastery checks remain proposals. A session need not cover the whole week, and reaching the week’s end does not automatically unlock the Theatre.
 
@@ -322,7 +460,7 @@ Agreed opening rules; example trajectories and mastery checks remain proposals. 
 
 **Carry the result into tomorrow.** Review hard facts and choose the next adviser. Safety, output and adaptive balance have different consequences as the deadline approaches. CATHEXIS arrives when the capability gate is earned, not because a session or week ended.
 
-#### Protect the line
+##### Protect the line
 
 **Choice.** Choose LIMEN and support preventive procedures; commit scarce daily output between growth and quota.
 
@@ -334,7 +472,7 @@ Agreed opening rules; example trajectories and mastery checks remain proposals. 
 
 **Design check.** The safety path must remain capable of progress. An injury is not required to create tension, expense or a consequential disagreement.
 
-#### Protect the delivery
+##### Protect the delivery
 
 **Choice.** Choose STILETTO and back her productive approach; decide how much of the larger output to retain permanently.
 
@@ -346,7 +484,7 @@ Agreed opening rules; example trajectories and mastery checks remain proposals. 
 
 **Design check.** An accident is not a scripted punishment for this choice. Repeated exposure should raise comprehensible risk; success must not erase the underlying cost.
 
-#### Adapt as the week develops
+##### Adapt as the week develops
 
 **Choice.** Start with either adviser, then choose later advisers and overrides in response to actual results.
 
@@ -358,7 +496,7 @@ Agreed opening rules; example trajectories and mastery checks remain proposals. 
 
 **Design check.** Balance is viable but not a universally optimal alternating sequence. It adds no third adviser or priority selector.
 
-### Later Act 1 sessions
+#### Later Act 1 sessions
 
 **Theatre / CATHEXIS.** CATHEXIS encounters an existing workforce, including early unindoctrinated cohorts. Conditioning interacts with the operating approach already established; better coordination can strengthen her independent audience.
 
@@ -370,7 +508,7 @@ Agreed opening rules; example trajectories and mastery checks remain proposals. 
 
 Production ticks and routine event resolution need no model call. Morning briefings are the first candidate for useful interpretation across observations and memories. Compare authored BDI, that baseline with generated prose, and admitted model reasoning. Use reasoning only if it improves meaningful advice and consequences; validate and record contributions, bound cost and latency, and retain a complete playable fallback.
 
-### Guardrails
+#### Guardrails
 
 - Communicate the purpose, known cost and observable result of the player’s choices. Hidden simulation depth should create enjoyable decisions without requiring mastery of all its calculations. The owner’s first prototype playtest is the initial acceptance gate.
 - Budget the whole day, not only conveyor runtime. About 60 seconds routine, two to three minutes for heavier days; protect adviser choice by removing redundant navigation and repeated exposition.
@@ -380,7 +518,7 @@ Production ticks and routine event resolution need no model call. Morning briefi
 - Safe and aggressive operating methods both need viable choices and characteristic liabilities. Neither is universally correct.
 - Keep the first slice to conveyor, Security, LIMEN, STILETTO, simple money/workforce accounting and one consequential recovery path. Defer new rooms and rich dialogue until this loop is playable.
 
-### Session tests
+#### Session tests
 
 - Can a routine day be completed around one minute with all required reading and transitions included?
 - Do consequential days, weekly calls and introductions fit two to three minutes without rushing comprehension?
@@ -2287,6 +2425,8 @@ Conditional situations, not seven compulsory missions. No scenario below is clai
 9 October 2026
 
 *Generated from game-design/core-loop-study.json and core-loop-media.v1.json.*
+
+Historical comparative research. [Open the current Core loops and sessions](/stepanoskin/loopforge/design#loops).
 
 ## What makes me want another turn?
 

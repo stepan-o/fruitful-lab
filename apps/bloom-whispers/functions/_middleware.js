@@ -14,6 +14,18 @@ export async function onRequest({ request, next }) {
     shouldRedirect = true;
   }
 
+  if ((request.method === "GET" || request.method === "HEAD") &&
+      /^\/guide-to-flower-meaning-and-occasions\/?$/.test(url.pathname)) {
+    url.pathname = "/flower-meaning-guide/";
+    shouldRedirect = true;
+  }
+
+  if ((request.method === "GET" || request.method === "HEAD") &&
+      /^\/(?:the-)?flower-ritual-quiz\/?$/.test(url.pathname)) {
+    url.pathname = "/flower-message-quiz/";
+    shouldRedirect = true;
+  }
+
   if (shouldRedirect) {
     return Response.redirect(url.toString(), 301);
   }

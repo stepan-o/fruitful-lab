@@ -107,7 +107,6 @@
 
 .game[data-display=normal]{position:fixed;inset:0;z-index:100;overflow:auto;overscroll-behavior:contain;background:#101918}
 .game[data-display=dev]{max-width:1280px;margin:auto}
-.dayTwo{width:100%;min-height:44px;background:#202b29;border:1px solid #8b846a;color:#efe1c6;cursor:pointer;font:600 16px/1.4 var(--font-console),sans-serif}
 .displaySwitch{display:flex;align-items:center;gap:10px;min-height:44px;color:#d9ceae;font:13px monospace;cursor:pointer}
 .displaySwitch input{appearance:none;width:42px;height:23px;border:1px solid #a3987b;border-radius:16px;background:radial-gradient(circle at 11px center,#f4d4a0 7px,transparent 8px) #23312d;cursor:pointer}
 .displaySwitch input:checked{background:radial-gradient(circle at 30px center,#85ded5 7px,transparent 8px) #203331}
@@ -116,12 +115,19 @@
 .game[data-display=normal] .menu{min-height:calc(100svh - var(--playbar));height:calc(100svh - var(--playbar))}
 @media(max-width:620px){.game{--playbar:84px}}
 
-.game[data-day-two=true]{position:relative;isolation:isolate;height:100svh;min-height:0;overflow:hidden}
-.game[data-day-two=true][data-display=normal]{position:fixed}
-.game[data-day-two=true] [aria-label="Factory playback"]{position:absolute;inset:auto 0 0;background:#0a1513ec;border:0;border-top:1px solid #abbd9e50}
 .commandError{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:12;background:#411e1c;color:#fff0d0;border-left:3px solid #ffc086;padding:10px 16px}
 
 .menuPreferences { display:flex; align-items:center; gap:1rem; }
 .menuPreferences .menuSetting { flex:1; }
 .musicControl { min-height:44px; padding:0 12px; color:var(--brass); background:transparent; border:1px solid #8b846a; font:600 13px/1.3 var(--font-console),sans-serif; cursor:pointer; }
 .voiceSetting { display:flex; align-items:center; gap:.6rem; min-height:44px; }
+
+.playback{position:sticky;top:0;z-index:15}
+.loading{min-height:60svh;display:grid;place-content:center;padding:24px}
+.saves{margin:10px 0;color:var(--brass)}
+.saves summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.saves[open]{display:grid;gap:6px;padding-bottom:8px}
+.saves form{display:grid;gap:6px}
+.saves label{font-size:13px}
+.saves :is(input,select,button){min-height:44px;padding:6px 10px;background:#172522;color:#f5e7c9;border:1px solid #87816b;width:100%}
+.game .menu:has(.saves[open]){height:auto;overflow:visible}

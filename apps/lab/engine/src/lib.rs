@@ -1,5 +1,6 @@
 pub mod bdi;
 pub mod campaign;
+pub mod days;
 pub mod history;
 pub mod host;
 pub mod intro;

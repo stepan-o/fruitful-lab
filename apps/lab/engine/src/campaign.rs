@@ -15,6 +15,8 @@ pub struct Game {
     pub phase: String,
     pub topic: i32,
     pub morning: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub days: Option<crate::days::Episode>,
 }
 impl Default for Game {
     fn default() -> Self {
@@ -27,10 +29,38 @@ impl Default for Game {
             phase: "intro".into(),
             topic: 0,
             morning: 0,
+            days: None,
         }
     }
 }
 impl Game {
+    pub fn review(seed: u32) -> Self {
+        Self {
+            world: World {
+                agents: Table::new(),
+                facts: Table::new(),
+                props: Table::new(),
+                events: vec![],
+                seq: 0,
+                rack: vec![],
+            },
+            intro: Intro {
+                elapsed: Table::new(),
+                t: 0,
+                confirmed: 0,
+                active: vec![],
+                admitted: Default::default(),
+                pieces: [[0; 2]; 3],
+                gate: 0,
+            },
+            shift: Shift::new(0, 0),
+            phase: String::new(),
+            topic: 0,
+            morning: 0,
+            days: Some(crate::days::Episode::new(seed)),
+        }
+    }
+
     fn departure(&mut self) {
         self.phase = "console".into();
         self.world.events.clear();
@@ -40,6 +70,9 @@ impl Game {
         self.shift = Shift::new(self.intro.t, self.world.rack.len());
     }
     pub fn timed(&self) -> bool {
+        if let Some(days) = &self.days {
+            return days.timed();
+        }
         match self.phase.as_str() {
             "intro" => !self.intro.held(),
             "floor" => !self.shift.held() && !self.shift.closed && self.shift.stage != "briefing",
@@ -48,6 +81,10 @@ impl Game {
         }
     }
     pub fn step(&mut self) {
+        if let Some(days) = &mut self.days {
+            days.step();
+            return;
+        }
         match self.phase.as_str() {
             "intro" => {
                 self.intro.advance(&mut self.world);
@@ -61,6 +98,9 @@ impl Game {
         }
     }
     pub fn apply(&mut self, c: &Value) -> Result<(), &'static str> {
+        if let Some(days) = &mut self.days {
+            return days.apply(c);
+        }
         let action = word(&c["action"]);
         let target = word(&c["target"]);
         match (self.phase.as_str(), action) {
@@ -132,6 +172,9 @@ impl Game {
     }
 
     pub(crate) fn project_with_case_history(&self, include_case_history: bool) -> Value {
+        if let Some(days) = &self.days {
+            return days.project();
+        }
         let w = &self.world;
         let s = &self.shift;
         let intro = self.phase == "intro";

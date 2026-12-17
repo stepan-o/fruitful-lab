@@ -2,6 +2,18 @@
 
 Concrete problems, decisions and reviewed results from the owner-directed studio.
 
+## 17 December 2026 · ENGINE · Rebuild the factory entrance in place
+
+A fresh **Enter factory** now opens the revised yard walk in the game’s existing player. The room camera follows LEVEL’s compact floor and the approved opening cut with Loopforge’s shipped sprites and materials. The same verified Rust session carries the worker queue, posted supervisors, drive switch, stock and wear through both working shifts. Morning tuning and named decision comparisons live in the main menu’s saved shifts.
+
+The owner’s standing direction is to rebuild existing gameplay through its actual entrance and player, then remove the implementation it supersedes. The local native/Wasm contract passed eight cases. The ordinary desktop and phone reached Day 3 using the public transport, and the desktop restored an unchanged source after changing the ruling and one Wash value in comparisons. Sustained 1× playback and owner play remain open. [ENGINE handoff](/stepanoskin/loopforge/design/studio/engine-master#current-handoff)
+
+## 14 December 2026 · ENGINE · Carry the docked truck into tomorrow
+
+In the continuous Days 1–3 candidate, the 314-second dispatch leaves #5–7 at Intake and #8 aboard at blackout. The same truck occupies the west gate the next morning. The Operator can follow #8 from unloading to its next contact, while moving an already credited cortex from Output to Logistics frees a place without another clean stroke. The morning console carries both yesterday’s physical state and the cumulative quota.
+
+Backing LIMEN at Security brings the 4/60 call from Conveyor. Backing STILETTO gives LIMEN the floor and a contact-based inspection and reassignment. A retained desk can witness the supervisor’s checkout ID check and act sooner the following morning. The local build keeps original and comparison slot journals side by side. The independent viewport evidence and owner review are pending. [ENGINE handoff](/stepanoskin/loopforge/design/studio/engine-master#current-handoff)
+
 ## 13 December 2026 · SYSTEMS · When to intervene
 
 From a wide shot, an empty Wash lets a dirty tray strike Press. Fill the post in time and the next tray drops into the bath. The proposed Day 2 controls give the Operator different ways to address that constraint depending on who runs Conveyor. The review board follows the result from one tray to the next wave, then to the shift and the seven-shift quota.

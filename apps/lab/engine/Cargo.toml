@@ -19,3 +19,6 @@ strip = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tungstenite = "0.28"
+
+[build-dependencies]
+sha2 = "0.10"

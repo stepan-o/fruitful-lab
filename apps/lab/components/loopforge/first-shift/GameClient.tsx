@@ -1,225 +1,432 @@
 "use client";
+
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
-import {clockText,openingMinute} from "../../../lib/loopforge/shifts/factory-clock";
-import FirstShift from "./FirstShift";
-import type {Frame} from "../../../lib/loopforge/engine/wire";
-import { WelcomeVoice } from "../../../lib/loopforge/engine/welcome-voice";
+import { useEffect, useRef, useState } from "react";
+import type { Frame } from "../../../lib/loopforge/engine/wire";
+import { daysSave, daysSchema, type DaysRender, type DaysState, type EffectiveTuning, type Opportunity } from "../../../lib/loopforge/engine/days-profile";
+import { readSlots, replayPoints, savesKey, trimSlot, type ReplayPoint, type Slot } from "../../../lib/loopforge/engine/campaign-saves";
 import { CampaignMusicPlayer, type PlaybackStatus } from "../../../lib/loopforge/engine/music-player";
-import { campaignMusic, menuMusic } from "../../../lib/loopforge/engine/music-score";
+import { compactMusic, menuMusic } from "../../../lib/loopforge/engine/music-score";
 import type { Room } from "../../../lib/loopforge/shifts/contract";
+import type { Speed } from "../../../lib/loopforge/shifts/playback";
+import FirstShift from "./FirstShift";
+import GraphicsSettings from "../graphics/GraphicsSettings";
 import PlaybackBar from "./PlaybackBar";
-import {type Speed} from "../../../lib/loopforge/shifts/playback";
-const DayTwo=dynamic(()=>import("./DayTwo"),{ssr:false});
-const IntroPlayer=dynamic(()=>import("../intro/CampaignIntro"),{ssr:false});
 import ThemeProvider, { useConsoleTheme } from "./ThemeProvider";
 import ThemeSettings from "./ThemeSettings";
-import GraphicsSettings from "../graphics/GraphicsSettings";
 import { ConsoleBeacon, ConsoleSignals } from "./ConsoleSignals";
 import { Art, Control, Kicker, materialStyle, type Media } from "./ConsoleParts";
 import s from "./themes.module.css";
 
-type Props={media:Media;legacyReview?:boolean;initialIntro?:boolean};
-function GameSession({media,legacyReview=false,initialIntro=false}:Props) {
-  const [hydrated,setHydrated]=useState(false);
-  const [legacyStarted,startLegacy]=useState(false);
-  const [frame,setFrame]=useState<Frame|null>(null),[menu,setMenu]=useState(true),[settings,setSettings]=useState(false);
-  const [dev,setDev]=useState(false),[starting,setStarting]=useState(false),[error,setError]=useState('');
-  const [paused,setPaused]=useState(true),[speed,setSpeed]=useState<Speed>(1),[resumable,setResumable]=useState(false);
-  const worker=useRef<Worker|null>(null),runId=useRef('');
-  const w=frame?.state.world,clock=clockText(w?.minute??openingMinute);
-  const welcomeElement = useRef<HTMLAudioElement>(null);
-  const voice = useRef<WelcomeVoice | null>(null);
-  const [welcomeEnabled, setWelcomeEnabled] = useState(true);
-  const [voicing, setVoicing] = useState(false);
-  const music = useRef<CampaignMusicPlayer | null>(null);
+const CampaignIntro = dynamic(() => import("../intro/CampaignIntro"), {ssr: false});
+
+type Props = { media: Media; legacyReview?: boolean };
+type VerifiedView = { frame: Frame<DaysState>; render: DaysRender };
+type Command = { id: string; action: string; day: number; nextDay?: number; resume: boolean };
+
+function shiftTime(ticks: number) {
+  const seconds = Math.floor(ticks / 20);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function GameSession({media, legacyReview = false}: Props) {
+  const [hydrated, setHydrated] = useState(false);
+  const [archiveStarted, setArchiveStarted] = useState(false);
+  const [view, setView] = useState<VerifiedView | null>(null);
+  const [menu, setMenu] = useState(true);
+  const [settings, setSettings] = useState(false);
+  const [dev, setDev] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [seeking, setSeeking] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [saveNote, setSaveNote] = useState("");
+  const [paused, setPaused] = useState(true);
+  const [speed, setSpeed] = useState<Speed>(1);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [selected, setSelected] = useState("");
+  const [branchName, setBranchName] = useState("");
+  const [replayPoint, setReplayPoint] = useState<ReplayPoint>("morning2");
+  const [tuning, setTuning] = useState<EffectiveTuning>();
+  const [command, setCommand] = useState<Command | null>(null);
+  const [camera, setCamera] = useState<{day: number; room: Room} | null>(null);
+  const [captioned, setCaptioned] = useState(true);
   const [musicStatus, setMusicStatus] = useState<PlaybackStatus>("ready");
-  const [camera, setCamera] = useState<{ room: Room; seq: number } | null>(null);
-  const floor = w?.floor;
-  const room = floor && !floor.held && camera?.seq === floor.shotSeq ? camera.room : floor?.shot ?? "security";
-  const seeks = useRef(0), skipping = useRef(false);
-  function chooseRoom(room: Room) {
-    if (floor) setCamera({room, seq: floor.shotSeq});
-  }
-  function toggleMusic() {
-    if (musicStatus === "playing") {
-      music.current?.mute();
-      try { localStorage.setItem("loopforge.music.muted", "yes"); } catch {}
-    } else {
-      try { localStorage.removeItem("loopforge.music.muted"); } catch {}
-      void music.current?.enable();
-    }
-  }
-  const key=initialIntro?'loopforge.kernel.day-one.1':'loopforge.kernel.journal.1';
-  function send(type:string,data:object={}){worker.current?.postMessage({type,...data});}
-  const inFlight=useRef<string|null>(null),[pending,setPending]=useState(false);
-  function clearPending(){inFlight.current=null;setPending(false);}
-  function intent(data:object){
-    if(inFlight.current||!worker.current)return;
-    if ("action" in data && data.action === "skip") {
-      skipping.current = true;
-      voice.current?.reset();
-      music.current?.reset();
-    }
-    const id=crypto.randomUUID();inFlight.current=id;setPending(true);setError('');
-    send('intent',{intent:data,id});
-  }
-  function startKernel(fresh=false){
-    if(worker.current&&!fresh)return;
-    worker.current?.terminate();clearPending();setFrame(null);setError('');
-    let save=null,legacy=null;try{if(!fresh){save=JSON.parse(sessionStorage.getItem(key)??'null');if(!save)legacy=JSON.parse(sessionStorage.getItem('loopforge.playthrough.1')??'null');}}catch{setError('Saved run could not be read.');}
-    seeks.current = 0;
-    skipping.current = false;
-    setCamera(null);
-    music.current?.reset(!save && !legacy);
-    voice.current?.reset(true);
-    runId.current=save?.run_id??legacy?.id??crypto.randomUUID();
-    const engine=new Worker(new URL('../../../lib/loopforge/engine/campaign.worker.ts',import.meta.url),{type:'module'});
-    worker.current=engine;engine.onerror=e=>{if(worker.current!==engine)return;music.current?.reset();voice.current?.reset();clearPending();setError(e.message||'Kernel unavailable');setStarting(false);};
-    engine.onmessage=({data:m})=>{
-      if(worker.current!==engine)return;
-      if(m.type==='view'){
-        if (m.seeked) seeks.current = Math.max(0, seeks.current - 1);
-        if (m.recovered || m.seeked) { music.current?.reset(); voice.current?.reset(); }
-        if (m.frame.state.world.phase !== "intro") skipping.current = false;
-        setFrame(m.frame);setPaused(m.paused);setSpeed(m.rate);setStarting(false);}
-      if(m.type==='save'){try{sessionStorage.setItem(key,JSON.stringify(m.journal));setResumable(true);}catch{setError('This tab could not save progress.');}}
-      if(m.type==='receipt'&&m.id===inFlight.current){clearPending();if(m.rejection){skipping.current=false;setError(m.rejection);}}
-      if(m.type==='notice'){seeks.current=0;setError(m.message);}
-      if(m.type==='error'){seeks.current=0;skipping.current=false;music.current?.reset();clearPending();setError(m.message);setStarting(false);}
-    };
-    send('boot',{run:runId.current,save,legacy});send('rate',{rate:speed});
-  }
-  function openMenu(){setCamera(null);setMenu(true);send('pause');}
-  function play(){if(settings)closeSettings();if(menu)enter();else send('play');}
-  function seek(seconds: number) {
-    if (settings) closeSettings();
-    seeks.current++;
-    voice.current?.reset();
-    setCamera(null);
-    music.current?.reset();
-    setMenu(false);
-    send('seek', {seconds});
-  }
-  function finish(){voice.current?.reset(true);setCamera(null);worker.current?.terminate();worker.current=null;sessionStorage.removeItem(key);sessionStorage.removeItem("loopforge.playthrough.1");setResumable(false);setFrame(null);setMenu(true);setPaused(true);}
-  useEffect(()=>{
-    // The server-rendered menu must not accept clicks before its handlers exist.
-    setHydrated(true);
-    try { setDev(localStorage.getItem('loopforge.display')==='dev'); } catch {}
-    try { setResumable(!!sessionStorage.getItem(key)||!!sessionStorage.getItem('loopforge.playthrough.1')); } catch {}
-    if (!legacyReview) {
-      if (welcomeElement.current) voice.current = new WelcomeVoice(welcomeElement.current);
-      try { setWelcomeEnabled(localStorage.getItem("loopforge.welcome.muted") !== "yes"); } catch {}
-      music.current = new CampaignMusicPlayer(setMusicStatus);
-      music.current.visibility(!document.hidden);
-      let muted = false;
-      try { muted = localStorage.getItem("loopforge.music.muted") === "yes"; } catch {}
-      if (muted) music.current.mute();
-      // The factory link navigates within this document, which retains its user activation.
-      else if (!initialIntro && navigator.userActivation?.hasBeenActive) void music.current.enable();
-    }
-    const hidden=()=>{
-      if (document.hidden) voice.current?.reset();
-      music.current?.visibility(!document.hidden);
-      send('visibility',{hidden:document.hidden});
-    };
-    if(initialIntro){startKernel(true);setMenu(false);send('play');}
-    document.addEventListener('visibilitychange',hidden);
-    return ()=>{voice.current?.reset();voice.current=null;music.current?.dispose();music.current=null;worker.current?.terminate();document.removeEventListener('visibilitychange',hidden);};
-  },[]);
-  useEffect(() => {
-    if (legacyReview) return;
-    if (menu) {
-      voice.current?.reset();
-      music.current?.update(menuMusic(settings), false);
-    } else if (frame && !seeks.current && !skipping.current) {
-      voice.current?.update(frame, room, !document.hidden && !paused && welcomeEnabled);
-      const view = campaignMusic(frame, room);
-      if (voicing && view.surface === "security") view.speech = true;
-      music.current?.update(view, paused);
-    }
-  }, [frame, menu, settings, room, paused, legacyReview, welcomeEnabled, voicing]);
-  const shell=useRef<HTMLDivElement>(null);
-  function present(full:boolean){
-    const root=shell.current;
-    if(!root)return;
-    // Keep the viewport composition on devices that reserve full screen for video.
-    if(full&&document.fullscreenEnabled&&!document.fullscreenElement)
-      void root.requestFullscreen().catch(()=>{});
-    if(!full&&document.fullscreenElement===root)void document.exitFullscreen().catch(()=>{});
-  }
-  function secondDay(){present(!dev);setStarting(true);startKernel(true);intent({action:'skip'});send('play');setMenu(false);}
-  const theme = useConsoleTheme()!;
+
+  const worker = useRef<Worker | null>(null);
+  const slotList = useRef<Slot[]>([]);
+  const storageKey = useRef<string | null>(savesKey);
+  const active = useRef<Slot | null>(null);
+  const inFlight = useRef<Command | null>(null);
+  const playOnPaint = useRef(false);
+  const protectSource = useRef(false);
+  const music = useRef<CampaignMusicPlayer | null>(null);
+  const shell = useRef<HTMLDivElement>(null);
   const start = useRef<HTMLButtonElement>(null);
+  const playbackMenu = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const settingsButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (settings) dialog.current?.showModal(); else dialog.current?.close(); }, [settings]);
-  useEffect(() => { if (menu&&hydrated) start.current?.focus(); }, [menu,hydrated]);
-  function closeSettings() { setSettings(false); settingsButton.current?.focus(); }
-  function enter(){
-    if(legacyReview){startLegacy(true);setMenu(false);return;}
-    present(!dev);setStarting(!worker.current);startKernel();send('play');setMenu(false);
+  const theme = useConsoleTheme()!;
+
+  const w = view?.frame.state.world;
+  const changingDay = command?.nextDay !== undefined && w?.day !== command.nextDay;
+  const room = camera && camera.day === w?.day ? camera.room : w?.phase === "working" ? "conveyor" : "security";
+  const selectedSlot = slots.find(slot => slot.slot_id === selected);
+  const points = (Object.keys(replayPoints) as ReplayPoint[]).filter(point => selectedSlot?.bookmarks[point]);
+  const point = points.includes(replayPoint) ? replayPoint : points[0];
+  const hasResume = !!selectedSlot || !!view || archiveStarted;
+  const busy = starting || seeking || saving;
+
+  function send(type: string, data: object = {}) {
+    worker.current?.postMessage({type, ...data});
   }
-  const toolbar=<PlaybackBar clock={clock} episode={menu?"LOOPFORGE":w?.phase==="intro"?"DAY 1":"DAY 2"}
-    disabled={!hydrated}
-    paused={menu||paused} speed={speed} canSeek={!!frame&&!starting} onPlay={play} onPause={()=>send("pause")}
-    onSpeed={rate=>{if(worker.current)send("rate",{rate});else setSpeed(rate);}} onSeek={seek} onMenu={menu?undefined:openMenu}/>;
-  const musicButton = !legacyReview && <button type="button" data-music-control
-    className={s.musicControl} disabled={!hydrated} onClick={toggleMusic}>
+
+  function write(slot: Slot) {
+    const updated = [...slotList.current.filter(other => other.slot_id !== slot.slot_id), slot];
+    try {
+      if (storageKey.current) sessionStorage.setItem(storageKey.current, JSON.stringify(updated));
+    } catch {
+      setError("This tab could not save the shift.");
+    }
+    slotList.current = updated;
+    setSlots(updated);
+    setSelected(slot.slot_id);
+  }
+
+  function fail(message: string) {
+    inFlight.current = null;
+    playOnPaint.current = false;
+    setCommand(null);
+    setStarting(false);
+    setSeeking(false);
+    setSaving(false);
+    setPaused(true);
+    setError(message);
+  }
+
+  function boot(source?: Slot, replay?: {point: ReplayPoint; label: string}) {
+    worker.current?.terminate();
+    const mark = replay && source?.bookmarks[replay.point];
+    active.current = source && !mark ? source : {
+      ...(source && mark ? trimSlot(source, mark.tick) : {journal: null, bookmarks: {}, trucks: []}),
+      slot_id: crypto.randomUUID(),
+      label: replay?.label ?? (slotList.current.length ? `Shift ${slotList.current.length + 1}` : "Baseline"),
+    };
+    protectSource.current = !!mark;
+    let awaitingMark = !!mark;
+    inFlight.current = null;
+    playOnPaint.current = !dev && !mark;
+    setCommand(null);
+    setError("");
+    setView(null);
+    setTuning(undefined);
+    setCamera(null);
+    setStarting(true);
+    setSeeking(!!mark);
+    setPaused(true);
+    music.current?.reset(!source);
+    const engine = new Worker(new URL("../../../lib/loopforge/engine/campaign.worker.ts", import.meta.url), {type: "module"});
+    worker.current = engine;
+    engine.onerror = event => {
+      if (worker.current === engine) fail(event.message || "The factory engine could not start.");
+    };
+    engine.onmessage = ({data: message}) => {
+      if (worker.current !== engine) return;
+      if (message.type === "view") {
+        if (awaitingMark && !message.seeked) return;
+        if (message.seeked) awaitingMark = false;
+        if (message.seeked || message.recovered) music.current?.reset();
+        setView({frame: message.frame, render: message.render});
+        setPaused(message.paused);
+        setSpeed(message.rate);
+        setStarting(false);
+        if (message.seeked) {
+          setSeeking(false);
+          requestAnimationFrame(() => playbackMenu.current?.querySelector<HTMLButtonElement>("button[aria-label='Forward 10 seconds']")?.focus({preventScroll: true}));
+        }
+      }
+      const input = inFlight.current;
+      if (message.type === "receipt" && input && message.id === input.id) {
+        inFlight.current = null;
+        setCommand(null);
+        if (message.rejection) {
+          setError(message.rejection);
+          return;
+        }
+        if (message.before && active.current) {
+          const {tick, hash} = message.before;
+          if (!protectSource.current && active.current.journal && tick < active.current.journal.head) {
+            active.current = {...trimSlot(active.current, tick), slot_id: crypto.randomUUID(), label: `Comparison ${slotList.current.length}`};
+          }
+          protectSource.current = false;
+          const bookmarks = {...active.current.bookmarks};
+          if (input.action === "ack_quota") bookmarks[input.day === 2 ? "morning2" : "morning3"] ??= {tick, hash};
+          if (input.day > 1 && ["appoint", "rule", "request_speed", "inspect", "reassign", "checkout_rule"].includes(input.action)) {
+            bookmarks.last = {tick, hash};
+            if (input.action === "rule" && input.day === 2) bookmarks.ruling = {tick, hash};
+          }
+          const trucks = input.day > 1 && input.action === "dispatch"
+            ? [...active.current.trucks, {tick: tick + 1, day: input.day, shiftTick: message.before.shiftTick}]
+            : active.current.trucks;
+          active.current = {...active.current, bookmarks, trucks};
+        }
+        if (input.resume) send("play");
+      }
+      if (message.type === "planned-truck" && active.current) {
+        const {tick, day, shiftTick} = message.before;
+        active.current = {...active.current, trucks: [...active.current.trucks, {tick: tick + 1, day, shiftTick}]};
+      }
+      if (message.type === "save" && active.current && daysSave(message.journal)) {
+        setTuning(message.journal.tuning.values);
+        if (!awaitingMark || message.journal.cursor === mark?.tick) {
+          active.current = {...active.current, journal: message.journal};
+          write(active.current);
+        }
+        setSaving(false);
+      }
+      if (message.type === "plan-notice") setError(message.message);
+      if (message.type === "notice") {
+        setSeeking(false);
+        setSaving(false);
+        setError(message.message);
+      }
+      if (message.type === "error") fail(message.message);
+    };
+    send("boot", {run: source?.journal?.run_id ?? crypto.randomUUID(), save: source?.journal});
+    send("visibility", {hidden: document.hidden});
+    send("rate", {rate: speed});
+    if (mark) send("seek", {bookmark: mark, truckPlan: source?.trucks.filter(truck => truck.tick > mark.tick)});
+  }
+
+  function intent(opportunity: Opportunity, data: object = {}) {
+    if (inFlight.current || !worker.current || busy) return;
+    const {action, day, room, id: opportunityId} = opportunity;
+    const input = {
+      id: crypto.randomUUID(), action, day,
+      nextDay: action === "next_morning" ? day + 1 : undefined,
+      resume: action === "appoint" && paused && !dev,
+    };
+    inFlight.current = input;
+    setCommand(input);
+    setError("");
+    send("intent", {id: input.id, intent: {action, day, room, opportunity_id: opportunityId, ...data}});
+  }
+
+  function present(full: boolean) {
+    const root = shell.current;
+    if (full && document.fullscreenEnabled && !document.fullscreenElement)
+      void root?.requestFullscreen().catch(() => {});
+    if (!full && document.fullscreenElement === root) void document.exitFullscreen().catch(() => {});
+  }
+
+  function enter(fresh = false, replay?: {point: ReplayPoint; label: string}) {
+    if (legacyReview) {
+      setArchiveStarted(true);
+      setMenu(false);
+      return;
+    }
+    present(!dev);
+    if (worker.current && !fresh && !replay && active.current?.slot_id === selected && view) {
+      if (!dev && w?.phase !== "complete") send("play");
+    } else {
+      boot(fresh ? undefined : selectedSlot, replay);
+    }
+    setMenu(false);
+  }
+
+  function openMenu() {
+    playOnPaint.current = false;
+    if (worker.current && view) {
+      setSaving(true);
+      send("pause");
+    }
+    setMenu(true);
+  }
+
+  function seek(seconds: number) {
+    setSeeking(true);
+    setError("");
+    music.current?.reset();
+    send("seek", {seconds});
+  }
+
+  function firstPaint() {
+    if (playOnPaint.current) {
+      playOnPaint.current = false;
+      send("play");
+    }
+  }
+
+  useEffect(() => {
+    setHydrated(true);
+    if (legacyReview) return;
+    try {
+      setDev(localStorage.getItem("loopforge.display") === "dev");
+      const {slots, message, writableKey} = readSlots(sessionStorage);
+      storageKey.current = writableKey;
+      slotList.current = slots;
+      setSlots(slots);
+      setSelected(slots.at(-1)?.slot_id ?? "");
+      setSaveNote(message);
+      setCaptioned(localStorage.getItem("loopforge.captions") !== "off");
+    } catch {
+      setSaveNote("This tab’s saved shifts or settings could not be read.");
+    }
+    music.current = new CampaignMusicPlayer(setMusicStatus);
+    if (localStorage.getItem("loopforge.music.muted") === "yes") music.current.mute();
+    else if (navigator.userActivation?.hasBeenActive) void music.current.enable();
+
+    const visibility = () => {
+      music.current?.visibility(!document.hidden);
+      send("visibility", {hidden: document.hidden});
+    };
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      worker.current?.terminate();
+      worker.current = null;
+      music.current?.dispose();
+      music.current = null;
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [legacyReview]);
+
+  useEffect(() => {
+    if (menu) music.current?.update(menuMusic(settings), false);
+    else if (view && !seeking && !changingDay) music.current?.update(compactMusic(view.frame.state, room), paused);
+  }, [menu, settings, view, room, paused, seeking, changingDay]);
+
+  useEffect(() => {
+    if (settings) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [settings]);
+  useEffect(() => {
+    if (menu && shell.current) shell.current.scrollTop = 0;
+    if (menu && hydrated && !busy) start.current?.focus();
+    if (!menu && !busy && !legacyReview && document.activeElement === document.body)
+      playbackMenu.current?.querySelector<HTMLButtonElement>('[aria-label="Factory playback"] > button')?.focus({preventScroll: true});
+  }, [menu, hydrated, busy, legacyReview]);
+
+  function closeSettings() {
+    setSettings(false);
+    settingsButton.current?.focus();
+  }
+
+  function toggleMusic() {
+    if (musicStatus === "playing") music.current?.mute();
+    else void music.current?.enable();
+    try {
+      if (musicStatus === "playing") localStorage.setItem("loopforge.music.muted", "yes");
+      else localStorage.removeItem("loopforge.music.muted");
+    } catch {}
+  }
+
+  const episode = menu ? "LOOPFORGE" : changingDay ? `OPENING DAY ${command?.nextDay}` : w && !seeking ? `DAY ${w.day}` : "FACTORY";
+  const toolbar = <PlaybackBar clock={menu || changingDay || seeking || !w ? "—" : shiftTime(w.day === 1 ? w.presentation_tick : w.shift_tick)}
+    episode={episode} disabled={!hydrated || busy || changingDay} paused={menu || paused} speed={speed}
+    canSeek={!!view && !command && !menu} ended={w?.phase === "complete" && !menu}
+    onPlay={() => {
+      if (settings) closeSettings();
+      if (menu) enter();
+      else send("play");
+    }} onPause={() => send("pause")}
+    onSpeed={rate => {setSpeed(rate); if (worker.current) send("rate", {rate});}}
+    onSeek={seek} onMenu={menu ? undefined : openMenu}/>;
+  const musicButton = !legacyReview && <button type="button" data-music-control className={s.musicControl}
+    disabled={!hydrated} onClick={toggleMusic}>
     {musicStatus === "playing" ? "Mute music" : musicStatus === "unavailable" ? "Retry music" : "Play music"}
   </button>;
-  return <div ref={shell} onClickCapture={event => {
-    if ((musicStatus === "ready" || musicStatus === "playing") && !(event.target as Element).closest("[data-music-control]"))
-      void music.current?.enable();
-  }} className={s.game} style={{ ...materialStyle(media), ...theme.style }} data-day-two={!menu&&!!w&&w.phase!=="intro"} data-theme={theme.recipe.shell} data-display={legacyReview?"legacy":dev?"dev":"normal"}>
-    {!legacyReview && <audio ref={welcomeElement} preload="none" src="/loopforge-shifts/limen-welcome.mp3"
-      onPlaying={() => setVoicing(true)} onEnded={() => setVoicing(false)} onPause={() => setVoicing(false)}/>}
-    {!legacyReview&&!settings&&toolbar}
+  const visible = !menu && !seeking && !changingDay ? view : null;
+  return <div ref={shell} className={s.game} style={{...materialStyle(media), ...theme.style}}
+    data-display={legacyReview ? "legacy" : dev ? "dev" : "normal"} data-theme={theme.recipe.shell}
+    data-schema={visible ? daysSchema : undefined} data-step-hash={visible?.frame.hash}
+    data-tick={visible?.frame.tick} data-day={visible?.frame.state.world.day} data-phase={visible?.frame.state.world.phase}
+    data-pending-day={changingDay ? command?.nextDay : undefined}
+    onClickCapture={event => {
+      if ((musicStatus === "ready" || musicStatus === "playing") && !(event.target as Element).closest("[data-music-control]"))
+        void music.current?.enable();
+    }}>
+    {!settings && !legacyReview && <div ref={playbackMenu} className={s.playback}>{toolbar}</div>}
     {menu && <main className={s.menu} aria-label="Loopforge start menu">
-      <ConsoleBeacon active={!settings} />
-      <div className={s.menuScene}><Art media={media} id="lobby-room" sizes="100vw" priority /></div>
-      <div className={s.menuGlass} aria-hidden="true" />
+      <ConsoleBeacon active={!settings}/>
+      <div className={s.menuScene}><Art media={media} id="lobby-room" sizes="100vw" priority/></div>
+      <div className={s.menuGlass} aria-hidden="true"/>
       <section className={s.menuPanel} data-light-frame>
         <Kicker>DIRECTOR ACCESS / LOOPFORGE</Kicker>
-        <Art media={media} id="logo" className={s.menuLogo} sizes="320px" priority />
+        <Art media={media} id="logo" className={s.menuLogo} sizes="320px" priority/>
         <h1>First shift</h1>
-        <p className={s.menuMotto}>Truth stays clean.<br />Story gets messy.</p>
-        <button ref={start} className={s.startControl} disabled={!hydrated||starting||(legacyReview&&theme.loading)} onClick={enter}>{frame||resumable||legacyStarted ? "Resume shift" : legacyReview?"Start shift":"Enter factory"}<span>01 / TAKE CHARGE OF THE FACTORY</span></button>
-        {!legacyReview&&<>
-          <button className={s.dayTwo} disabled={!hydrated||starting} onClick={secondDay}>{starting?"Opening console…":"2nd day"}</button>
-          <label className={s.displaySwitch}><span>Full screen</span><input type="checkbox" role="switch" aria-label="Dev mode" disabled={!hydrated} checked={dev} onChange={e=>{present(!e.target.checked);setDev(e.target.checked);localStorage.setItem("loopforge.display",e.target.checked?"dev":"normal");}}/><span>Dev mode</span></label>
-          {error&&<p role="alert">{error}</p>}
-        </>}
-        <div className={s.menuPreferences}><button ref={settingsButton} className={s.menuSetting} disabled={!hydrated} onClick={() => setSettings(true)}>Settings <span>Graphics / presentation</span></button>{musicButton}</div>
-        {initialIntro&&dev&&<Link href="/stepanoskin/loopforge/play/day-one?review=sprites">Archived sprite study</Link>}
+        <p className={s.menuMotto}>Truth stays clean.<br/>Story gets messy.</p>
+        <button ref={start} className={s.startControl} disabled={!hydrated || busy || (legacyReview && theme.loading)}
+          onClick={() => enter()}>{hasResume ? "Resume shift" : legacyReview ? "Start shift" : "Enter factory"}
+          <span>01 / TAKE CHARGE OF THE FACTORY</span>
+        </button>
+          {slots.length > 0 && <details className={s.saves}>
+            <summary>Saved shifts and comparisons</summary>
+            <label htmlFor="campaign-slot">Saved shift</label>
+            <select id="campaign-slot" value={selected} onChange={e => setSelected(e.target.value)}>
+              {slots.map(slot => <option key={slot.slot_id} value={slot.slot_id}>{slot.label} · tick {slot.journal?.cursor}</option>)}
+            </select>
+            {points.length > 0 && <form onSubmit={e => {
+              e.preventDefault();
+              const label = branchName.trim();
+              if (point && label) enter(false, {point, label});
+            }}>
+              <label htmlFor="campaign-replay">Replay from</label>
+              <select id="campaign-replay" value={point} onChange={e => setReplayPoint(e.target.value as ReplayPoint)}>
+                {points.map(key => <option key={key} value={key}>{replayPoints[key]}</option>)}
+              </select>
+              <label htmlFor="campaign-branch">Comparison name</label>
+              <input id="campaign-branch" value={branchName} onChange={e => setBranchName(e.target.value)} maxLength={64} required/>
+              <button type="submit" disabled={busy || !branchName.trim()}>Open comparison</button>
+            </form>}
+            <button type="button" disabled={busy} onClick={() => enter(true)}>New shift</button>
+          </details>}
+          {!legacyReview && <label className={s.displaySwitch}><span>Full screen</span><input type="checkbox" role="switch" aria-label="Dev mode"
+            disabled={!hydrated} checked={dev} onChange={e => {
+              const value = e.target.checked;
+              if (value) send("pause");
+              present(!value);
+              setDev(value);
+              try { localStorage.setItem("loopforge.display", value ? "dev" : "normal"); } catch {}
+            }}/><span>Dev mode</span></label>}
+          {saveNote && <p className={s.sessionNote}>{saveNote}</p>}
+        {error && <p role="alert">{error}</p>}
+        <div className={s.menuPreferences}>
+          <button ref={settingsButton} className={s.menuSetting} disabled={!hydrated} onClick={() => setSettings(true)}>Settings <span>Graphics / presentation</span></button>
+          {musicButton}
+        </div>
         <Link href="/stepanoskin/loopforge" prefetch={false}>← Back to Loopforge</Link>
-        <small className={s.sessionNote}>{frame||resumable||legacyStarted ? "Your shift is paused. Resume to continue." : legacyReview?"Archived first-turn review":"Days 1–2 · Week one"}</small>
-        <small className={s.sessionNote}>{legacyReview?"Progress lasts while this page stays open.":"Progress is saved in this tab."}</small>
+        <small className={s.sessionNote}>{legacyReview ? "Archived first-turn review" : "Days 1–3 · Saves stay in this tab"}</small>
         {theme.error && <p role="alert">{theme.message}</p>}
       </section>
     </main>}
-    {legacyReview&&legacyStarted&&<div hidden={menu} inert={menu}><FirstShift media={media} suspended={menu} onOpenMenu={()=>setMenu(true)}/></div>}
-    {!menu&&error&&<p className={s.commandError} role="alert">{error}</p>}
-    {!menu&&frame&&w&&<>
-      {w.phase==="intro"&&<IntroPlayer frame={frame} paused={paused} intent={intent}/>}
-      {w.phase!=="intro"&&<DayTwo frame={frame} paused={paused} pending={pending} onIntent={intent} onFinish={finish} room={room} chooseRoom={chooseRoom}/>}
-    </>}
+    {!menu && error && <p className={s.commandError} role="alert">{error}</p>}
+    {legacyReview && archiveStarted && <div hidden={menu} inert={menu}><FirstShift media={media} suspended={menu} onOpenMenu={() => setMenu(true)}/></div>}
+    {!menu && !visible && !legacyReview && <main className={s.loading}>
+      <p role="status">{changingDay ? `Opening Day ${command?.nextDay}…` : seeking ? "Verifying recording…" : starting ? "Opening the factory…" : "The factory is paused."}</p>
+      {!busy && !changingDay && <Control onClick={openMenu}>Return to menu</Control>}
+    </main>}
+    {visible && <CampaignIntro view={visible} paused={paused} pending={!!command} room={room}
+      chooseRoom={room => {if (w) setCamera({day: w.day, room});}} intent={intent}
+      tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={firstPaint}/>}
     <dialog ref={dialog} className={s.menuDialog} onClose={closeSettings} aria-labelledby="menu-settings-title"
-      onClick={e => { if (e.target === dialog.current) closeSettings(); }}>
-      {!legacyReview&&settings&&toolbar}
-      <ConsoleBeacon active={settings} />
+      onClick={e => {if (e.target === dialog.current) closeSettings();}}>
+      {settings && !legacyReview && toolbar}
+      <ConsoleBeacon active={settings}/>
       <header><Kicker>Loopforge / Settings</Kicker><h2 id="menu-settings-title">Game settings.</h2></header>
       <button className={s.closeSettings} onClick={closeSettings} aria-label="Close settings">Close ×</button>
       {settings && <>{musicButton}{!legacyReview && <label className={s.voiceSetting}>
-        <input type="checkbox" checked={welcomeEnabled} onChange={e => {
-          setWelcomeEnabled(e.target.checked);
-          try { localStorage.setItem("loopforge.welcome.muted", e.target.checked ? "no" : "yes"); } catch {}
-        }}/>Hear LIMEN’s greeting</label>}<GraphicsSettings expanded /><ThemeSettings onPreview={closeSettings} /></>}
+        <input type="checkbox" checked={captioned} onChange={e => {
+          setCaptioned(e.target.checked);
+          try { localStorage.setItem("loopforge.captions", e.target.checked ? "on" : "off"); } catch {}
+        }}/>Show captions</label>}<GraphicsSettings expanded/><ThemeSettings onPreview={closeSettings}/></>}
       <Control onClick={closeSettings}>Return to menu</Control>
     </dialog>
   </div>;
 }
-export default function GameClient(props:Props) {
-  return <ThemeProvider><ConsoleSignals><GameSession {...props} /></ConsoleSignals></ThemeProvider>;
+
+export default function GameClient(props: Props & { initialIntro?: boolean }) {
+  if (props.initialIntro) redirect("/stepanoskin/loopforge/play");
+  return <ThemeProvider><ConsoleSignals><GameSession {...props}/></ConsoleSignals></ThemeProvider>;
 }

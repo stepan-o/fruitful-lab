@@ -1,5 +1,7 @@
 //! Host services are outside KVP. The only viewer ingress is UTF-8 JSON at WIRE.
 use crate::{
+    campaign::Game,
+    days,
     history::{History, Journal},
     session::Session,
 };
@@ -10,8 +12,56 @@ pub const BUDGET: u32 = 2;
 pub const APPLIED: u32 = 3;
 pub const ARTIFACT: u32 = 4;
 pub const SAVE: u32 = 5;
+pub const BOOT_DAYS: u32 = 6;
 pub fn invoke(slot: &mut Option<Session>, op: u32, v: Value) -> Result<Value, &'static str> {
+    if op == BOOT_DAYS {
+        *slot = None;
+        let id = v["run"]
+            .as_str()
+            .filter(|id| {
+                id.len() == 36
+                    && id.bytes().enumerate().all(|(i, c)| {
+                        if matches!(i, 8 | 13 | 18 | 23) {
+                            c == b'-'
+                        } else {
+                            c.is_ascii_hexdigit()
+                        }
+                    })
+            })
+            .ok_or("Invalid playtest identity")?;
+        if v["profile"] != days::PROFILE
+            || v["schema_version"] != days::SCHEMA
+            || v["preset"] != days::PRESET
+            || v["content"] != days::CONTENT
+            || !v["legacy"].is_null()
+        {
+            return Err("Unsupported playtest profile pins");
+        }
+        let seed = v["seed"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or("Invalid playtest seed")?;
+        let history = if v["save"].is_null() {
+            History::from_game(Game::review(seed))
+        } else {
+            History::restore_days(v["save"].clone(), id, seed)?
+        };
+        *slot = Some(Session::new(id.into(), history));
+        return Ok(
+            json!({"run":id,"profile":days::PROFILE,"schema_version":days::SCHEMA,
+            "preset":days::PRESET,"content":days::CONTENT,"seed":seed}),
+        );
+    }
     if op == BOOT {
+        if !v["profile"].is_null()
+            || v["save"]["version"] == 3
+            || v["schema_version"]
+                .as_str()
+                .is_some_and(|schema| schema != crate::session::SCHEMA)
+        {
+            return Err("The ordinary profile requires an ordinary save");
+        }
+
         let id = v["run"]
             .as_str()
             .filter(|s| s.len() == 36)

@@ -1,3 +1,4 @@
+import type { DaysState } from "./days-profile";
 import manifest from "../../../public/loopforge-design/music-audition/day-two/cues.json";
 import { storyRoom } from "../intro/story-camera";
 import { approachZone, type Room } from "../shifts/contract";
@@ -66,6 +67,24 @@ export function campaignMusic(frame: Frame, room: Room): MusicView {
      m.hold.startsWith("LIMEN calling ") || m.hold === "Needs worker")));
   return { ...view, tier: working >= 3 ? "full" : working === 2 ? "four" : "two",
     production: waiting ? "waiting" : working ? "running" : "unknown" };
+}
+
+export function compactMusic(state: DaysState, room: Room): MusicView {
+  const {world, agents} = state;
+  const speech = world.captions.some(cue => cue.speaker_label !== "BELL");
+  if (world.phase === "intro") {
+    const working = world.speed.actual !== "stopped";
+    const staff = agents.filter(actor => actor.room === "conveyor" && actor.id === actor.id.toLowerCase()).length;
+    const surface = world.shot?.label.startsWith("Security") || world.shot?.label.startsWith("Front yard")
+      ? "day-one-security" : working ? "day-one-line" : "first-line";
+    return {...neutral, surface, speech, tier: staff >= 7 ? "full" : staff >= 4 ? "four" : "two",
+      production: working ? "running" : "waiting"};
+  }
+  if (world.phase === "morning") return {...neutral, surface: "briefing", speech};
+  if (world.phase === "complete" || world.phase === "checkout")
+    return {...neutral, surface: "results", speech, bell: world.bells.at(-1)?.boundary_tick ?? 0};
+  const running = world.speed.actual !== "stopped";
+  return {...neutral, surface: room, speech, production: running ? "running" : "waiting"};
 }
 
 export function transitionCue(before: MusicView | null, next: MusicView): Cue | undefined {

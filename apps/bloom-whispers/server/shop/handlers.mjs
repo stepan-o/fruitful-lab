@@ -76,7 +76,17 @@ export function checkout(request, env) {
     const product = lines ? requireProduct(lines[0].id,"live",env.BLOOM_SHOP_RELEASE_PRODUCTS) : requireProduct(body.productId,mode,env.BLOOM_SHOP_RELEASE_PRODUCTS);
     const version = lines ? lines[0].version : checkoutFilesVersion(env,product.id,mode);
     if(!lines) await requireFiles(env,product.id,version);
-    const form = new URLSearchParams({ mode: "payment", "line_items[0][quantity]": "1" });
+    // Both Bloom Whispers checkout paths set the appearance on this session only.
+    const form = new URLSearchParams({
+      mode: "payment",
+      "line_items[0][quantity]": "1",
+      "branding_settings[display_name]": "Bloom Whispers",
+      "branding_settings[logo][type]": "url",
+      "branding_settings[logo][url]": "https://bloomwhispers.com/assets/bloom%20whispers%20assets%20logo.png",
+      "branding_settings[button_color]": "#203f35",
+      "branding_settings[background_color]": "#fffdf7",
+      "branding_settings[border_style]": "rounded",
+    });
     if(lines) addCartPrices(form,lines);
     const fixedPriceId = lines ? null : await addSessionPrice(env,product,form,mode);
     const now = Math.floor(Date.now() / 1000);

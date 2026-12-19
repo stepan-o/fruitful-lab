@@ -321,6 +321,31 @@ function livePayment(f) {
   return eventRequest(f.env, "checkout.session.completed", { id: f.session.id }, { livemode: true });
 }
 
+test("cart and direct checkout send the same Bloom Whispers branding only on session creation", async t => {
+  const f = liveFixture(t, { BLOOM_SHOP_CART_ENABLED: "true" });
+  await start(f, { productIds: ["BW-030"] });
+  await start(f, { productId: "BW-030" });
+
+  const stripeCalls = f.calls.filter(call => new URL(call.url).hostname === "api.stripe.com");
+  const writes = stripeCalls.filter(call => call.options.method === "POST");
+  assert.equal(writes.length, 2);
+  for (const { url, options } of writes) {
+    assert.equal(url, "https://api.stripe.com/v1/checkout/sessions");
+    assert.equal(options.headers["Stripe-Version"], "2025-09-30.clover");
+    assert.equal(options.body.get("line_items[0][price]"), galleryPrice);
+    const branding = [...options.body].filter(([key]) => key.startsWith("branding_settings"));
+    assert.deepEqual(Object.fromEntries(branding), {
+      "branding_settings[display_name]": "Bloom Whispers",
+      "branding_settings[logo][type]": "url",
+      "branding_settings[logo][url]": "https://bloomwhispers.com/assets/bloom%20whispers%20assets%20logo.png",
+      "branding_settings[button_color]": "#203f35",
+      "branding_settings[background_color]": "#fffdf7",
+      "branding_settings[border_style]": "rounded",
+    });
+  }
+  assert.deepEqual(writes.map(({ options }) => new URL(options.body.get("cancel_url")).searchParams.get("cart")), ["open", null]);
+});
+
 test("live checkout delivers the approved USD 14.99 bundle and reports one consented purchase", async t => {
   const f = liveFixture(t, { BLOOM_SHOP_AUTOMATIC_TAX: "true" });
   const availabilityResponse = await availability(new Request(LIVE_ORIGIN + "/api/shop/availability"), f.env);

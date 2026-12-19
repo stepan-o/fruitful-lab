@@ -18,25 +18,16 @@ test("all 30 USD items make one tax-inclusive Stripe form and match a full page 
   assert.equal(matchCartLines(lines,items,"live"),false);
 });
 
-test("only a Bloom Whispers cart session receives the shop branding and its request-specific Stripe version", async (t) => {
+test("the Stripe client keeps account defaults for unbranded sessions and the original API version for reads", async (t) => {
   const requests = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     requests.push({url, ...options});
     return Response.json({ok:true});
   });
   const env = {STRIPE_SECRET_KEY:"test-only"};
-  const cart = new URLSearchParams();
-  addCartPrices(cart, [{id:"BW-013", title:"Moody Poppies", amount:489}]);
-  await stripe(env,"checkout/sessions",cart);
-  assert.equal(cart.get("branding_settings[display_name]"), "Bloom Whispers");
-  assert.equal(cart.get("branding_settings[logo][type]"), "url");
-  assert.equal(cart.get("branding_settings[logo][url]"), "https://bloomwhispers.com/assets/bloom%20whispers%20assets%20logo.png");
-  assert.equal(cart.get("branding_settings[button_color]"), "#203f35");
-  assert.equal(cart.get("branding_settings[background_color]"), "#fffdf7");
-  assert.equal(requests[0].headers["Stripe-Version"],"2025-09-30.clover");
-  const directBuy = new URLSearchParams({mode:"payment"});
-  await stripe(env, "checkout/sessions", directBuy);
+  await stripe(env, "checkout/sessions", new URLSearchParams({mode:"payment"}));
   await stripe(env, "prices/price_example");
-  assert.ok([...directBuy.keys()].every(k => !k.startsWith("branding_settings")));
-  assert.deepEqual(requests.slice(1).map(r=>r.headers["Stripe-Version"]), ["2025-02-24.acacia","2025-02-24.acacia"]);
+  await stripe(env, "checkout/sessions/cs_test_example");
+  assert.equal(requests[0].body.toString(), "mode=payment");
+  for (const request of requests) assert.equal(request.headers["Stripe-Version"], "2025-02-24.acacia");
 });

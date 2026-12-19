@@ -30,5 +30,12 @@ export async function onRequest({ request, next }) {
     return Response.redirect(url.toString(), 301);
   }
 
+  // Serve Google's exact filename without Pages redirecting .html to a clean URL.
+  if (url.pathname === "/google6cb9a541052fc4b8.html" &&
+      (request.method === "GET" || request.method === "HEAD")) {
+    url.pathname = url.pathname.slice(0, -5);
+    return next(new Request(url, request));
+  }
+
   return next();
 }

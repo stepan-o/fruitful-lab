@@ -9,7 +9,7 @@ type PageProps = {
 };
 
 export function generateStaticParams() {
-  return getAllJournalPosts().map((post) => ({ slug: post.slug }));
+  return getAllJournalPosts().filter(post => !post.interiors).map(post => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

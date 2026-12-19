@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
-import { getAllJournalPosts } from "@/lib/journalPosts";
 import styles from "./JournalArchive.module.css";
 
 type CategoryId = "all" | "meanings" | "profiles" | "stories" | "food" | "podcast" | "guides";
@@ -29,28 +28,11 @@ const categories: { id: CategoryId; label: string }[] = [
   { id: "guides", label: "Guides & Rituals" },
 ];
 
-const posts: JournalPost[] = getAllJournalPosts().map((post) => ({
-  slug: post.slug,
-  title: post.title,
-  href: post.legacyPaths[0],
-  date: post.date,
-  category: post.categoryId,
-  label: post.category,
-  excerpt: post.description,
-  image: post.heroImage,
-}));
-
 const popularPostSlugs = [
   "flower-therapy-healing-power-of-flowers",
   "spider-lily-floral-arrangement-ideas",
   "hibiscusflower-recipe",
 ];
-
-const popularPosts = popularPostSlugs
-  .map((slug) => posts.find((post) => post.slug === slug))
-  .filter((post): post is JournalPost => Boolean(post));
-
-const POSTS_PER_PAGE = 5;
 
 function filterPost(post: JournalPost, category: CategoryId, query: string) {
   const categoryMatch = category === "all" || post.category === category;
@@ -64,7 +46,10 @@ function filterPost(post: JournalPost, category: CategoryId, query: string) {
   return categoryMatch && haystack.includes(search);
 }
 
-export function JournalArchive() {
+export function JournalArchive({ posts, pageSize = 5 }: { posts: JournalPost[]; pageSize?: number }) {
+  const popularPosts = popularPostSlugs
+    .map((slug) => posts.find((post) => post.slug === slug))
+    .filter((post): post is JournalPost => Boolean(post));
   const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
   const [query, setQuery] = useState("");
   const [email, setEmail] = useState("");
@@ -89,17 +74,17 @@ export function JournalArchive() {
         guides: 0,
       },
     );
-  }, []);
+  }, [posts]);
 
   const visiblePosts = useMemo(
     () => posts.filter((post) => filterPost(post, activeCategory, query)),
-    [activeCategory, query],
+    [activeCategory, query, posts],
   );
 
-  const pageCount = Math.max(1, Math.ceil(visiblePosts.length / POSTS_PER_PAGE));
+  const pageCount = Math.max(1, Math.ceil(visiblePosts.length / pageSize));
   const currentPageIndex = Math.min(pageIndex, pageCount - 1);
-  const pageStart = currentPageIndex * POSTS_PER_PAGE;
-  const pageEnd = Math.min(pageStart + POSTS_PER_PAGE, visiblePosts.length);
+  const pageStart = currentPageIndex * pageSize;
+  const pageEnd = Math.min(pageStart + pageSize, visiblePosts.length);
   const pagedPosts = visiblePosts.slice(pageStart, pageEnd);
 
   async function submitPlaceholder(event: FormEvent<HTMLFormElement>) {
@@ -215,7 +200,7 @@ export function JournalArchive() {
               )}
             </div>
 
-            {visiblePosts.length > POSTS_PER_PAGE ? (
+            {visiblePosts.length > pageSize ? (
               <nav className={styles.pagination} aria-label="Journal pagination">
                 <button
                   disabled={currentPageIndex === 0}

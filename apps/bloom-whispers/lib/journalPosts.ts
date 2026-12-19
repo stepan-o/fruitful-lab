@@ -1,3 +1,7 @@
+import interiors from "./interiors.json";
+import { saleCandidates } from "./shop/catalog.mjs";
+import { CANONICAL_URL } from "./site";
+
 export type ArticleSection = {
   id: string;
   title: string;
@@ -26,6 +30,9 @@ export type JournalContentHeading = {
 };
 
 export type JournalPost = {
+  interiors?: (typeof interiors)[number] & {
+    shopTarget: { productId: string; productSlug: string; productUrl: string };
+  };
   slug: string;
   legacyPaths: string[];
   title: string;
@@ -1087,7 +1094,25 @@ const languageOfFlowersBooksPost = {
   sections: [],
 } satisfies JournalPost;
 
+function interiorPosts(): JournalPost[] {
+  const published = "2026-12-19";
+  const date = "December 19, 2026";
+  return interiors.map((p) => {
+    const product = saleCandidates.find(item => p.shopUrl === `${CANONICAL_URL}/shop/${item.slug}/`);
+    if (!product || p.canonical !== `${CANONICAL_URL}/${p.slug}/`) {
+      throw new Error(`Invalid Journal or product URL: ${p.slug}`);
+    }
+    const shopTarget = { productId: product.id, productSlug: product.slug, productUrl: p.shopUrl };
+    return {
+      ...p, legacyPaths: [`/${p.slug}/`], sourceUrl: p.canonical, categoryId: "guides",
+      author: "Susy", date, updated: date, datePublished: published, dateModified: published,
+      sections: [], inShort: [], interiors: { ...p, shopTarget },
+    };
+  });
+}
+
 export const journalPosts: JournalPost[] = [
+  ...interiorPosts(),
   languageOfFlowersBooksPost,
   queenAnnesLacePost,
   marigoldPost,

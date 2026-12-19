@@ -22,7 +22,7 @@ const STATIC_ROUTES = [
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const journalRoutes = getAllJournalPosts().flatMap((post) => [
-    `/journal/${post.slug}`,
+    ...(post.interiors ? [] : [`/journal/${post.slug}`]),
     ...post.legacyPaths,
   ]);
 

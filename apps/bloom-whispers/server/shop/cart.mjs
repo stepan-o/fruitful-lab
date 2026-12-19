@@ -17,7 +17,7 @@ export async function cartLines(env, ids, mode) {
     if (p.currency !== "usd") throw new ShopError(503,"This product is being prepared.");
     if (mode === "live") {
       const priceId = configuredPriceId(env,p,mode), price=await stripe(env,`prices/${priceId}`);
-      if(price.id!==priceId || price.livemode!==true || price.active!==true || price.type!=="one_time" || price.recurring || price.currency!==p.currency || price.unit_amount!==p.amount || price.tax_behavior!=="inclusive" || (p.id!=="BW-030" && price.metadata?.bloom_product_id!==p.id)) throw new ShopError(503,"This price is being verified.");
+      if(price.id!==priceId || price.livemode!==true || price.active!==true || price.type!=="one_time" || price.recurring || price.currency!==p.currency || price.unit_amount!==p.amount || price.tax_behavior!=="inclusive" || price.metadata?.bloom_product_id!==p.id) throw new ShopError(503,"This price is being verified.");
       line.priceId=priceId;
     }
     lines.push(line);

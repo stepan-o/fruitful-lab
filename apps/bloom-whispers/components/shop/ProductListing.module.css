@@ -53,7 +53,8 @@
 .disclosures summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 5px; border-right: 1.5px solid var(--night-garden); border-bottom: 1.5px solid var(--night-garden); transform: rotate(45deg) translateY(-2px); }
 .disclosures details[open] summary::after { transform: rotate(225deg) translateY(-2px); }
 .detailBody { padding: 0 8px 19px 1px; }
-.detailBody p, .support { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+.detailBody p, .detailBody ul, .support { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+.detailBody ul { margin: 0 0 8px; padding-inline-start: 1.25em; list-style: disc; }
 .detailBody p + p { margin-top: 8px; }
 .support { margin: 14px 0 0; }
 .page :is(a, button, summary, input):focus-visible { outline: 2px solid var(--night-garden); outline-offset: 3px; }

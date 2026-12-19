@@ -24,7 +24,7 @@ The Pinterest tag measures the actual page being viewed. The grid has no product
 
 ## Payment page appearance
 
-The cart sends Bloom Whispers’ display name, existing website logo, cream background and deep-green button with each Stripe Checkout Session. Only the creation of a branded cart session uses the Clover API version. The direct-buy checkout and existing webhook contracts keep their earlier version. No account branding, receipt settings, bank statement descriptors or payouts are changed.
+The cart and “Buy this item separately” send the same Bloom Whispers name, logo, cream background, deep-green button and rounded corners when creating a Stripe Checkout Session. Only these session creation requests use the Clover API version. Price lookups and payment verification keep the existing Acacia version. Fruitful Lab and the shared Stripe account retain their existing branding, receipt settings, bank statement descriptors and payouts.
 
 ## Verification
 

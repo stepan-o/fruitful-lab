@@ -45,7 +45,9 @@ export function ProductPage({ product }: { product: Product }) {
           <details open>
             <summary>What’s included</summary>
             <div className={styles.detailBody}>
-              <p>{listing.contents}</p>
+              {Array.isArray(listing.contents)
+                ? <ul>{listing.contents.map((item: string) => <li key={item}>{item}</li>)}</ul>
+                : <p>{listing.contents}</p>}
               <p>{product.license}.</p>
             </div>
           </details>

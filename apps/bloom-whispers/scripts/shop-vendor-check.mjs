@@ -30,7 +30,7 @@ export function makeVerifier(env, send) {
     const body = JSON.parse(options.body);
     if (target.hostname === "www.google-analytics.com") {
       const e = body.events[0]; assert.equal(e.name,"purchase"); assert.equal(e.params.transaction_id,run);
-      assert.equal(e.params.value,10.53); assert.equal(e.params.currency,"USD"); assert.equal(e.params.tax,0);
+      assert.equal(e.params.value,14.99); assert.equal(e.params.currency,"USD"); assert.equal(e.params.tax,0);
       await google("/debug/mp/collect",prod,env.BLOOM_SHOP_GA_API_SECRET,{...body,validation_behavior:"ENFORCE_RECOMMENDATIONS"});
       calls.google++;
       if (counted) {
@@ -40,7 +40,7 @@ export function makeVerifier(env, send) {
       return new Response(null,{status:204});
     }
     assert.equal(target.hostname,"api.pinterest.com");
-    const p = body.data[0]; assert.equal(p.event_id,run); assert.equal(p.custom_data.value,"10.53"); assert.equal(p.custom_data.currency,"USD");
+    const p = body.data[0]; assert.equal(p.event_id,run); assert.equal(p.custom_data.value,"14.99"); assert.equal(p.custom_data.currency,"USD");
     assert.equal(p.user_data.em[0],createHash("sha256").update("buyer@example.com").digest("hex"));
     const r = await send("https://api.pinterest.com/v5/ad_accounts/"+env.BLOOM_SHOP_PINTEREST_AD_ACCOUNT_ID+"/events?test=true",{
       method:"POST",headers:{authorization:"Bearer "+env.BLOOM_SHOP_PINTEREST_TOKEN,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
@@ -51,7 +51,7 @@ export function makeVerifier(env, send) {
   }
   return {orderId:run,clientId,measure,verify() {
     assert.deepEqual(calls,{google:1,pinterest:1,qa:counted?1:0});
-    console.log("Shop verification",JSON.stringify({orderId:run,usd:"10.53",duplicateWebhooks:2,googleValidated:calls.google,pinterestTestProcessed:calls.pinterest,googleQaSubmitted:calls.qa}));
+    console.log("Shop verification",JSON.stringify({orderId:run,usd:"14.99",duplicateWebhooks:2,googleValidated:calls.google,pinterestTestProcessed:calls.pinterest,googleQaSubmitted:calls.qa}));
   }};
 }
 

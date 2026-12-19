@@ -32,7 +32,7 @@ After owner approval, stage each ready product's private files at the exact keys
 
 Pilot: BW-030, the existing 21-print Dopamine Decor flower collection, six print
 ratios. Copy and product identity come from the existing store working packet;
-The sandbox bundle costs CAD 14.99. The live price is USD 10.53 including applicable tax, based on the December 7 Bank of Canada rate of CAD 1.4239 per USD. The product gallery includes all 13 still-image positions from the public Etsy listing.
+The sandbox bundle costs CAD 14.99. The live price is USD 14.99 including applicable tax. The product gallery includes all 13 still-image positions from the public Etsy listing.
 The shop serves the previews and thumbnails itself. The download and size guides use
 shop-specific instructions and verified frame sizes. The 21-design overview also
 appears beside the gallery. The print-resolution files stay in private storage.
@@ -80,7 +80,7 @@ For the separately approved opening on `https://bloomwhispers.com`:
 
 - Set the live storefront build flag and `BLOOM_SHOP_LIVE_ENABLED=true` in the public project's production environment. Keep the pilot flags off there. The live server requires the canonical host and matching live Stripe credentials and signatures.
 - Bind a production orders database with the shop migrations and private storage with the six BW-030/v2 archives and two guides. Configure the production access secret, verified Resend sender and reply address. The live path always serves the full artwork.
-- Use a one-time USD 10.53 Stripe price with inclusive tax behavior for “Dopamine Decor Flower Prints · Set of 21” as `BLOOM_SHOP_STRIPE_PRICE_BW030`. Set the live key and the signing secret for `https://bloomwhispers.com/api/shop/webhook` through the hosting secret editor. Use the five event types listed below.
+- “Dopamine Decor Gallery Wall — Set of 21” uses the one-time USD 14.99 inclusive price in `server/shop/providers.mjs` for cart and direct purchases. Its Stripe Price metadata must include `bloom_product_id=BW-030`. Only `BLOOM_SHOP_STRIPE_PRICE_BW030_USD` overrides this live price. Keep the original `BLOOM_SHOP_STRIPE_PRICE_BW030` binding for the CAD sandbox and earlier deployments. Older orders use the price ID and amount saved at checkout. Set the live key and the signing secret for `https://bloomwhispers.com/api/shop/webhook` through the hosting secret editor. Use the five event types listed below.
 - Confirm the seller's applicable registrations and effective dates before opening checkout. Set `BLOOM_SHOP_AUTOMATIC_TAX` to the confirmed choice. If collection applies, configure the relevant registrations and verify the artwork's product tax code in Stripe.
 - Configure the production Google measurement ID and server secret. Consenting live orders go to Google's reporting endpoint. Test purchases stay on the validation endpoint. Match the first eligible paid order's transaction ID, currency and pre-tax amount to Google Analytics. Live Pinterest conversion reporting is outside this release.
 

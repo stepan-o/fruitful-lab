@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import ShopPage from "@/app/shop/page";
 import { generateStaticParams, generateMetadata } from "@/app/shop/[slug]/page";
 import { products, getProductById } from "@/lib/shop/catalog.mjs";
+import { storefrontProducts } from "@/lib/shop/storefront";
+import { ShopCart } from "@/components/shop/Cart";
 import { reviewProducts } from "@/lib/shop/review-products.mjs";
 import { CheckoutButton } from "@/components/shop/CheckoutButton";
 import { OrderDownloads } from "@/components/shop/OrderDownloads";
@@ -80,7 +82,13 @@ it("lists only the approved collection at its selling price in the live storefro
   render(<ShopPage />);
   const links = within(screen.getByRole("list", { name: "Printable wall art" })).getAllByRole("link");
   expect(links).toHaveLength(1);
-  expect(links[0]).toHaveTextContent("USD 10.53");
+  expect(links[0]).toHaveTextContent("USD 14.99");
+  expect(links[0]).toHaveTextContent("Dopamine Decor Gallery Wall — Set of 21");
+  await expect(generateMetadata({ params: Promise.resolve({ slug: "dopamine-flower-print-set" }) })).resolves.toMatchObject({
+    title: "Dopamine Decor Gallery Wall — Set of 21",
+    description: expect.stringContaining("21 coordinating flower illustrations and playful quotes"),
+    alternates: { canonical: "/shop/dopamine-flower-print-set/" },
+  });
   expect(generateStaticParams()).toEqual([{ slug: "dopamine-flower-print-set" }]);
   await expect(generateMetadata({ params: Promise.resolve({ slug: "spider-lily-landscape-japandi" }) })).rejects.toThrow();
 });
@@ -171,7 +179,7 @@ it("opens the 21-print listing with the full collection and groups purchase and 
   process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT = "false";
   process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "false";
   render(<ProductPage product={getProductById("BW-030")!} />);
-  const listing = within(screen.getByRole("region", { name: "Dopamine Decor Flower Prints · Set of 21" }));
+  const listing = within(screen.getByRole("region", { name: "Dopamine Decor Gallery Wall — Set of 21" }));
   const gallery = listing.getByRole("region", { name: "Product photos and video" });
   const view = within(gallery);
   expect(view.getByRole("img")).toHaveAttribute("src", "/assets/shop/bw030-all-21.webp");
@@ -198,7 +206,12 @@ it("opens the 21-print listing with the full collection and groups purchase and 
   expect(listing.getByText("CAD 14.99")).toBeInTheDocument();
   expect(listing.getByRole("button", { name: "Buy the print set" })).toBeDisabled();
   expect(listing.getByText("What’s included").closest("details")).toHaveAttribute("open");
-  expect(listing.getByText(/126 JPGs in six ZIPs/)).toBeInTheDocument();
+  expect(listing.getByText("Create your own colorful gallery wall with 21 coordinating flower illustrations and playful quotes.")).toBeInTheDocument();
+  const included = within(listing.getByText("What’s included").closest("details")!);
+  expect(included.getAllByRole("listitem").map(item => item.textContent)).toEqual([
+    "21 individual art designs", "Six printing ratios", "126 JPG files", "Sizing and printing guides", "Instant digital download",
+  ]);
+  expect(listing.getByText(/Each of the six ZIP files contains all 21 designs/)).toBeInTheDocument();
   expect(listing.getByText(/link stays valid for 30 days/)).toBeInTheDocument();
 });
 
@@ -304,7 +317,7 @@ it("lets buyers select a ZIP by frame size and download either PDF guide", async
     id: i ? "printing" : "sizes", kind: "guide", label, url: `/guide-${i}`, bytes: 32000,
   }));
   global.fetch = jest.fn().mockResolvedValue(reply(true, {
-    ok: true, orderId: "order123", status: "paid", filesVersion: "v2", title: "Dopamine Decor Flower Print Set of 21",
+    ok: true, orderId: "order123", status: "paid", filesVersion: "v2", title: "Dopamine Decor Gallery Wall — Set of 21",
     amount: 1499, currency: "cad", emailSent: true, files: [...downloads, ...guides],
   }));
   render(<OrderDownloads />);
@@ -327,7 +340,7 @@ it.each([
 ])("keeps the original download list for a paid $filesVersion receipt", async ({ filesVersion, label, sampleFiles }) => {
   window.history.replaceState(null, "", "/shop/order/?order=order123");
   global.fetch = jest.fn().mockResolvedValue(reply(true, {
-    ok: true, orderId: "order123", status: "paid", filesVersion, sampleFiles, title: "Dopamine Decor Flower Print Set of 21",
+    ok: true, orderId: "order123", status: "paid", filesVersion, sampleFiles, title: "Dopamine Decor Gallery Wall — Set of 21",
     amount: 1499, currency: "cad", emailSent: false, files: [{ id: "original", label, url: "/original-file" }],
   }));
   render(<OrderDownloads />);
@@ -394,7 +407,7 @@ it("shows private review prices and exports only the selected public products", 
   const kit = captions.find(card => card.textContent?.includes("Vintage Botanical Fussy Cuts Kit"));
   expect(kit).toHaveTextContent("10 printable cutout sheets");
   expect(kit).toHaveTextContent("USD 5.69");
-  ["USD 10.53", "USD 4.49", "USD 4.49", "USD 4.89", "USD 4.89", "USD 4.89", "USD 4.89"].forEach((amount, i) => expect(captions[i]).toHaveTextContent(amount));
+  ["USD 14.99", "USD 4.49", "USD 4.49", "USD 4.89", "USD 4.89", "USD 4.89", "USD 4.89"].forEach((amount, i) => expect(captions[i]).toHaveTextContent(amount));
   unmount();
   process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
   process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS = "BW-034,BW-036";
@@ -433,12 +446,25 @@ it("keeps single-item checkout available on a live cart listing", async () => {
   process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
   delete process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
   global.fetch = jest.fn().mockResolvedValue(reply(true, {ok:true,mode:"live",productId:"BW-030",sampleFiles:false}));
-  render(<ProductPage product={getProductById("BW-030")!} />);
-  expect(screen.getByRole("button", {name:"Add to cart"})).toBeEnabled();
+  const set = storefrontProducts().find(p => p.id === "BW-030")!;
+  render(<>
+    <ShopCart catalog={[{ id: set.id, name: set.cardName, slug: set.slug, amount: set.amount }]} mode="live" />
+    <ProductPage product={set} />
+  </>);
+  expect(screen.getByText("USD 14.99")).toBeInTheDocument();
+  const add = screen.getByRole("button", {name:"Add to cart"});
+  expect(add).toBeEnabled();
   const details = screen.getByText("Buy this item separately").closest("details")!;
   expect(details.open).toBe(false);
   expect(global.fetch).not.toHaveBeenCalled();
   details.open = true;
   fireEvent(details, new Event("toggle"));
   await waitFor(() => expect(within(details).getByRole("button",{name:"Buy the print set"})).toBeEnabled());
+  const panel = screen.getByText("Your cart").closest("dialog")!;
+  panel.showModal = () => { panel.open = true; };
+  fireEvent.click(add);
+  const cart = within(screen.getByRole("dialog", { name: "Your cart" }));
+  expect(cart.getByRole("heading", {name:"Dopamine Decor Gallery Wall"})).toBeInTheDocument();
+  expect(cart.getAllByText("USD 14.99")).toHaveLength(2);
+  localStorage.removeItem("bw-shop-cart-v1");
 });

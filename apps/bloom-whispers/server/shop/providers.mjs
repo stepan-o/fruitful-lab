@@ -22,10 +22,10 @@ export async function stripe(env, path, form, idempotencyKey) {
   return response.json();
 }
 
-// Existing bundle orders use a fixed Stripe price. Other catalog entries can supply
-// a one-time price directly from server-owned catalog data when their session is created.
-const botanicalLivePrices = {
+// Production uses fixed Stripe prices. Paid orders keep their original price IDs.
+const livePrices = {
   ...approvedBatchPrices,
+  "BW-030": "price_1UoCkcLhC745dbuPwRWF8ly9",
   "BW-013": "price_1UkZitLhC745dbuPB1MXrhqc",
   "BW-4570908587": "price_1UkViQLhC745dbuPOGLbGpFY",
   "BW-4570899691": "price_1UkVibLhC745dbuPbpYGJYkj",
@@ -34,7 +34,11 @@ const botanicalLivePrices = {
 
 export function configuredPriceId(env, product, mode) {
   if (product.id !== "BW-030" && mode !== "live") return null;
-  const id = env["BLOOM_SHOP_STRIPE_PRICE_" + product.id.replace("-", "")] ?? (mode === "live" ? botanicalLivePrices[product.id] : undefined);
+  // The original BW030 binding holds the pilot CAD price or the previous live USD price.
+  const key = mode === "live" && product.id === "BW-030"
+    ? "BLOOM_SHOP_STRIPE_PRICE_BW030_USD"
+    : "BLOOM_SHOP_STRIPE_PRICE_" + product.id.replace("-", "");
+  const id = env[key] ?? (mode === "live" ? livePrices[product.id] : undefined);
   if (!/^price_[A-Za-z0-9]+$/.test(id || "")) throw new ShopError(503, "This product is being prepared. Please check back soon.");
   return id;
 }
@@ -47,7 +51,7 @@ export async function addSessionPrice(env, product, form, mode) {
       || price.currency !== product.currency || price.unit_amount !== product.amount || price.recurring)
       throw new ShopError(503, "This product is being prepared. Please check back soon.");
     if (mode === "live") {
-      if (price.tax_behavior !== "inclusive" || (product.id !== "BW-030" && price.metadata?.bloom_product_id !== product.id))
+      if (price.tax_behavior !== "inclusive" || price.metadata?.bloom_product_id !== product.id)
         throw new ShopError(503, "This product is being prepared. Please check back soon.");
       // Keep the advertised currency and total even if the account enables local pricing.
       form.set("currency", product.currency);

@@ -6,18 +6,20 @@ import { dopaminePhotos, spiderLilyPhotos } from "./product-photos.mjs";
 const setGallery = "/assets/shop/bw030-gallery";
 const lilyGallery = "/assets/shop/bw034-gallery";
 const promoVideo = `${setGallery}/etsy-listing.mp4`;
+const galleryTitle = "Dopamine Decor Gallery Wall — Set of 21";
+const galleryIntro = "Create your own colorful gallery wall with 21 coordinating flower illustrations and playful quotes.";
 
 // Public product information. Prices are in the smallest currency unit.
 export const products = Object.freeze([
   {
     id: "BW-030",
-    cardName: "Dopamine Decor Flower Prints",
+    cardName: "Dopamine Decor Gallery Wall",
     approvedForSale: true,
     slug: "dopamine-flower-print-set",
-    name: "Dopamine Decor Flower Prints · Set of 21",
-    title: "Dopamine Decor Flower Print Set of 21",
-    description: "Printable wall art in six frame ratios, with a size guide and printing instructions.",
-    livePrice: { amount: 1053, currency: "usd" },
+    name: galleryTitle,
+    title: galleryTitle,
+    description: `${galleryIntro} Download 126 JPG files in six printing ratios, plus sizing and printing guides.`,
+    livePrice: { amount: 1499, currency: "usd" },
     amount: 1499,
     currency: "cad",
     designs: 21,
@@ -26,13 +28,19 @@ export const products = Object.freeze([
     photos: dopaminePhotos,
     catalogPhoto: dopaminePhotos[1],
     listing: {
-      breadcrumb: "21-print flower set",
+      breadcrumb: "Dopamine Decor Gallery Wall",
       buyLabel: "Buy the print set",
-      benefit: "Get all 21 prints. Choose the file for your frame and print at home or at a print shop.",
-      contents: "126 JPGs in six ZIPs, plus two PDF guides to sizing and printing. Each ZIP contains all 21 designs in one frame ratio.",
+      benefit: galleryIntro,
+      contents: [
+        "21 individual art designs",
+        "Six printing ratios",
+        "126 JPG files",
+        "Sizing and printing guides",
+        "Instant digital download",
+      ],
       frameExample: "For an 8 × 10 inch frame, choose the 4:5 ZIP. For A4 paper, choose the ISO A-series ZIP.",
       sizing: "The set includes files in 2:3, 3:4, 4:5, 5:7, 11:14 and ISO A-series sizes. The size guide lists the frames that fit each file.",
-      delivery: "After payment, open your private download page or use the link in your email. Download the ZIP for your frame, then unzip it to find the JPGs.",
+      delivery: "After payment, open your private download page or use the link in your email. Each of the six ZIP files contains all 21 designs in one printing ratio. Download the ZIP for your frame and unzip it to find the JPGs. The two guides are separate PDFs.",
       video: {
         src: `${setGallery}/etsy-artwork.mp4`,
         poster: `${setGallery}/etsy-artwork-poster.jpg`,

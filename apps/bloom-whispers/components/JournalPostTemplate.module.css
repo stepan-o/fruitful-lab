@@ -10,7 +10,7 @@
   background:
     radial-gradient(circle at 70% 30%, rgba(197, 99, 183, 0.16), transparent 22%),
     linear-gradient(180deg, rgba(2, 15, 15, 0.7), rgba(1, 64, 71, 0.84)),
-    url("/assets/hero-midnight-garden.png");
+    var(--journal-backdrop, url("/assets/hero-midnight-garden.png"));
   background-position: center 46%;
   background-size: cover;
   border-bottom: 1px solid rgba(231, 167, 103, 0.56);
@@ -279,6 +279,67 @@
   border-radius: 16px;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.18);
   overflow: hidden;
+}
+
+.interiorCover img {
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:14px;
+}
+.interiorCover p,.articlePage[data-interiors] :global(.images) small {
+  display:block;
+  color:#5a4b52;
+  font-size:0.86rem;
+  line-height:1.5;
+  margin-top:10px;
+}
+.articlePage[data-interiors] {
+  background:var(--moon-cream);
+  --journal-backdrop: url("/assets/interiors/decor/hero-midnight-garden.webp");
+}
+.articlePage[data-interiors] [id] { scroll-margin-top:12px; }
+.articlePage[data-interiors] .articleSidebar { position:static; min-width:0; }
+.articlePage[data-interiors] .heroCopy h1 { font-size:4.4rem; line-height:1.01; text-wrap:balance; }
+.articlePage[data-interiors] .wordpressContent h2 { font-size:2.85rem; line-height:1.08; }
+.articlePage[data-interiors] .heroCopy .wordpressContent { margin-top:32px }
+.articlePage[data-interiors] :global(.images) { margin:26px 0; }
+.articlePage[data-interiors] .interiorCover :global(.images){ margin:0; }
+.articlePage[data-interiors] :global(.images) figure { margin:0; padding:0; border:none; box-shadow:none; }
+.articlePage[data-interiors] :global(.images) details {margin:12px 0;}
+.articlePage[data-interiors] :global(.images) summary {cursor:pointer;color:#744321;font-weight:700;padding:10px 0;}
+.articlePage[data-interiors] :global(.images) details figure {margin:10px auto 18px;max-width:540px;}
+.articlePage[data-interiors] .wordpressContent :global(.detail) img {aspect-ratio: 5/3; object-fit:cover; object-position:50% 62%}
+.articlePage[data-interiors] .wordpressContent aside a {
+  display:flex; align-items:center; gap:22px; margin:26px 0; padding:16px 0; border-block:1px solid #dfc9b6;
+  font-size:1.1rem; text-decoration:none; color:#153837;
+}
+.articlePage[data-interiors] .wordpressContent aside a:hover {text-decoration:underline;}
+.articlePage[data-interiors] .wordpressContent aside img {width:130px;max-width:36%;box-shadow:none;border-radius:6px;}
+.articlePage[data-interiors] .wordpressContent aside small {display:block;margin-bottom:5px;color:#855023;font-size:.82rem;}
+.articlePage[data-interiors] .faqSection+.wordpressContent {margin-top:42px}
+@media(max-width:1120px){
+  .articlePage[data-interiors] .storyGrid {display:flex; flex-direction:column;max-width:760px;margin:auto;}
+  .articlePage[data-interiors] .storyGrid>* {width:100%}
+  .articlePage[data-interiors] .articleSidebar {display:contents}
+  .articlePage[data-interiors] .articleSidebar>* {order:5;width:100%}
+  .articlePage[data-interiors] .articleSidebar .interiorCover {order:2;max-width:540px;margin:auto}
+  .articlePage[data-interiors] .articleSidebar .takeaways {order:3}
+  .articlePage[data-interiors] .articleBody {order:4}
+  .articlePage[data-interiors] .heroCopy {display:contents}
+  .articlePage[data-interiors] .heroCopy>* {order:1;margin:0}
+  .articlePage[data-interiors] .heroCopy .onThisPage,
+  .articlePage[data-interiors] .heroCopy .wordpressContent,
+  .articlePage[data-interiors] .heroCopy .quickAnswer {order:3;width:100%;margin:0}
+  .articlePage[data-interiors] .heroCopy h1 {font-size:3.5rem;}
+  .articlePage[data-interiors] .storyGrid {gap:22px;}
+  .articlePage[data-interiors] .breadcrumbs {flex-wrap:wrap}
+  .articlePage[data-interiors] .articleBody {display:block;}
+}
+@media(max-width:640px){
+  .articlePage[data-interiors] .heroCopy h1 {font-size:2.8rem;}
+  .articlePage[data-interiors] .wordpressContent h2,.articlePage[data-interiors] .faqSection h2 {font-size:2.15rem;}
+  .articlePage[data-interiors] .heroCopy h1,.articlePage[data-interiors] .wordpressContent {overflow-wrap:anywhere;}
 }
 
 .featureCard img {

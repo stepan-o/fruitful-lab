@@ -40,17 +40,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: post.seoTitle,
+    ...(post.interiors && { authors: [{ name: post.author }], keywords: [] }),
     description: post.description,
     alternates: {
       canonical: canonicalPath,
     },
     openGraph: {
-      title: post.seoTitle,
+      title: post.interiors ? post.title : post.seoTitle,
+      ...(post.interiors && { publishedTime: post.datePublished, modifiedTime: post.dateModified }),
       description: post.description,
       images: [
         {
           url: post.heroImage,
           alt: post.heroImageAlt,
+          ...post.interiors?.dimensions,
         },
       ],
       type: "article",
@@ -59,7 +62,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: "summary_large_image",
-      title: post.seoTitle,
+      title: post.interiors ? post.title : post.seoTitle,
       description: post.description,
       images: [
         {
@@ -84,7 +87,7 @@ export default async function LegacyJournalPostPage({ params }: PageProps) {
     "@type": "Article",
     headline: post.title,
     description: post.description,
-    image: post.heroImage,
+    image: post.interiors ? new URL(post.heroImage, CANONICAL_URL).href : post.heroImage,
     datePublished: post.datePublished,
     dateModified: post.dateModified,
     author: {
@@ -116,7 +119,7 @@ export default async function LegacyJournalPostPage({ params }: PageProps) {
       <JournalPostTemplate post={post} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleSchema, faqSchema]).replace(/</g, "\\u003c") }}
       />
     </>
   );

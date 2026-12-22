@@ -186,21 +186,25 @@ it("opens the 21-print listing with the full collection and groups purchase and 
   expect(screen.getAllByAltText(/All 21 designs in a grid/)).toHaveLength(1);
   const thumbnails = within(view.getByRole("group", { name: "Choose a photo or video" }));
   const choices = thumbnails.getAllByRole("button");
-  expect(choices).toHaveLength(15);
+  expect(choices).toHaveLength(14);
+  expect(gallery.innerHTML).not.toMatch(/etsy-listing|BLOOM50|Etsy-only|thumb-etsy-video/);
+  fireEvent.click(view.getByRole("button", { name: "Previous gallery item" }));
+  expect(view.getByRole("status")).toHaveTextContent("Photo 14 of 14");
+  fireEvent.click(view.getByRole("button", { name: "Next gallery item" }));
+  fireEvent.click(view.getByRole("button", { name: /See it in a room/ }));
+  expect(view.getByRole("img")).toHaveAttribute("src", "/assets/shop/bw030-gallery-wall.webp");
   choices.forEach((choice, index) => {
     fireEvent.click(choice);
-    const medium = index === 1 || index === 14 ? "Video" : "Photo";
-    expect(view.getByRole("status")).toHaveTextContent(`${medium} ${index + 1} of 15`);
-    if (index === 1) {
+    const medium = index === 2 ? "Video" : "Photo";
+    expect(view.getByRole("status")).toHaveTextContent(`${medium} ${index + 1} of 14`);
+    if (index === 2) {
       expect(gallery.querySelector("video[controls][playsinline]")).toHaveAttribute("src", "/assets/shop/bw030-gallery/etsy-artwork.mp4");
     }
-    if (index === 14) {
-      expect(gallery.querySelector("video[controls][playsinline]")).toHaveAttribute("src", "/assets/shop/bw030-gallery/etsy-listing.mp4");
-      expect(view.getByText(/Etsy-only offer/)).toBeInTheDocument();
-    }
-    if (index === 2) expect(view.getByRole("img")).toHaveAttribute("src", "/assets/shop/bw030-gallery-wall.webp");
+    if (index === 1) expect(view.getByRole("img")).toHaveAttribute("src", "/assets/shop/bw030-gallery-wall.webp");
     expect(choice).toHaveAttribute("aria-current", "true");
   });
+  expect(listing.getByText(/No physical items/)).toBeInTheDocument();
+  expect(listing.getByText(/Open the print size guide/)).toHaveAttribute("href", "/assets/shop/bw030-gallery/size-guide.webp");
   expect(gallery.compareDocumentPosition(listing.getByRole("heading", { level: 1 })))
     .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   expect(listing.getByText("CAD 14.99")).toBeInTheDocument();
@@ -452,19 +456,62 @@ it("keeps single-item checkout available on a live cart listing", async () => {
     <ProductPage product={set} />
   </>);
   expect(screen.getByText("USD 14.99")).toBeInTheDocument();
-  const add = screen.getByRole("button", {name:"Add to cart"});
+  const add = screen.getByRole("button", { name: /^Add to cart/ });
   expect(add).toBeEnabled();
-  const details = screen.getByText("Buy this item separately").closest("details")!;
-  expect(details.open).toBe(false);
-  expect(global.fetch).not.toHaveBeenCalled();
-  details.open = true;
-  fireEvent(details, new Event("toggle"));
-  await waitFor(() => expect(within(details).getByRole("button",{name:"Buy the print set"})).toBeEnabled());
+  expect(add).toHaveTextContent("$14.99");
+  const buyNow = screen.getByRole("button", { name: "Buy this set now" });
+  await waitFor(() => expect(buyNow).toBeEnabled());
+  expect(screen.queryByText("Buy this item separately")).not.toBeInTheDocument();
   const panel = screen.getByText("Your cart").closest("dialog")!;
   panel.showModal = () => { panel.open = true; };
   fireEvent.click(add);
   const cart = within(screen.getByRole("dialog", { name: "Your cart" }));
   expect(cart.getByRole("heading", {name:"Dopamine Decor Gallery Wall"})).toBeInTheDocument();
   expect(cart.getAllByText("USD 14.99")).toHaveLength(2);
+  fireEvent.click(cart.getByRole("button", { name: /Remove Dopamine Decor/ }));
+  expect(cart.getByText("Your cart is empty")).toBeInTheDocument();
+  localStorage.setItem("bw-shop-cart-v1", JSON.stringify(["BW-034"]));
+  fireEvent(window, new StorageEvent("storage", { key: "bw-shop-cart-v1" }));
+  expect(screen.getByText("Buy this set separately")).toBeInTheDocument();
   localStorage.removeItem("bw-shop-cart-v1");
+  fireEvent(window, new StorageEvent("storage", { key: "bw-shop-cart-v1" }));
+  expect(screen.getByText("Buy this set now")).toBeInTheDocument();
+});
+
+it("keeps other items in the cart when the set is purchased separately", async () => {
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_CART = "true";
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
+  delete process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
+  const mock = jest.fn()
+    .mockResolvedValueOnce(reply(true, {ok:true,mode:"live",productId:"BW-030",sampleFiles:false}))
+    .mockResolvedValueOnce(reply(false, {message:"Test stopped before Stripe"}));
+  global.fetch = mock;
+  localStorage.setItem("bw-shop-cart-v1", JSON.stringify(["BW-034"]));
+  try {
+    const set = storefrontProducts().find(p => p.id === "BW-030")!;
+    render(<ProductPage product={set} />);
+    const direct = await screen.findByRole("button", {name:"Buy this set separately"});
+    await waitFor(() => expect(direct).toBeEnabled());
+    expect(screen.getByText(/Your cart stays saved/)).toBeInTheDocument();
+    fireEvent.click(direct);
+    await screen.findByText("Test stopped before Stripe");
+    expect(mock.mock.calls[1][0]).toBe("/api/shop/checkout");
+    const params = JSON.parse(mock.mock.calls[1][1].body);
+    expect(params.productId).toBe("BW-030");
+    expect(params.productIds).toBeUndefined();
+    expect(JSON.parse(localStorage.getItem("bw-shop-cart-v1")!)).toEqual(["BW-034"]);
+  } finally { localStorage.removeItem("bw-shop-cart-v1"); }
+});
+
+it("keeps the existing single-item disclosure on other live listings", () => {
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_CART = "true";
+  process.env.NEXT_PUBLIC_BLOOM_SHOP_LIVE = "true";
+  process.env.BLOOM_SHOP_PUBLISHED_PRODUCTS = "BW-034";
+  delete process.env.NEXT_PUBLIC_BLOOM_SHOP_PILOT;
+  const lily = storefrontProducts().find(p => p.id === "BW-034")!;
+  global.fetch = jest.fn();
+  render(<ProductPage product={lily} />);
+  expect(screen.getByText("Buy this item separately").closest("details")!.open).toBe(false);
+  expect(global.fetch).not.toHaveBeenCalled();
+  expect(screen.queryByText("Buy this set now")).toBeNull();
 });

@@ -1,7 +1,8 @@
 "use client";
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cartCampaign, forgetCartCampaign } from "@/lib/shop/cart-campaign";
 import { optedInShopVisit } from "@/lib/shop/pinterest";
@@ -11,6 +12,7 @@ import { campaignQuery } from "@/lib/shop/campaign.mjs";
 import { formatPrice } from "@/lib/shop/catalog.mjs";
 import listing from "./ProductListing.module.css";
 import styles from "./Cart.module.css";
+import { CheckoutButton } from "./CheckoutButton";
 
 type Item = {id:string; name:string; slug:string; amount:number};
 const storageKey="bw-shop-cart-v1", change="bw-cart-change", pending="bw-cart-pending-v1";
@@ -23,13 +25,43 @@ function save(value:string[], open=false){if(!value.length)forgetCartCampaign();
 export function clearPaidCart(orderId:string,purchased:string[]){
   try{if(sessionStorage.getItem(pending)!==orderId)return;sessionStorage.removeItem(pending);save(ids().filter(id=>!purchased.includes(id)));}catch{}
 }
-export function AddToCart({id}:{id:string}) {
-  return <div className={listing.checkout}><button type="button" className={listing.buy} onClick={()=>save([...new Set([...ids(),id])],true)}>Add to cart</button></div>;
+function listenToCart(update: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== storageKey && event.key !== null) return;
+    memory = readIds();
+    update();
+  };
+  window.addEventListener(change, update);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(change, update);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+// Both controls read the same stable snapshot. The server has no cart or dialog portal.
+function useCartIds(): string[] | null {
+  const snapshot = useSyncExternalStore(listenToCart, () => JSON.stringify(ids()), () => null);
+  return snapshot === null ? null : JSON.parse(snapshot);
+}
+
+export function BuySetNow({ id }: { id: string }) {
+  const hasOtherItems = useCartIds()?.some(item => item !== id);
+  return <div id="single-item-checkout">
+    <CheckoutButton productId={id} mode="live" listing secondary
+      buyLabel={hasOtherItems ? "Buy this set separately" : "Buy this set now"} />
+    {hasOtherItems && <p className={listing.separateNote}>Only this set will be purchased. Your cart stays saved.</p>}
+  </div>;
+}
+
+export function AddToCart({id, price}:{id:string; price?:string}) {
+  return <div className={listing.checkout}><button type="button" className={listing.buy} onClick={()=>save([...new Set([...ids(),id])],true)}>Add to cart{price && <span className={listing.actionPrice}> · {price}</span>}</button></div>;
 }
 
 export function ShopCart({catalog,mode}:{catalog:Item[];mode:"test"|"live"}) {
-  const [mounted,setMounted]=useState(false);
-  const [selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[back,setBack]=useState("/shop/");
+  const selected = useCartIds();
+  const mounted = selected !== null;
+  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[back,setBack]=useState("/shop/");
   const dialog=useRef<HTMLDialogElement>(null),entry=useRef<HTMLElement|null>(null),inFlight=useRef(false);
   const pathname=usePathname();
   const choice=useChoices();
@@ -41,14 +73,12 @@ export function ShopCart({catalog,mode}:{catalog:Item[];mode:"test"|"live"}) {
   }
   function close(){dialog.current?.close();}
   useEffect(()=>{
-    const sync=(event?:Event)=>{const next=ids();setSelected(next);if((event as CustomEvent)?.detail?.open)show();};
-    const storage=(e:StorageEvent)=>{if(e.key===storageKey||e.key===null){memory=readIds();sync();}};
-    setMounted(true);sync();window.addEventListener(change,sync);window.addEventListener("storage",storage);
-
-    return ()=>{window.removeEventListener(change,sync);window.removeEventListener("storage",storage);};
+    const openCart = (event: Event) => { if ((event as CustomEvent).detail?.open) show(); };
+    window.addEventListener(change, openCart);
+    return () => window.removeEventListener(change, openCart);
   },[]);
   useEffect(()=>{if(mounted && new URLSearchParams(location.search).get("cart")==="open")show();},[mounted]);
-  const items=selected.map(id=>catalog.find(x=>x.id===id)).filter((x):x is Item=>!!x);
+  const items=(selected ?? []).map(id=>catalog.find(x=>x.id===id)).filter((x):x is Item=>!!x);
   useEffect(()=>{
     if(mode!=="live" || !/^\/shop(?:\/|$)/.test(location.pathname) || location.pathname.startsWith("/shop/order")) return;
     const analytics=choice[0]==="1", pinterest=choice[1]==="1";
@@ -77,13 +107,13 @@ export function ShopCart({catalog,mode}:{catalog:Item[];mode:"test"|"live"}) {
       <div className={styles.body}>{items.length ? <><p className={styles.count}>{items.length} digital {items.length===1?"item":"items"}</p>
       <ul className={styles.items}>{items.map(p=><li key={p.id}>
         {/* The same framed thumbnail used in the shop grid. */}
-        <img src={`/assets/shop/grid/${p.slug}-first.webp`} width={80} height={80} alt="" />
+        <Image unoptimized src={`/assets/shop/grid/${p.slug}-first.webp`} width={80} height={80} alt="" />
         <div><h3>{p.name}</h3><button type="button" disabled={busy} aria-label={`Remove ${p.name}`} onClick={()=>save(ids().filter(id=>id!==p.id))}>Remove</button></div>
         <strong>{formatPrice(p.amount,"usd")}</strong></li>)}</ul></>:
         <div className={styles.empty}><h3>Your cart is empty</h3><p>Choose a print and it will appear here.</p></div>}</div>
       <footer className={styles.footer}>{items.length>0&&<><div className={styles.total}><span>Total</span><strong>{formatPrice(items.reduce((a,p)=>a+p.amount,0),"usd")}</strong></div>
         <p className={styles.note}>Tax included. Download links arrive by email.</p>
-        {error&&<div role="alert"><p>{error}</p>{mode==="live"&&<p>You can also buy each item separately. Open its product page and choose “Buy this item separately.”</p>}</div>}<button type="button" className={styles.pay} disabled={busy} onClick={checkout}>{busy?"Opening checkout…":"Checkout"} <span aria-hidden="true">→</span></button></>}
+        {error&&<div role="alert"><p>{error}</p>{mode==="live"&&<p>You can also buy each item separately. Use the separate purchase option on its product page.</p>}</div>}<button type="button" className={styles.pay} disabled={busy} onClick={checkout}>{busy?"Opening checkout…":"Checkout"} <span aria-hidden="true">→</span></button></>}
         <Link className={styles.continue} href={back} onClick={e=>{close();if(pathname?.replace(/\/$/,"")==="/shop")e.preventDefault();}}>Continue shopping</Link>
         {mode==="test"&&<small className={styles.preview}>Shop preview · No real charge</small>}
       </footer></div>

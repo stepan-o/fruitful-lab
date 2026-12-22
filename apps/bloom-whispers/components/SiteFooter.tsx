@@ -1,3 +1,4 @@
+import { FooterArtwork } from "./shop/SetListingChrome";
 import { CookiePreferences } from "./CookiePreferences";
 import Image from "next/image";
 import Link from "next/link";
@@ -105,30 +106,31 @@ function FooterLink({ href, label, icon }: { href: string; label: string; icon?:
 export function SiteFooter() {
   return (
     <footer className="site-footer" id="footer">
-      <Image
-        className="footer-background-image"
-        src="/assets/podcast-section-bg.png"
-        alt=""
-        fill
-        sizes="100vw"
-      />
-      <Image
-        className="footer-floral footer-floral--left"
-        src="/assets/shop-ribbon-floral-accent.png.png"
-        alt=""
-        width={1755}
-        height={2194}
-        sizes="(max-width: 900px) 260px, 520px"
-      />
-      <Image
-        className="footer-floral footer-floral--right"
-        src="/assets/journal-right-floral-edge.png"
-        alt=""
-        width={1755}
-        height={2194}
-        sizes="(max-width: 900px) 260px, 560px"
-      />
-
+      <FooterArtwork>
+        <Image
+          className="footer-background-image"
+          src="/assets/podcast-section-bg.png"
+          alt=""
+          fill
+          sizes="100vw"
+        />
+        <Image
+          className="footer-floral footer-floral--left"
+          src="/assets/shop-ribbon-floral-accent.png.png"
+          alt=""
+          width={1755}
+          height={2194}
+          sizes="(max-width: 900px) 260px, 520px"
+        />
+        <Image
+          className="footer-floral footer-floral--right"
+          src="/assets/journal-right-floral-edge.png"
+          alt=""
+          width={1755}
+          height={2194}
+          sizes="(max-width: 900px) 260px, 560px"
+        />
+      </FooterArtwork>
       <div className="footer-starfield" aria-hidden="true">
         <span className="footer-star footer-star--1" />
         <span className="footer-star footer-star--2" />

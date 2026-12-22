@@ -18,11 +18,12 @@ type ProductVideo = ProductPhoto & { poster: string };
 type GalleryProps = {
   photos: readonly ProductPhoto[];
   layout?: "listing";
+  bundle?: boolean;
   video?: ProductVideo;
   finalVideo?: ProductVideo;
 };
 
-export function ProductGallery({ photos, layout, video, finalVideo }: GalleryProps) {
+export function ProductGallery({ photos, layout, video, finalVideo, bundle }: GalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLVideoElement>(null);
@@ -32,11 +33,12 @@ export function ProductGallery({ photos, layout, video, finalVideo }: GalleryPro
   const [zoomOpen, setZoomOpen] = useState(false);
   const isListing = layout === "listing";
   const hasVideo = isListing && Boolean(video || finalVideo);
+  const insertVideoAt = bundle ? 2 : 1;
   const media: readonly (ProductPhoto | ProductVideo)[] = hasVideo
     ? [
-        ...photos.slice(0, 1),
+        ...photos.slice(0, insertVideoAt),
         ...(video ? [video] : []),
-        ...photos.slice(1),
+        ...photos.slice(insertVideoAt),
         ...(finalVideo ? [finalVideo] : []),
       ]
     : photos;
@@ -122,9 +124,9 @@ export function ProductGallery({ photos, layout, video, finalVideo }: GalleryPro
     zoomDialog.current?.showModal();
   }
 
-  return <section className={styles.gallery} aria-label={hasVideo ? "Product photos and video" : "Product photos"}>
+  return <section className={bundle ? `${styles.gallery} ${listingStyles.bundle}` : styles.gallery} aria-label={hasVideo ? "Product photos and video" : "Product photos"}>
     <figure className={styles.galleryFigure}>
-      <div className={styles.photoStage}
+      <div className={styles.photoStage} data-overview={bundle && activeIndex === 0 ? "" : undefined}
         onTouchStart={isListing && hasChoices ? beginSwipe : undefined}
         onTouchEnd={isListing && hasChoices ? endSwipe : undefined}
         onTouchCancel={() => { startTouch.current = null; }}>
@@ -154,6 +156,16 @@ export function ProductGallery({ photos, layout, video, finalVideo }: GalleryPro
         {hasChoices && <span>{isVideo ? "Video" : "Photo"} {activeIndex + 1} of {media.length}</span>}
         {active.caption && <span>{active.caption}</span>}
       </figcaption>
+      {bundle && <div className={listingStyles.shortcuts}>
+        {activeIndex === 0 ? <>
+          <button type="button" onClick={() => { skipZoomTap.current = false; openZoom(); }}>All 21 designs · Enlarge</button>
+          <button type="button" onClick={() => select(1)}>See it in a room →</button>
+        </> : <>
+          <button type="button" onClick={() => select(0)}>All 21 designs</button>
+          <span>{activeIndex + 1} / {media.length}</span>
+          <button type="button" onClick={() => select(activeIndex + 1)}>Next →</button>
+        </>}
+      </div>}
     </figure>
     {hasChoices && <div className={styles.galleryNav}>
       {!isListing && stepButton(true)}
@@ -174,6 +186,7 @@ export function ProductGallery({ photos, layout, video, finalVideo }: GalleryPro
         <span>{active.caption || "Enlarged photo"}</span>
         <button type="button" onClick={() => zoomDialog.current?.close()}>Close</button>
       </div>
+      {bundle && activeIndex === 0 && <p className={listingStyles.panHint}>Swipe sideways to see all 21 designs.</p>}
       {zoomOpen && <div className={listingStyles.zoomScroll} tabIndex={0} aria-label="Scroll to explore enlarged artwork" role="region">
         <Image src={active.src} alt={active.alt} width={1280} height={1280} sizes="1280px" />
       </div>}

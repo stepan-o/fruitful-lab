@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 type ContactSubmissionFormProps = {
   buttonClassName?: string;
@@ -31,6 +31,13 @@ export function ContactSubmissionForm({
 }: ContactSubmissionFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+
+  const topic = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (topic.current && new URLSearchParams(window.location.search).get("topic") === "print-help") {
+      topic.current.value = "Print sizing or order help";
+    }
+  }, []);
 
   async function submitContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,11 +89,12 @@ export function ContactSubmissionForm({
       {showTopic ? (
         <label>
           <span>What&apos;s this about?</span>
-          <select defaultValue="" name="topic" required>
+          <select ref={topic} defaultValue="" name="topic" required>
             <option disabled value="">
               What&apos;s this about?
             </option>
             <option>General question</option>
+            <option>Print sizing or order help</option>
             <option>Collaboration</option>
             <option>Flower meaning or story idea</option>
             <option>Press or partnership</option>

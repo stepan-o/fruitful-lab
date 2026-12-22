@@ -3,12 +3,14 @@ import Link from "next/link";
 import { GlitterField } from "@/components/GlitterField";
 import { PRIMARY_NAV, SITE_NAME } from "@/lib/site";
 
+import { SetMenu } from "./shop/SetListingChrome";
 import { ShopCart } from "./shop/Cart";
 import { storefrontProducts, storefrontMode } from "@/lib/shop/storefront";
 
 export function SiteHeader() {
   return (
     <header className="site-header" aria-label="Primary">
+      <SetMenu />
       <GlitterField className="site-glitter--header" />
       <span className="header-rule-star" aria-hidden="true">
         ✦

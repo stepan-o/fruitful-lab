@@ -6,7 +6,7 @@ import type { CheckoutMode } from "@/lib/shop/storefront";
 import styles from "./Shop.module.css";
 import listingStyles from "./ProductListing.module.css";
 
-export function CheckoutButton({ productId, mode = "test", listing = false, buyLabel = "Buy digital download" }: { productId: string; mode?: CheckoutMode; listing?: boolean; buyLabel?: string }) {
+export function CheckoutButton({ productId, mode = "test", listing = false, secondary = false, buyLabel = "Buy digital download" }: { productId: string; mode?: CheckoutMode; listing?: boolean; secondary?: boolean; buyLabel?: string }) {
   const [availability, setAvailability] = useState<{ ready: boolean; sampleFiles?: boolean; message?: string }>({ ready: false });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -49,10 +49,10 @@ export function CheckoutButton({ productId, mode = "test", listing = false, buyL
   let status = error;
   if (!status && listing && loading) status = "Checking availability…";
   if (!status && !loading && !availability.ready) status = availability.message || "Checkout is being prepared.";
-  return <div className={listing ? listingStyles.checkout : styles.checkout}>
+  return <div className={secondary ? listingStyles.quickBuy : listing ? listingStyles.checkout : styles.checkout}>
     {mode === "test" && <p className={styles.testNote}>Shop preview · test checkout only. No money will be charged.
       {availability.sampleFiles ? " This checkout delivers a sample file to test download access." : ""}</p>}
-    <button className={listing ? listingStyles.buy : styles.buyButton} onClick={startCheckout} disabled={loading || busy || !availability.ready} aria-describedby="checkout-status">
+    <button type="button" className={secondary ? listingStyles.quickButton : listing ? listingStyles.buy : styles.buyButton} onClick={startCheckout} disabled={loading || busy || !availability.ready} aria-describedby="checkout-status">
       {buttonLabel}
     </button>
     <p id="checkout-status" role="status" className={listing ? listingStyles.status : styles.status}>{status}</p>

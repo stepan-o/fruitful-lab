@@ -4,7 +4,7 @@ Concrete problems, decisions and reviewed results from the owner-directed studio
 
 ## 25 December 2026 · PRODUCER · Qwen becomes the default route
 
-The owner made Qwen Code on the Token Plan the default studio route and directed adding Qwen as a worker builder route as well. ChatGPT/Codex remains an available alternative and is no longer the default for anything. The enrolled worker still runs Codex. Qwen VM builds and Qwen-driven publication stay pending a license-clean entitlement for unattended use and SECURITY qualification; the interactive Token Plan excludes unattended scripts and batch processing. The shared instructions and role briefs record the decision. No runtime or worker change is delivered yet.
+The owner made Qwen Code on the Token Plan the default studio route. Builds run in owner-operated interactive host sessions on the Token Plan, which is licensed interactive use; the enrolled VM worker still runs Codex for unattended or isolation-needing builds. ChatGPT/Codex remains an available alternative and is no longer the default for anything. An unattended Qwen VM builder stays a future option pending a license-clean entitlement and SECURITY qualification, since the interactive Token Plan excludes unattended scripts and batch processing. The host build path was confirmed functional: a native release build and a 172-frame native/Wasm parity check passed on the host toolchain (Rust 1.91.1 + wasm32, Node 22). The shared instructions and role briefs record the decision.
 
 ## 13 December 2026 · SYSTEMS · When to intervene
 

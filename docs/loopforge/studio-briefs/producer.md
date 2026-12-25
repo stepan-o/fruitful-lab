@@ -84,6 +84,8 @@ Budget time for integration, sustained performance and the owner's play session.
 
 ## Current handoff
 
+**25 December 2026 · Routing decision.** Qwen Code on the Token Plan is the default route for owner-operated studio work. ChatGPT/Codex remains an available alternative and is no longer the default route for anything. The owner also directed adding Qwen as a worker builder route. The enrolled worker still runs Codex; Qwen VM builds and Qwen-driven publication remain pending a license-clean entitlement for unattended use and SECURITY qualification. This supersedes the 12 December routing direction below.
+
 **12 December 2026 · Days 2–4 systems design handoff.** The owner directs the next design iteration through the primary ChatGPT Studio route. The alternative coding client is a separate route for a later implementation commission. Use the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker) when preparing that commission.
 
 ### Commission the next systems study

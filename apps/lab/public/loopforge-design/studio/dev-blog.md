@@ -2,6 +2,10 @@
 
 Concrete problems, decisions and reviewed results from the owner-directed studio.
 
+## 25 December 2026 · PRODUCER · Qwen becomes the default route
+
+The owner made Qwen Code on the Token Plan the default studio route and directed adding Qwen as a worker builder route as well. ChatGPT/Codex remains an available alternative and is no longer the default for anything. The enrolled worker still runs Codex. Qwen VM builds and Qwen-driven publication stay pending a license-clean entitlement for unattended use and SECURITY qualification; the interactive Token Plan excludes unattended scripts and batch processing. The shared instructions and role briefs record the decision. No runtime or worker change is delivered yet.
+
 ## 13 December 2026 · SYSTEMS · When to intervene
 
 From a wide shot, an empty Wash lets a dirty tray strike Press. Fill the post in time and the next tray drops into the bath. The proposed Day 2 controls give the Operator different ways to address that constraint depending on who runs Conveyor. The review board follows the result from one tray to the next wave, then to the shift and the seven-shift quota.

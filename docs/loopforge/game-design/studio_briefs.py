@@ -55,7 +55,7 @@ def kickoff(role):
                  "Ask: What would you most like to improve in the current workflow? Consider improvements across clients. "
                  "Cover both studio AI architecture and local AI applications for dialogue and BDI; "
                  "read the host study verified by the Studio and its limits in the AI Lab notes. Exclude existing Day 2 dialogue from tests, prompts and fallback. "
-                 "The ChatGPT subscription is the primary route. Alibaba Cloud Model Studio Token Plan Pro through Qwen Code with qwen4-max is the selected alternative for interactive work. "
+                 "Alibaba Cloud Model Studio Token Plan Pro through Qwen Code with qwen4-max is the default route for interactive work; the ChatGPT/Codex subscription remains an available alternative and is no longer the default for any studio work (owner decision, 25 December 2026). "
                  "Both routes use the same roles, checks and file-based handoffs. Web Shell is planned for local-only use pending review. "
                  "Assess Langfuse and evaluations without assuming subscription clients expose API-level telemetry. "
                  "Preserve KVP-0001, Rust-native simulation direction, typed proposal admission and recorded-input replay; "

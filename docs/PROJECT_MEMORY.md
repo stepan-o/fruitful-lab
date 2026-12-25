@@ -1,3 +1,7 @@
+## Loopforge · Qwen default route — 25 December 2026
+
+Owner decision: Qwen Code on the Alibaba Model Studio Token Plan (`qwen4-max`) is the default route for owner-operated studio work; ChatGPT/Codex remains an available alternative and is no longer the default for anything. The owner also directed adding Qwen as a worker builder route. The enrolled worker still runs Codex; Qwen VM builds and Qwen-driven publication remain pending a license-clean entitlement for unattended use (the interactive Token Plan excludes it) and SECURITY qualification. Updated the shared instructions, PRODUCER, AI ARCHITECT, SYSTEMS, SECURITY and AI Lab briefs, `roles.json`, the architect kickoff prompt in `studio_briefs.py`, and the journal. Regenerate published pages with `studio_briefs.py --refresh-board`.
+
 ## Loopforge · INFRA commissioning — 7 December 2026
 
 The Studio board and overview link to INFRA at `/stepanoskin/loopforge/design/studio/infra`. Its [maintained brief](loopforge/studio-briefs/infra.md) and downloadable kickoff commission a read-only deployment-storage investigation and reversible LIMEN delivery pilot proposal. PRODUCER identifies releases to retain, SECURITY reviews access evidence, and ENGINE MASTER verifies browser delivery and rollback with INFRA.

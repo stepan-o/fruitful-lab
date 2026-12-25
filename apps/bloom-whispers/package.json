@@ -9,10 +9,11 @@
     "lint": "eslint",
     "test": "jest",
     "test:watch": "jest --watch",
-    "ci:test": "NODE_ENV=test jest",
+    "ci:test": "NODE_ENV=test jest && npm run test:commerce",
     "ci": "npm run ci:test && CI=1 npm run build",
     "dev:local": "WATCHPACK_POLLING=true next dev --webpack -H 127.0.0.1 -p 4185",
-    "media:download": "node scripts/download-wp-media.mjs"
+    "media:download": "node scripts/download-wp-media.mjs",
+    "test:commerce": "node --test commerce-tests/*.test.mjs"
   },
   "dependencies": {
     "next": "16.2.3",

@@ -1,4 +1,7 @@
+"use client";
+
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
 const pinterestTagId = process.env.NEXT_PUBLIC_PINTEREST_TAG_ID?.trim();
@@ -9,6 +12,9 @@ function hasValue(value: string | undefined) {
 }
 
 export function DirectTracking() {
+  const pathname = usePathname();
+  // Private receipt links and order identifiers must not reach page/session trackers.
+  if (pathname?.startsWith("/shop/order")) return null;
   return (
     <>
       {hasValue(gaMeasurementId) ? (

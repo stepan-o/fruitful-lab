@@ -24,7 +24,7 @@ Keep authoring-time assistance, offline content generation, live game inference 
 
 ## Established direction
 
-- The ChatGPT subscription is the primary route. Alibaba Cloud Model Studio Token Plan Pro through Qwen Code is the selected alternative for owner-operated interactive work. Qwen Code is configured with `qwen4-max` and has been used for planning. Record provider, client and model per assignment using the shared handoff.
+- Alibaba Cloud Model Studio Token Plan Pro through Qwen Code is the default route for owner-operated interactive work, configured with `qwen4-max`. The ChatGPT/Codex subscription remains an available alternative but is no longer the default route for any studio work (owner decision, 25 December 2026). Record provider, client and model per assignment using the shared handoff.
 - Track included ChatGPT subscription usage and Alibaba plan credits separately from monetary spend. Token Plan Pro is an interactive coding and agent tool entitlement. The plan region is Singapore. Prompts and outputs cross borders for global inference. Follow the shared usage boundary and consult the [AI Lab notes](/stepanoskin/loopforge/design/studio/ai-lab-notes#execution-and-costs) for listed terms, budget and evidence.
 - Langfuse is proposed. Define observable fields, disclosure, hosting and retention before instrumenting a workflow. Pi is parked for future comparison.
 - Prefer useful existing work to replacement infrastructure. Inspect current source, briefs, delivered artifacts and repository checks before proposing another service, memory system or orchestration layer.
@@ -104,7 +104,7 @@ Maintain a concise private handoff through the owner's approved private channel:
 
 **Existing Day 2 dialogue is unapproved.** Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval. The revised Day 1 dialogue from Day 1 shift mode on the 2D Conveyor floor can be used as a performance reference. Its generated variants are exploratory.
 
-**Two interactive routes.** The Qwen Code planning session establishes use of the selected alternative. Actual spend, credit usage, quality and performance have not been reported. The [AI Lab proposal](/stepanoskin/loopforge/design/studio/ai-lab) presents the studio workflow, an earlier mechanics illustration and proposed monitoring.
+**Two interactive routes.** Qwen Code is the default route and ChatGPT/Codex remains an available alternative (owner decision, 25 December 2026). The Qwen Code planning session establishes interactive use. Actual spend, credit usage, quality and performance have not been reported. Adding Qwen as a worker builder route is directed but pending a license-clean entitlement for unattended use and SECURITY qualification. The [AI Lab proposal](/stepanoskin/loopforge/design/studio/ai-lab) presents the studio workflow, an earlier mechanics illustration and proposed monitoring.
 
 **Planned interface · Web Shell.** Define an owner-operated local browser session. Bind the listener to loopback and keep it off shared networks, tunnels and public routes. Before use, obtain owner approval and operational and SECURITY review of session access, the workspace and tool permissions, provider data flows, logging and shutdown.
 

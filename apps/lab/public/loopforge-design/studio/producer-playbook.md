@@ -22,6 +22,8 @@ Bring the findings together in one note naming the revision, the reviewable arti
 
 Use the [shared delivery procedure](/stepanoskin/loopforge/design/studio#deliver-through-the-isolated-worker). PRODUCER keeps the review package and verifies the public delivery.
 
+For studio briefs, instruction updates and small non-runtime tweaks, use the **host-direct** tier: commit with the repository-local owner identity and an assisting-client co-author trailer, push a branch and open a pull request for the owner to merge; regenerate and verify published mirrors. The guest-build procedure below applies to fundamental builds.
+
 1. **Brief the owning role.** Supply the approved scope, current design artifacts and role handoff. For playable music, MUSIC DIRECTOR supplies the recordings and musical intent. ENGINE MASTER owns integration into the ordinary game, public state, audio lifecycle and replay.
 2. **Check the review package.** Record the candidate’s base and head, diff, check evidence, coverage gaps, stable preview and specialist verdict. Try the result from the owner’s review environment. For generated docs, compare source, downloads and rendered pages at desktop and phone widths.
 3. **Bring the candidate to the owner.** Give the owner the revision, stable link and actions to try. Take feedback to the specialist and recheck the resulting delivery.

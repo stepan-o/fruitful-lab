@@ -26,6 +26,10 @@ type Props = { media: Media; legacyReview?: boolean };
 type VerifiedView = { frame: Frame<DaysState>; render: DaysRender };
 type Command = { id: string; action: string; day: number; nextDay?: number; resume: boolean };
 
+// Decision actions that accept a choice and continue the shift. "inspect" stays paused so the
+// player can inspect before choosing; an explicit manual pause also suppresses auto-resume.
+const RESUME_ACTIONS = ["appoint", "rule", "request_speed", "reassign", "checkout_rule"];
+
 function shiftTime(ticks: number) {
   const seconds = Math.floor(ticks / 20);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -62,6 +66,7 @@ function GameSession({media, legacyReview = false}: Props) {
   const inFlight = useRef<Command | null>(null);
   const playOnPaint = useRef(false);
   const protectSource = useRef(false);
+  const manualPause = useRef(false);
   const music = useRef<CampaignMusicPlayer | null>(null);
   const shell = useRef<HTMLDivElement>(null);
   const start = useRef<HTMLButtonElement>(null);
@@ -172,7 +177,7 @@ function GameSession({media, legacyReview = false}: Props) {
             : active.current.trucks;
           active.current = {...active.current, bookmarks, trucks};
         }
-        if (input.resume) send("play");
+        if (input.resume) { manualPause.current = false; send("play"); }
       }
       if (message.type === "planned-truck" && active.current) {
         const {tick, day, shiftTick} = message.before;
@@ -206,7 +211,7 @@ function GameSession({media, legacyReview = false}: Props) {
     const input = {
       id: crypto.randomUUID(), action, day,
       nextDay: action === "next_morning" ? day + 1 : undefined,
-      resume: action === "appoint" && paused && !dev,
+      resume: RESUME_ACTIONS.includes(action) && paused && !dev && !manualPause.current,
     };
     inFlight.current = input;
     setCommand(input);
@@ -222,6 +227,7 @@ function GameSession({media, legacyReview = false}: Props) {
   }
 
   function enter(fresh = false, replay?: {point: ReplayPoint; label: string}) {
+    manualPause.current = false;
     if (legacyReview) {
       setArchiveStarted(true);
       setMenu(false);
@@ -327,10 +333,11 @@ function GameSession({media, legacyReview = false}: Props) {
     episode={episode} disabled={!hydrated || busy || changingDay} paused={menu || paused} speed={speed}
     canSeek={!!view && !command && !menu} ended={w?.phase === "complete" && !menu}
     onPlay={() => {
+      manualPause.current = false;
       if (settings) closeSettings();
       if (menu) enter();
       else send("play");
-    }} onPause={() => send("pause")}
+    }} onPause={() => { manualPause.current = true; send("pause"); }}
     onSpeed={rate => {setSpeed(rate); if (worker.current) send("rate", {rate});}}
     onSeek={seek} onMenu={menu ? undefined : openMenu}/>;
   const musicButton = !legacyReview && <button type="button" data-music-control className={s.musicControl}

@@ -113,7 +113,7 @@
 
 .game{--playbar:52px}
 .game[data-display=normal] .menu{min-height:calc(100svh - var(--playbar));height:calc(100svh - var(--playbar))}
-@media(max-width:620px){.game{--playbar:84px}}
+@media(max-width:620px){.game{--playbar:96px}}
 
 .commandError{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:12;background:#411e1c;color:#fff0d0;border-left:3px solid #ffc086;padding:10px 16px}
 

@@ -286,7 +286,10 @@ export class CampaignMusicPlayer {
       soloOpening && this.buffer(ctx, tracks.conveyor.file),
     ]).then(([bedBytes, cueEnd, openingBytes]) => {
       if (version !== this.epoch) return;
-      let when = Math.max(ctx.currentTime + .005, cueEnd ?? 0);
+      // The gate and first-brain strikes belong to the Security bass; at a
+      // camera return they layer over the resuming take instead of delaying it.
+      const strike = pickup && (pickup.id === "gate" || pickup.id === "floor") && view.surface === "day-one-security";
+      let when = strike ? ctx.currentTime + .005 : Math.max(ctx.currentTime + .005, cueEnd ?? 0);
       const overlay = replacesBed(view);
       let offset = overlay ? this.overlayElapsed : this.elapsed;
       if (pickup && (cues[pickup.id].kind === "bridge" || cues[pickup.id].kind === "entry") && !isLine(view.surface)) {

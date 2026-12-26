@@ -15,6 +15,7 @@ export type MusicView = {
   production: "waiting" | "running" | "unknown";
   editedMs: number;
   bell: number;
+  marker?: string;
 };
 const beats = manifest.arrangement.dayOneEditedSeconds;
 const neutral = { tier: "two", speech: false, production: "unknown", editedMs: -1, bell: 0 } as const;
@@ -69,22 +70,48 @@ export function campaignMusic(frame: Frame, room: Room): MusicView {
     production: waiting ? "waiting" : working ? "running" : "unknown" };
 }
 
+const workPosts = ["intake", "wash", "drive", "press"];
+
+// Captions carry no room, so place each speaker by their public agent room.
+// Compound labels ("lou · to ben") still name the speaking actor first.
+function compactSpeech(state: DaysState, room?: Room) {
+  return state.world.captions.some(cue => {
+    if (cue.speaker_label === "BELL") return false;
+    if (!room) return true;
+    const speaker = state.agents.find(agent => agent.id === cue.speaker_label.split(" · ")[0]);
+    return speaker?.room === room;
+  });
+}
+
 export function compactMusic(state: DaysState, room: Room): MusicView {
   const {world, agents} = state;
-  const speech = world.captions.some(cue => cue.speaker_label !== "BELL");
   if (world.phase === "intro") {
-    const working = world.speed.actual !== "stopped";
+    const shot = world.shot?.label ?? "";
+    const running = world.speed.actual !== "stopped";
     const staff = agents.filter(actor => actor.room === "conveyor" && actor.id === actor.id.toLowerCase()).length;
-    const surface = world.shot?.label.startsWith("Security") || world.shot?.label.startsWith("Front yard")
-      ? "day-one-security" : working ? "day-one-line" : "first-line";
-    return {...neutral, surface, speech, tier: staff >= 7 ? "full" : staff >= 4 ? "four" : "two",
-      production: working ? "running" : "waiting"};
+    // The authored outro leaves the line for the register and yard; the gate
+    // strike and ID check stay on the Security bass like the other gate shots.
+    const departure = /^(Bell lead-in|The shout|Checkout|Outside)/.test(shot) || shot === "Security · the ledger offered";
+    const security = /^(Front yard|Security|West gate)/.test(shot) || shot === "sam’s ID";
+    return {...neutral,
+      surface: departure ? "departure" : security ? "day-one-security" : running ? "day-one-line" : "day-one",
+      speech: compactSpeech(state), tier: staff >= 7 ? "full" : staff >= 4 ? "four" : "two",
+      production: running ? "running" : "unknown", marker: shot};
   }
-  if (world.phase === "morning") return {...neutral, surface: "briefing", speech};
+  if (world.phase === "morning") return {...neutral, surface: "briefing", speech: compactSpeech(state)};
   if (world.phase === "complete" || world.phase === "checkout")
-    return {...neutral, surface: "results", speech, bell: world.bells.at(-1)?.boundary_tick ?? 0};
+    return {...neutral, surface: "results", speech: compactSpeech(state), bell: world.bells.at(-1)?.boundary_tick ?? 0};
   const running = world.speed.actual !== "stopped";
-  return {...neutral, surface: room, speech, production: running ? "running" : "waiting"};
+  const view = {...neutral, surface: room, speech: compactSpeech(state, room)};
+  if (room !== "conveyor") return view;
+  // Security keeps its full take; only the line reports production. A stopped
+  // line alone is not a wait — a visible hold, clearance or stranded tray is.
+  const staffed = new Set(agents.filter(actor => actor.room === "conveyor" && !actor.walking &&
+    workPosts.includes(actor.post)).map(actor => actor.post));
+  const waiting = world.held || (!running && (world.call.stage !== "idle" ||
+    world.work_order?.kind === "inspect" || world.next_tray !== null || world.speed.stage !== "applied"));
+  return {...view, tier: staffed.size >= 3 ? "full" : staffed.size === 2 ? "four" : "two",
+    production: waiting ? "waiting" : running ? "running" : "unknown"};
 }
 
 export function transitionCue(before: MusicView | null, next: MusicView): Cue | undefined {
@@ -97,9 +124,15 @@ export function transitionCue(before: MusicView | null, next: MusicView): Cue | 
     if (from === "conveyor" && to === "security") return "conveyor-security";
     if (to === "results" && next.bell && (from === "security" || from === "conveyor")) return "bell-release";
     if (from === "briefing" && (to === "security" || to === "conveyor")) return "appointment";
-    if (to === "departure" && before.editedMs >= 0) return "depart";
+    if (to === "departure" && (before.editedMs >= 0 || before.marker !== undefined)) return "depart";
     if (to === "security" || to === "conveyor") return to === "security" ? "security-in" : "conveyor-in";
     if (to === "menu") return "menu-in";
+  }
+  // The compact opening publishes its authored shots instead of edited beats;
+  // scene markers fire on the forward crossing into the named shot.
+  if (next.marker !== undefined && next.marker !== before.marker) {
+    if (next.marker.startsWith("West gate")) return "gate";
+    if (next.marker.startsWith("Prep · the first raw brain")) return "floor";
   }
   if (next.editedMs >= 0 && before.editedMs >= 0) {
     for (const [name, cue] of [["At the gate", "gate"], ["The first brain", "floor"]] as const) {

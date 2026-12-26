@@ -93,8 +93,11 @@ export function compactMusic(state: DaysState, room: Room): MusicView {
     // strike and ID check stay on the Security bass like the other gate shots.
     const departure = /^(Bell lead-in|The shout|Checkout|Outside)/.test(shot) || shot === "Security · the ledger offered";
     const security = /^(Front yard|Security|West gate)/.test(shot) || shot === "sam’s ID";
+    // Day One follows the staged staffing, not the drive: the conveyor theme
+    // starts once the two volunteers work the line (bob clears Security), while
+    // the pre-crew walkthrough keeps the sparse day bed.
     return {...neutral,
-      surface: departure ? "departure" : security ? "day-one-security" : running ? "day-one-line" : "day-one",
+      surface: departure ? "departure" : security ? "day-one-security" : staff >= 2 ? "day-one-line" : "day-one",
       speech: compactSpeech(state), tier: staff >= 7 ? "full" : staff >= 4 ? "four" : "two",
       production: running ? "running" : "unknown", marker: shot};
   }

@@ -71,10 +71,13 @@ it('keeps the authored Day One Security shots on the Security bass', () => {
     expect(opening(shot).surface).toBe('day-one-security');
 });
 
-it('plays the day bed before the line runs and the staffed line after', () => {
-  expect(opening('The empty line · Wash and the west shutter', {speed: {actual: 'stopped'}}).surface).toBe('day-one');
-  expect(opening('Across the rollers', {speed: {actual: 'medium'}}).surface).toBe('day-one-line');
+it('plays the day bed before the crew is staged and the conveyor theme once two work the line', () => {
   const crew = (n: number) => Array.from({length: n}, (_, i) => agent(`w${i}`, 'conveyor'));
+  expect(opening('The empty line · Wash and the west shutter', {speed: {actual: 'stopped'}}).surface).toBe('day-one');
+  expect(opening('Across the rollers', {speed: {actual: 'medium'}}).surface).toBe('day-one');
+  // The conveyor theme follows staffing, not the drive: it starts once the two
+  // volunteers work the line even before the drive is ordered.
+  expect(opening('Intake · set the tray on the shelf', {speed: {actual: 'stopped'}}, crew(2)).surface).toBe('day-one-line');
   expect(opening('Conveyor · the crew fills in', {speed: {actual: 'medium'}}, crew(2)).tier).toBe('two');
   expect(opening('Conveyor · the crew fills in', {speed: {actual: 'medium'}}, crew(4)).tier).toBe('four');
   expect(opening('Parallel run · #2 at Press, #3 in Wash', {speed: {actual: 'medium'}}, crew(7)).tier).toBe('full');

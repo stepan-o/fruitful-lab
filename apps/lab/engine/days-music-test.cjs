@@ -186,11 +186,13 @@ test("compact Days 1-3 keep room themes, staged layers and the approved cues", a
     assert.ok(options[0].when > gate[0].when, "Options follows the working line");
     const dayBed = audio.starts.filter(source => source.end === sec(manifest.cues["day-one"].frames[1]));
     assert.ok(dayBed.length >= 1, "the stopped line walkthrough keeps the day bed");
-    const { speechGain, speechLowpassHz } = manifest.arrangement.interrupt;
-    assert.ok(audio.gains.some(gain => gain.ramps.some(r => r.value === speechGain) && gain.ramps.some(r => r.value === 1)),
-      "presented dialogue ducks and releases the room gain");
-    assert.ok(audio.cutoffs.some(filter => filter.ramps.some(r => r.value === speechLowpassHz) &&
-      filter.ramps.some(r => r.value === audio.ctx.sampleRate / 2)), "the room filter opens again");
+    const { speechGain } = manifest.arrangement.interrupt;
+    assert.ok(!audio.gains.some(gain => gain.ramps.some(r => r.value === speechGain)),
+      "dialogue is presented text, so it never ducks the music");
+    const conveyorEnds = Object.values(manifest.tracks.conveyor.layers).map(l => sec(l.frames[1]));
+    assert.ok(audio.starts.some(source => conveyorEnds.includes(source.end) &&
+      (source.stop === undefined || source.stop - source.when > 20)),
+      "the conveyor work loop sustains through the narrated intro instead of chopping on every caption");
 
     await order("next_morning", {to_day:2});
     assert.equal(s.state.world.phase, "morning");

@@ -24,7 +24,9 @@ function fadeTo(param: AudioParam, value: number, at: number) {
 }
 
 function replacesBed(view: MusicView) {
-  return view.production === "waiting" || (isLine(view.surface) && view.speech);
+  // Dialogue is presented text with no voice-over, so music owns the audio
+  // space continuously; only a visible production wait swaps the bed.
+  return view.production === "waiting";
 }
 
 type Cut = { file: string; range: number[]; loop: boolean };
@@ -34,7 +36,6 @@ function reelCut(id: Cue): Cut {
 }
 function arrangement(view: MusicView): Cut {
   const room = view.surface;
-  if (isLine(room) && view.speech) return reelCut("speech");
   if (view.production === "waiting") return reelCut("waiting");
   if (isLine(room)) return { file: tracks.conveyor.file, range: tracks.conveyor.layers[view.tier].frames, loop: true };
   if (room === "day-one" || room === "first-line") return reelCut("day-one");
@@ -124,8 +125,7 @@ export class CampaignMusicPlayer {
     if (this.freshEntry && !paused && next.surface === "day-one-security") cue = "factory-open";
     this.view = next;
     this.paused = paused;
-    if (!moved && wasPaused === paused && !cue && prev?.speech === next.speech &&
-        previousCut?.range === nextCut?.range) return;
+    if (!moved && wasPaused === paused && !cue && previousCut?.range === nextCut?.range) return;
 
     const mix = mixSurface(next.surface);
     const leavingPickup = moved && this.pickup &&
@@ -133,20 +133,12 @@ export class CampaignMusicPlayer {
     if (!leavingPickup && prev && mix && mixSurface(prev.surface) === mix && !paused && !wasPaused &&
         prev.production !== "waiting" && next.production !== "waiting" && (!cue || cue === "gate")) {
       // Contiguous campaign transitions share one Options performance. Day One
-      // Security also keeps its bass running through speech and the gate.
+      // Security keeps its bass running through the gate; dialogue no longer
+      // ducks the bed, so a same-room update only needs to sound a pending cue.
       const ctx = this.context;
-      if (ctx && this.visible && this.resumed && ctx.state === "running") {
-        if (prev.speech !== next.speech && this.bedMix) {
-          const { gain, cutoff, start } = this.bedMix;
-          const at = Math.max(ctx.currentTime, start + .020);
-          const { speechGain, speechLowpassHz } = manifest.arrangement.interrupt;
-          fadeTo(gain, next.speech ? speechGain : 1, at);
-          fadeTo(cutoff, next.speech ? speechLowpassHz : ctx.sampleRate / 2, at);
-        }
-        if (cue) {
-          const version = this.cueEpoch;
-          void this.startCue(ctx, cue).catch(() => { if (version === this.cueEpoch) this.failed(); });
-        }
+      if (ctx && this.visible && this.resumed && ctx.state === "running" && cue) {
+        const version = this.cueEpoch;
+        void this.startCue(ctx, cue).catch(() => { if (version === this.cueEpoch) this.failed(); });
       }
       return;
     }
@@ -266,7 +258,7 @@ export class CampaignMusicPlayer {
     return this.buffer(ctx, cut.file).then(bytes => {
       if (version !== this.cueEpoch) return 0;
       const start = ctx.currentTime + .005;
-      return start + this.sound(ctx, bytes, cut, start, 0, !!this.view?.speech, "cue");
+      return start + this.sound(ctx, bytes, cut, start, 0, false, "cue");
     });
   }
   private play(cue?: Cue) {
@@ -306,14 +298,12 @@ export class CampaignMusicPlayer {
       if ((isLine(view.surface) && bed.file === tracks.conveyor.file) || (view.surface === "first-line" && !overlay)) {
         if (offset < openingLength) {
           const intro = { file: tracks.conveyor.file, range: opening, loop: false };
-          when += this.sound(ctx, openingBytes || bedBytes, intro, when, offset, view.surface === "first-line" && view.speech);
+          when += this.sound(ctx, openingBytes || bedBytes, intro, when, offset, false);
         }
         offset = Math.max(0, offset - openingLength);
       }
       const liveMix = mixSurface(view.surface) && !overlay;
-      const speech = liveMix ? !!this.view?.speech : view.speech;
-      this.sound(ctx, bedBytes, bed, when, offset, speech && !(isLine(view.surface) && bed.file === reel.file),
-        liveMix ? "mixed-bed" : "bed");
+      this.sound(ctx, bedBytes, bed, when, offset, false, liveMix ? "mixed-bed" : "bed");
     }).catch(() => { if (version === this.epoch) this.failed(); });
   }
 }

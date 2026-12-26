@@ -71,24 +71,26 @@ it('keeps the authored Day One Security shots on the Security bass', () => {
     expect(opening(shot).surface).toBe('day-one-security');
 });
 
-it('plays the day bed before the crew is staged and the conveyor theme once two work the line', () => {
-  const crew = (n: number) => Array.from({length: n}, (_, i) => agent(`w${i}`, 'conveyor'));
-  expect(opening('The empty line · Wash and the west shutter', {speed: {actual: 'stopped'}}).surface).toBe('day-one');
-  expect(opening('Across the rollers', {speed: {actual: 'medium'}}).surface).toBe('day-one');
-  // The conveyor theme follows staffing, not the drive: it starts once the two
-  // volunteers work the line even before the drive is ordered.
-  expect(opening('Intake · set the tray on the shelf', {speed: {actual: 'stopped'}}, crew(2)).surface).toBe('day-one-line');
-  expect(opening('Conveyor · the crew fills in', {speed: {actual: 'medium'}}, crew(2)).tier).toBe('two');
-  expect(opening('Conveyor · the crew fills in', {speed: {actual: 'medium'}}, crew(4)).tier).toBe('four');
-  expect(opening('Parallel run · #2 at Press, #3 in Wash', {speed: {actual: 'medium'}}, crew(7)).tier).toBe('full');
+it('follows the authored Day One staging milestones monotonically', () => {
+  // Pre-crew walkthrough keeps the sparse day bed.
+  expect(opening('The empty line · Wash and the west shutter', {presentation_tick: 1535}).surface).toBe('day-one');
+  expect(opening('Across the rollers', {presentation_tick: 1565}).surface).toBe('day-one');
+  // The conveyor theme starts once the two volunteers work the line, before the
+  // drive is ordered, and grows through the staged four and full crew.
+  expect(opening('Intake order at the fixture', {presentation_tick: 2280, speed: {actual: 'stopped'}}).surface).toBe('day-one-line');
+  expect(opening('Intake order at the fixture', {presentation_tick: 2280}).tier).toBe('two');
+  expect(opening('Local drive order · across the bridge', {presentation_tick: 4180}).tier).toBe('four');
+  expect(opening('Logistics · the first receipt', {presentation_tick: 6216}).tier).toBe('full');
+  // Monotonic: a later picture tick never regresses the staging.
+  expect(opening('The handoffs · #2 returns as #3 feeds', {presentation_tick: 6256}).tier).toBe('full');
 });
 
 it('closes the working line with the departure cadence', () => {
   for (const shot of ['Bell lead-in · the whole crew', 'The shout catches moving backs',
     'Checkout · four voices on the move', 'Security · the ledger offered', 'Outside · the crew disperses'])
     expect(opening(shot).surface).toBe('departure');
-  const before = opening('Third cortex · treadle and Output', {speed: {actual: 'medium'}});
-  expect(transitionCue(before, opening('Bell lead-in · the whole crew'))).toBe('depart');
+  const before = opening('Third cortex · treadle and Output', {presentation_tick: 6666, speed: {actual: 'medium'}});
+  expect(transitionCue(before, opening('Bell lead-in · the whole crew', {presentation_tick: 6736}))).toBe('depart');
 });
 
 it('fires the gate and first-brain markers on the forward shot crossing', () => {

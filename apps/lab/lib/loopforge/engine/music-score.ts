@@ -72,6 +72,17 @@ export function campaignMusic(frame: Frame, room: Room): MusicView {
 
 const workPosts = ["intake", "wash", "drive", "press"];
 
+// Day One authored staging milestones (presentation ticks). The intro is a
+// one-off narrated sequence, so its music follows the picture's staged crew
+// states monotonically: two volunteers work the line at "Intake order at the
+// fixture", the four-worker setup at "Local drive order · across the bridge",
+// and the staffed run at "Logistics · the first receipt". Kept separate from the
+// Day Two+ production adapter so the future drive/incident/event logic can
+// replace that adapter without touching this intro.
+const dayOneCrewStart = 2280;
+const dayOneFourCrew = 4180;
+const dayOneFullCrew = 6216;
+
 // Captions carry no room, so place each speaker by their public agent room.
 // Compound labels ("lou · to ben") still name the speaking actor first.
 function compactSpeech(state: DaysState, room?: Room) {
@@ -88,17 +99,22 @@ export function compactMusic(state: DaysState, room: Room): MusicView {
   if (world.phase === "intro") {
     const shot = world.shot?.label ?? "";
     const running = world.speed.actual !== "stopped";
-    const staff = agents.filter(actor => actor.room === "conveyor" && actor.id === actor.id.toLowerCase()).length;
     // The authored outro leaves the line for the register and yard; the gate
     // strike and ID check stay on the Security bass like the other gate shots.
     const departure = /^(Bell lead-in|The shout|Checkout|Outside)/.test(shot) || shot === "Security · the ledger offered";
     const security = /^(Front yard|Security|West gate)/.test(shot) || shot === "sam’s ID";
-    // Day One follows the staged staffing, not the drive: the conveyor theme
-    // starts once the two volunteers work the line (bob clears Security), while
-    // the pre-crew walkthrough keeps the sparse day bed.
+    // Day One is a one-off authored intro: its staging advances monotonically
+    // with the picture, so the theme follows the staged crew milestones rather
+    // than a per-tick headcount that flaps as agents walk. The pre-crew
+    // walkthrough keeps the sparse day bed; the conveyor theme starts once the
+    // two volunteers work the line and grows through the staged four and full
+    // crew. Dialogue no longer interrupts the bed.
+    const t = world.presentation_tick;
+    const line = t >= dayOneCrewStart ? "day-one-line" : "day-one";
+    const tier = t >= dayOneFullCrew ? "full" : t >= dayOneFourCrew ? "four" : "two";
     return {...neutral,
-      surface: departure ? "departure" : security ? "day-one-security" : staff >= 2 ? "day-one-line" : "day-one",
-      speech: compactSpeech(state), tier: staff >= 7 ? "full" : staff >= 4 ? "four" : "two",
+      surface: departure ? "departure" : security ? "day-one-security" : line,
+      speech: compactSpeech(state), tier,
       production: running ? "running" : "unknown", marker: shot};
   }
   if (world.phase === "morning") return {...neutral, surface: "briefing", speech: compactSpeech(state)};

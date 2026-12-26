@@ -152,11 +152,13 @@ test("Web Audio transport uses exact ranges, room memory, aligned work loops and
     checkOffset(starts.at(-2).offset, sec(tr.openingFrames[0]));
     const firstAudible = starts.at(-2).when;
     ctx.currentTime = firstAudible + 3;
+    const beforeSpeech = starts.length;
     p.update({...work,speech:true}, false); await flush();
+    assert.equal(starts.length, beforeSpeech, "presented dialogue leaves the work bed running");
     ctx.currentTime += 31;
     p.update({...work,tier:"four"}, false); await flush();
-    checkOffset(starts.at(-2).offset, sec(tr.openingFrames[0]) + 3);
-    checkOffset(starts.at(-1).offset, sec(tr.layers.four.frames[0]));
+    assert.equal(starts.at(-1).end, sec(tr.layers.four.frames[1]));
+    assert.ok(starts.at(-1).offset > sec(tr.layers.four.frames[0]), "a tier change preserves the work-loop phase");
     ctx.currentTime = starts.at(-1).when + 2;
     p.update({...work,tier:"four"}, true);
     const count = starts.length;
@@ -164,9 +166,12 @@ test("Web Audio transport uses exact ranges, room memory, aligned work loops and
     p.update({...work,tier:"full"}, true); await flush();
     assert.equal(starts.length, count);
     p.update({...work,tier:"full"}, false); await flush();
-    checkOffset(starts.at(-1).offset, sec(tr.layers.full.frames[0]) + 2);
+    assert.equal(starts.at(-1).end, sec(tr.layers.full.frames[1]));
+    assert.ok(starts.at(-1).offset > sec(tr.layers.full.frames[0]), "resume continues the held work-loop phase");
+    const beforeFullSpeech = starts.length;
     p.update({...work,tier:"full",speech:true}, false); await flush();
-    assert.equal(starts.at(-1).end, sec(manifest.cues.speech.frames[1]));
+    assert.equal(starts.length, beforeFullSpeech, "dialogue does not swap the work bed for a speech reel");
+    assert.equal(starts.at(-1).end, sec(tr.layers.full.frames[1]));
     p.visibility(false);
     const hidden = starts.length;
     p.update(menuMusic(true), false); await flush();
@@ -263,9 +268,8 @@ test("Options 02 continues from the Day One departure through the desk, call and
     await show({phase:"floor", floor:{stage:"briefing"}}, 53);
     assert.deepEqual(audio.starts, [bed], "dialogue and bidding leave the loop running past its first 32 bars");
     assert.equal(bed.stop, undefined);
-    const { speechGain, speechLowpassHz } = manifest.arrangement.interrupt;
-    assert.deepEqual(audio.gains[0].ramps.map(r => r.value), [1, speechGain, 1, speechGain]);
-    assert.deepEqual(audio.cutoffs[0].ramps.map(r => r.value), [speechLowpassHz, audio.ctx.sampleRate/2, speechLowpassHz]);
+    assert.deepEqual(audio.gains[0].ramps.map(r => r.value), [1], "dialogue no longer ducks the transition loop");
+    assert.deepEqual(audio.cutoffs[0].ramps, [], "the loop keeps its full bandwidth through dialogue");
     const walk = {phase:"floor", floor:{stage:"walk", machines:[]}};
     await show(walk, 56);
     await show(walk, 57);
@@ -357,10 +361,10 @@ test("fresh Day One Security shots play and resume the 96-bar recording through 
     const gate = audio.starts.find(source => source.offset === manifest.cues.gate.frames[0] / manifest.sampleRate);
     assert.ok(gate.when > firstBeds[0].when && gate.when + gate.duration < firstBeds[0].stop);
     const { speechGain, speechLowpassHz } = manifest.arrangement.interrupt;
-    assert.ok(audio.gains.some(gain => gain.ramps.some(r => r.value === speechGain && r.time < firstCut) &&
-      gain.ramps.some(r => r.value === 1 && r.time < firstCut)), "speech ducks and releases one room gain");
-    assert.ok(audio.cutoffs.some(filter => filter.ramps.some(r => r.value === speechLowpassHz && r.time < firstCut) &&
-      filter.ramps.some(r => r.value === audio.ctx.sampleRate/2 && r.time < firstCut)), "room filter opens again");
+    assert.ok(!audio.gains.some(gain => gain.ramps.some(r => r.value === speechGain && r.time < firstCut)),
+      "dialogue no longer ducks the Security bass");
+    assert.ok(!audio.cutoffs.some(filter => filter.ramps.some(r => r.value === speechLowpassHz && r.time < firstCut)),
+      "the Security bass keeps its full bandwidth through dialogue");
     assert.ok(entries[1].offset > 33 && entries[1].offset < 39, "second shot resumes heard Security time");
     assert.ok(entries[2].offset > entries[1].offset + 15, "third shot resumes the longer phrase");
     for (const cue of ["factory-open","gate","floor","depart"]) {

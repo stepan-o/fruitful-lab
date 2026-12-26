@@ -72,13 +72,13 @@ it('keeps the authored Day One Security shots on the Security bass', () => {
 });
 
 it('follows the authored Day One staging milestones monotonically', () => {
-  // Pre-crew walkthrough keeps the sparse day bed.
+  // Pre-crew walkthrough keeps the sparse day bed until bob is cleared.
   expect(opening('The empty line · Wash and the west shutter', {presentation_tick: 1535}).surface).toBe('day-one');
-  expect(opening('Across the rollers', {presentation_tick: 1565}).surface).toBe('day-one');
-  // The conveyor theme starts once the two volunteers work the line, before the
-  // drive is ordered, and grows through the staged four and full crew.
-  expect(opening('Intake order at the fixture', {presentation_tick: 2280, speed: {actual: 'stopped'}}).surface).toBe('day-one-line');
-  expect(opening('Intake order at the fixture', {presentation_tick: 2280}).tier).toBe('two');
+  // The conveyor theme starts the moment bob clears Security into the line, and
+  // the same two-worker theme carries sam and jo's entry before intensifying.
+  expect(opening('The empty line · Wash and the west shutter', {presentation_tick: 1536, speed: {actual: 'stopped'}}).surface).toBe('day-one-line');
+  expect(opening('The empty line · Wash and the west shutter', {presentation_tick: 1536}).tier).toBe('two');
+  expect(opening('Prep · the first raw brain', {presentation_tick: 2632}).tier).toBe('two');
   expect(opening('Local drive order · across the bridge', {presentation_tick: 4180}).tier).toBe('four');
   expect(opening('Logistics · the first receipt', {presentation_tick: 6216}).tier).toBe('full');
   // Monotonic: a later picture tick never regresses the staging.

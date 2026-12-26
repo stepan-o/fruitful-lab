@@ -74,12 +74,13 @@ const workPosts = ["intake", "wash", "drive", "press"];
 
 // Day One authored staging milestones (presentation ticks). The intro is a
 // one-off narrated sequence, so its music follows the picture's staged crew
-// states monotonically: two volunteers work the line at "Intake order at the
-// fixture", the four-worker setup at "Local drive order · across the bridge",
-// and the staffed run at "Logistics · the first receipt". Kept separate from the
-// Day Two+ production adapter so the future drive/incident/event logic can
-// replace that adapter without touching this intro.
-const dayOneCrewStart = 2280;
+// states monotonically. The conveyor theme starts the moment bob is cleared from
+// Security into the line (tick 1536) — conveyor sounds like conveyor from the
+// start; the same two-worker theme carries sam and jo's entry, then intensifies
+// to four on the staged four-worker setup and full on the staffed run. Kept
+// separate from the Day Two+ production adapter so the future drive/incident/
+// event logic can replace that adapter without touching this intro.
+const dayOneCrewStart = 1536;
 const dayOneFourCrew = 4180;
 const dayOneFullCrew = 6216;
 

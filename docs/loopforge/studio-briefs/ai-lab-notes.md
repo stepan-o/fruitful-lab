@@ -1,9 +1,9 @@
 # Loopforge AI lab
-## Architecture and design study status · 12 December 2026
+## Architecture and design study status · 25 December 2026
 
 Use one owner-directed workflow for writing, design, art, engineering and browser review. Studio clients serve production work. Game inference has its own approval, evaluation and budget.
 
-**Owner direction.** The ChatGPT subscription is the primary route. Alibaba Cloud Model Studio Token Plan Pro through Qwen Code is the selected alternative for owner-operated interactive work. Qwen Code is configured with `qwen4-max` and has been used for planning. Web Shell is planned for local-only use pending review. Pi is parked for future comparison. Langfuse is proposed.
+**Owner direction.** Alibaba Cloud Model Studio Token Plan Pro through Qwen Code is the default route for owner-operated interactive work, configured with `qwen4-max`. The ChatGPT/Codex subscription remains an available alternative but is no longer the default route for any studio work (owner decision, 25 December 2026). The owner also directed adding Qwen as a worker builder route; the enrolled worker still runs Codex, and Qwen VM builds remain pending a license-clean entitlement for unattended use and SECURITY qualification. Web Shell is planned for local-only use pending review. Pi is parked for future comparison. Langfuse is proposed.
 
 **Budget and evidence.** Planning use is the evidence for the Qwen Code route. Actual spend and credit usage are unreported. A matched quality and performance comparison of the interactive clients remains open. The proposed hosted game service has a separate C$25 monthly ceiling including fixed costs. Meshy has its own per-job credit record.
 
@@ -23,7 +23,7 @@ The upper paths cover studio production. An owner commission selects a specialis
 
 ### Local design study
 
-SYSTEMS can use the on-demand local design runner now. The Studio verified llama.cpp running Qwen3-4B-Instruct-2507 Q4_K_M on Fedora with 37/37 layers on the host RTX 4070 Laptop GPU. The runner uses a private Unix socket inside a temporary directory, a separate network namespace and a hidden host home. It has no browser UI and shuts down after use. The isolated repository worker needs no GPU access. The alternative coding client executes Studio roles. Local Qwen proposes wording within a study. The private Studio tooling checkout guide is the source for commands and the editable synthetic example.
+SYSTEMS can use the on-demand local design runner now. The Studio verified llama.cpp running Qwen3-4B-Instruct-2507 Q4_K_M on Fedora with 37/37 layers on the host RTX 4070 Laptop GPU. The runner uses a private Unix socket inside a temporary directory, a separate network namespace and a hidden host home. It has no browser UI and shuts down after use. The isolated repository worker needs no GPU access. The enrolled worker currently executes Studio roles through the ChatGPT/Codex client; adding Qwen as a worker route is directed (25 December 2026) and pending entitlement and SECURITY review. Local Qwen proposes wording within a study. The private Studio tooling checkout guide is the source for commands and the editable synthetic example.
 
 In the invented signal-bench comparison, one observer saw the indicator on one route and missed it on the other. That receipt changed the next day’s branch. A second observer lacked the receipt on both routes. The run recorded six windows, two GPU proposals and four silent decisions. Replay reproduced the saved read with no model calls. Setup checks exercised failed expectations, per-actor evidence, limits, unavailable inference and timeout/silence. These results establish setup and replay behavior. Timing under a representative workload, concurrent game headroom, the 8B comparison and production service clearance remain open.
 
@@ -48,8 +48,8 @@ In the invented signal-bench comparison, one observer saw the indicator on one r
 
 | Route | Intended use and evidence |
 |---|---|
-| ChatGPT subscription | Primary route for owner-operated specialist sessions and the running worker. Record available included usage separately from any API charges. |
-| Alibaba Cloud Model Studio Token Plan Pro through Qwen Code | Selected alternative for owner-operated interactive work. Qwen Code is configured with `qwen4-max` and has been used for planning. The plan region is Singapore. Prompts and outputs cross borders for global inference. Use the plan inside interactive coding and agent tools. Exclude unattended scripts, batch processing, application backends and game inference. [Personal plan and use restrictions](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) · [Token Plan overview](https://www.alibabacloud.com/help/en/model-studio/token-plan-overview) · [Qwen Code guide](https://www.alibabacloud.com/help/en/model-studio/qwen-code) |
+| ChatGPT subscription | Available alternative; no longer the default route for any studio work (25 December 2026). Currently powers the enrolled worker builder. Record available included usage separately from any API charges. |
+| Alibaba Cloud Model Studio Token Plan Pro through Qwen Code | Default route for owner-operated interactive work (25 December 2026). Qwen Code is configured with `qwen4-max` and has been used for planning. The plan region is Singapore. Prompts and outputs cross borders for global inference. Use the plan inside interactive coding and agent tools. Exclude unattended scripts, batch processing, application backends and game inference. [Personal plan and use restrictions](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) · [Token Plan overview](https://www.alibabacloud.com/help/en/model-studio/token-plan-overview) · [Qwen Code guide](https://www.alibabacloud.com/help/en/model-studio/qwen-code) |
 | Pi coding agent | Parked for future comparison. [Pi provider guide](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md) |
 | Meshy API | Separate approved 2D and 3D asset jobs. Reconcile credits by operation and job ID. [API pricing](https://docs.meshy.ai/en/api/pricing) |
 | Local model or hosted game adapter | Proposed dialogue and bounded BDI studies. Local evaluation and public gameplay require their own scope and rights review. Public inference needs a separately authorized production API and a verified budget stop. |
@@ -88,8 +88,8 @@ A future commissioned evaluation starts with independent synthetic inputs or spe
 
 | Budget | Listed terms and project status |
 |---|---|
-| ChatGPT subscription | Primary studio entitlement. Record included usage separately from monetary API charges. |
-| Alibaba Token Plan Pro | Listed terms are $43/month, 200,000 credits and 6–8 concurrent agents. Credits reset monthly without rollover. Service pauses after included and add-on credits are exhausted. These figures describe the plan. Actual spend and measured credit usage are unreported. Record credits used separately from plan fees and any approved add-on spending. [Personal plan terms](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) · [Token Plan overview](https://www.alibabacloud.com/help/en/model-studio/token-plan-overview) |
+| ChatGPT subscription | Alternative studio entitlement; no longer the default (25 December 2026). Currently powers the enrolled worker. Record included usage separately from monetary API charges. |
+| Alibaba Token Plan Pro | Default interactive route (25 December 2026). Listed terms are $43/month, 200,000 credits and 6–8 concurrent agents. Credits reset monthly without rollover. Service pauses after included and add-on credits are exhausted. These figures describe the plan. Actual spend and measured credit usage are unreported. Record credits used separately from plan fees and any approved add-on spending. [Personal plan terms](https://www.alibabacloud.com/help/en/model-studio/token-plan-personal-overview) · [Token Plan overview](https://www.alibabacloud.com/help/en/model-studio/token-plan-overview) |
 | Meshy and creative services | Track per-job credits and any plan fee in the separate art budget. Price by operation and approved batch size. |
 | Local inference and Langfuse | Capacity planning uses the owner’s existing hardware. Measure power, disk use and maintenance effort if the work is commissioned. |
 | Public game inference | Proposed C$25/month inclusive of inference-related fixed hosting. Provider and measured per-shift cost are open. Verify the cap with concurrent requests and specify the approved behavior at the cap. |
@@ -100,6 +100,6 @@ A future commissioned evaluation starts with independent synthetic inputs or spe
 
 **Web Shell.** A local-only browser interface for the owner is planned. Follow the [local-only boundary and review requirements](/stepanoskin/loopforge/design/studio/security#current-handoff) before use.
 
-**Other proposals.** Langfuse needs a collection and retention decision. Pi is parked for future comparison. Qwen VM builds and Qwen-driven publication are unavailable. Each would require separate operational and SECURITY review under the shared instructions.
+**Other proposals.** Langfuse needs a collection and retention decision. Pi is parked for future comparison. The owner directed adding Qwen as a worker builder route (25 December 2026). Qwen VM builds and Qwen-driven publication remain unavailable until qualified: an unattended Qwen builder needs a license-clean entitlement separate from the interactive Token Plan, plus the separate operational and SECURITY review under the shared instructions.
 
 **Open evidence.** Concurrent workload headroom on the Legion, client telemetry, hosting overhead, cold and warm latency under a declared workload, coverage on the target Rust build and the owner’s playable verdict remain open. The on-demand dashboard and game service are proposals.

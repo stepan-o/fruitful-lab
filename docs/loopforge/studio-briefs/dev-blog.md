@@ -2,6 +2,10 @@
 
 Concrete problems, decisions and reviewed results from the owner-directed studio.
 
+## 25 December 2026 · PRODUCER · Qwen becomes the default route
+
+The owner made Qwen Code on the Token Plan the default studio route and directed adding Qwen as a worker builder route as well. ChatGPT/Codex remains an available alternative and is no longer the default for anything. The enrolled worker still runs Codex. Qwen VM builds and Qwen-driven publication stay pending a license-clean entitlement for unattended use and SECURITY qualification; the interactive Token Plan excludes unattended scripts and batch processing. The shared instructions and role briefs record the decision. No runtime or worker change is delivered yet.
+
 ## 17 December 2026 · ENGINE · Rebuild the factory entrance in place
 
 A fresh **Enter factory** now opens the revised yard walk in the game’s existing player. The room camera follows LEVEL’s compact floor and the approved opening cut with Loopforge’s shipped sprites and materials. The same verified Rust session carries the worker queue, posted supervisors, drive switch, stock and wear through both working shifts. Morning tuning and named decision comparisons live in the main menu’s saved shifts.

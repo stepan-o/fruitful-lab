@@ -44,6 +44,8 @@ Read *Designing Games* in depth for the relevant decisions and provide verified 
 
 ## Current handoff
 
+**25 December 2026 · Route change.** Qwen Code is the default studio route; ChatGPT/Codex remains an available alternative and is no longer the default for anything. This supersedes the 12 December routing direction below.
+
 **12 December 2026 · Days 2–4 design iteration.** Start from the [PRODUCER commission](/stepanoskin/loopforge/design/studio/producer#commission-the-next-systems-study). The owner will direct the design in the primary ChatGPT Studio route before commissioning implementation through the alternative coding client.
 
 **Existing Day 2 dialogue is unapproved.** Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval. The revised Day 1 dialogue in Day 1 shift mode on the 2D Conveyor floor is a performance reference. Its generated variants are exploratory.

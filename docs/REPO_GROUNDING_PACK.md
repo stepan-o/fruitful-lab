@@ -1,3 +1,7 @@
+## Loopforge · Qwen default route — 25 December 2026
+
+Qwen Code (Token Plan, `qwen4-max`) is the default owner-operated studio route; ChatGPT/Codex is an available alternative, no longer the default. The enrolled VM worker still builds through Codex; adding Qwen as a worker route is directed but pending a license-clean unattended-use entitlement and SECURITY review. The route text lives in [general.md](loopforge/studio-briefs/general.md), the role briefs, `roles.json` and the architect prompt in [studio_briefs.py](loopforge/game-design/studio_briefs.py); regenerate published pages with `studio_briefs.py --refresh-board`.
+
 ## Loopforge · INFRA Studio route — 7 December 2026
 
 `/stepanoskin/loopforge/design/studio/infra` rewrites to the generated INFRA brief with Markdown and starting-prompt downloads. Maintain [infra.md](loopforge/studio-briefs/infra.md) and `roles.json` in the Studio brief sources and use `studio_briefs.py --refresh-board` to refresh the onboarding panel. The brief links the retention, access and browser-delivery handoffs with PRODUCER, SECURITY and ENGINE MASTER.

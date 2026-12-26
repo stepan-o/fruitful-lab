@@ -32,11 +32,14 @@ it('reads a pending drive order on a stopped line as a wait', () => {
   expect(compactMusic(s, 'security')).toMatchObject({production: 'unknown'});
 });
 
-it('reads visible clearance and inspection holds as waits, but a running line keeps running', () => {
-  const stopped = {speed: {actual: 'stopped'}};
+it('reads visible clearance and inspection waits, but a decision hold keeps the room theme', () => {
+  const stopped = {speed: {actual: 'stopped', stage: 'applied'}};
   expect(compactMusic(state({...stopped, call: {stage: 'ringing'}}), 'conveyor').production).toBe('waiting');
   expect(compactMusic(state({...stopped, work_order: {kind: 'inspect'}}), 'conveyor').production).toBe('waiting');
-  expect(compactMusic(state({held: true}), 'conveyor').production).toBe('waiting');
+  expect(compactMusic(state({...stopped, next_tray: {id: 1}}), 'conveyor').production).toBe('waiting');
+  // A decision hold pauses for input while the line is still at speed: the
+  // conveyor theme continues rather than dropping to the waiting reel.
+  expect(compactMusic(state({held: true}), 'conveyor').production).toBe('running');
   expect(compactMusic(state({call: {stage: 'connected'}}), 'conveyor').production).toBe('running');
 });
 

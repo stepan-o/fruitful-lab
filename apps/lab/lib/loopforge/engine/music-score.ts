@@ -104,12 +104,13 @@ export function compactMusic(state: DaysState, room: Room): MusicView {
   const running = world.speed.actual !== "stopped";
   const view = {...neutral, surface: room, speech: compactSpeech(state, room)};
   if (room !== "conveyor") return view;
-  // Security keeps its full take; only the line reports production. A stopped
-  // line alone is not a wait — a visible hold, clearance or stranded tray is.
+  // Security keeps its full take; only the line reports production. A decision
+  // hold pauses for input but keeps the room theme; the waiting bed is for a
+  // stopped line with a visible clearance, inspection, stranded tray or drive order.
   const staffed = new Set(agents.filter(actor => actor.room === "conveyor" && !actor.walking &&
     workPosts.includes(actor.post)).map(actor => actor.post));
-  const waiting = world.held || (!running && (world.call.stage !== "idle" ||
-    world.work_order?.kind === "inspect" || world.next_tray !== null || world.speed.stage !== "applied"));
+  const waiting = !running && (world.call.stage !== "idle" ||
+    world.work_order?.kind === "inspect" || world.next_tray !== null || world.speed.stage !== "applied");
   return {...view, tier: staffed.size >= 3 ? "full" : staffed.size === 2 ? "four" : "two",
     production: waiting ? "waiting" : running ? "running" : "unknown"};
 }

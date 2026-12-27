@@ -97,9 +97,14 @@ function compactSpeech(state: DaysState, room?: Room) {
 
 // The intro camera follows the shot's primary subject, so the score follows the
 // picture's room rather than the shot label: a clearance framed on LIMEN stays
-// on Security even though its label names a worker. Coordinate-led shots (the
-// west gate) keep the authored Security framing.
+// on Security even though its label names a worker. The entry walk and
+// coordinate-led shots (the west gate) keep the authored Security framing.
 function introCameraRoom(state: DaysState): Room {
+  const shot = state.world.shot?.label ?? "";
+  // The crew's entry walk is authored Security framing: the walking bodies cross
+  // the conveyor y band on the way through the yard, but the picture is still the
+  // approach to Security, so its theme carries the whole walk.
+  if (shot === "Front yard · the morning walk") return "security";
   const target = state.world.shot?.targets?.[0];
   if (typeof target === "string" && !target.startsWith("tray:")) {
     const actor = state.agents.find(agent => agent.id === target);
@@ -108,7 +113,6 @@ function introCameraRoom(state: DaysState): Room {
     // desks are the Security side.
     if (actor) return actor.y_mm >= 0 && actor.y_mm < 18000 ? "conveyor" : "security";
   }
-  const shot = state.world.shot?.label ?? "";
   return /^(Front yard|Security|West gate)/.test(shot) || shot === "sam’s ID" ? "security" : "conveyor";
 }
 

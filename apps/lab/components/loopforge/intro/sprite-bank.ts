@@ -4,7 +4,7 @@ import {
   materialRoot,
 } from "../../../lib/loopforge/room-material";
 import { loadSkin } from "../../../lib/loopforge/shifts/skin";
-export async function loadIntroArt(): Promise<Bank> {
+async function loadBank(): Promise<Bank> {
   const res = await fetch("/loopforge-intro/sprites.json");
   if (!res.ok) throw Error("The sprite register could not be loaded.");
   const art: Bank["art"] = await res.json(),
@@ -24,4 +24,13 @@ export async function loadIntroArt(): Promise<Bank> {
   // simultaneous image work on the first Day One frame.
   for (const img of Object.values(images)) await img.decode();
   return { art, images, world: signals.world };
+}
+
+let bank: Promise<Bank> | undefined;
+export function loadIntroArt() {
+  bank ??= loadBank().catch(error => {
+    bank = undefined;
+    throw error;
+  });
+  return bank;
 }

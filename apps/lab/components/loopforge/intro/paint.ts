@@ -1,4 +1,4 @@
-import {cutOpacity,drawFactory,drawFactorySprite,easeCamera,factoryProjection,roomCut,shotScale} from '../../../lib/loopforge/factory-scene';
+import {cutOpacity,drawFactory,drawFactorySprite,drawLabels,easeCamera,factoryProjection,roomCut,shotScale} from '../../../lib/loopforge/factory-scene';
 import type {Skin as FloorSkin} from '../../../lib/loopforge/shifts/skin';
 import {storyRoomCuts} from '../../../lib/loopforge/intro/story-camera';
 import floor from '../../../lib/loopforge/intro/geometry.json';
@@ -138,39 +138,5 @@ export function paint(ctx:CanvasRenderingContext2D,w:number,h:number,frame:Frame
   if(fade||blackout){
     ctx.fillStyle='rgba(5,10,11,'+Math.max(blackout,fade*.84)+')';ctx.fillRect(0,0,w,h);
     if(boundary){ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#f1e3c6';ctx.textAlign='center';ctx.font='600 '+(w<560?18:24)+'px Georgia';ctx.fillText('Meanwhile at '+boundary[1],w/2,h*.51);ctx.restore();}
-  }
-}
-type Label={id:string;x:number;y:number;top:number};
-function drawLabels(ctx:CanvasRenderingContext2D,w:number,h:number,labels:Label[],events:Utterance[]){
-  const occupied:Rect[]=[];
-  const overlap=(a:Rect,b:Rect)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
-  function place(px:number,py:number,width:number,height:number,speech:boolean){
-    const seed={x:clamp(px-width/2,4,w-width-4),y:clamp(py-height-8,4,h-height-4),w:width,h:height};
-    let best=seed,score=Infinity;
-    for(let row=0;row<(speech?12:5);row++)for(const dx of [0,-.55,.55,-1,1]){
-      const r={...seed,x:clamp(seed.x+dx*width,4,w-width-4),y:clamp(seed.y-row*(height+5),4,h-height-4)};
-      const cost=occupied.reduce((a,b)=>a+overlap(r,b)*5000,0)+Math.abs(r.x-seed.x)+1.35*Math.abs(r.y-seed.y);
-      if(cost<score){best=r;score=cost;}
-    }
-    occupied.push({...best,x:best.x-2,y:best.y-2,w:best.w+4,h:best.h+4});return best;
-  }
-  const active=new Set(events.map(e=>e.speaker));
-  for(const e of events){
-    const label=labels.find(l=>l.id===e.speaker)??{id:e.speaker,x:w/2,y:h*.6,top:h*.45};
-    const fs=w<560?14:16;ctx.font='600 '+fs+'px system-ui';
-    const max=Math.min(w-30,events.length>2?Math.max(88,w*.37):Math.min(360,w*.80));
-    const lines:string[]=[];let line='';
-    for(const word of e.text.split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>max-20){lines.push(line);line=word;}else line=next;}lines.push(line);
-    const width=Math.min(w-8,Math.max(65,ctx.measureText(e.speaker).width+20,...lines.map(l=>ctx.measureText(l).width+20)));
-    const r=place(label.x,label.top,width,25+lines.length*(fs+3),true);
-    ctx.strokeStyle='#f9d597';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(clamp(label.x,r.x+5,r.x+r.w-5),r.y+r.h);ctx.lineTo(clamp(label.x,2,w-2),clamp(label.top+1,0,h));ctx.stroke();
-    ctx.fillStyle='#f7f1df';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.fillStyle='#674318';ctx.font='bold 12px monospace';ctx.textAlign='left';ctx.fillText(e.speaker,r.x+9,r.y+15);
-    ctx.fillStyle='#172023';ctx.font='600 '+fs+'px system-ui';lines.forEach((l,i)=>ctx.fillText(l,r.x+9,r.y+20+(i+1)*(fs+3)-3));
-  }
-  ctx.font='bold 12px monospace';ctx.textAlign='center';
-  for(const l of labels.filter(l=>!active.has(l.id)&&l.x>0&&l.x<w&&l.y>0&&l.y<h)){
-    const r=place(l.x,l.top,ctx.measureText(l.id).width+12,18,false);
-    ctx.fillStyle='rgba(23,32,35,.93)';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.fillStyle='#f4dcac';ctx.fillText(l.id,r.x+r.w/2,r.y+13);
-    if(Math.abs(r.x+r.w/2-l.x)>8||l.top-r.y>30){ctx.strokeStyle='#c5aa7b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(r.x+r.w/2,r.y+r.h);ctx.lineTo(l.x,l.top);ctx.stroke();}
   }
 }

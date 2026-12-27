@@ -1,49 +1,70 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { CampaignFloor } from "../../../lib/loopforge/engine/floor-view";
-import type { Room } from "../../../lib/loopforge/shifts/contract";
-import { loadArt, paint } from "../../../lib/loopforge/shifts/painter";
-import { loadSkin, select } from "../../../lib/loopforge/shifts/skin";
-import geometry from "../../../lib/loopforge/intro/geometry.json";
-import css from "./day-two.module.css";
 
-const loadBank=()=>Promise.all([loadArt(""),loadSkin("/loopforge-design/days-2-4-art/v1/")]);
-let bank:ReturnType<typeof loadBank>|undefined;
-type Props={room:Room;scene:CampaignFloor["scene"];tick:number;stroke?:number;paused?:boolean;children?:ReactNode};
-export default function RoomCamera({room,scene,tick,stroke=0,paused,children}:Props){
-  const surface=useRef<HTMLCanvasElement>(null), overlays=useRef<HTMLDivElement>(null);
-  const camera=useRef({x:0,y:0,scale:0,last:0});
-  const [assets,setAssets]=useState<Awaited<ReturnType<typeof loadBank>>>();
-  const [size,setSize]=useState({w:0,h:0}),[error,setError]=useState("");
-  useEffect(()=>{
-    let active=true;
-    bank??=loadBank().catch(e=>{bank=undefined;throw e;});
-    bank.then(a=>{if(active)setAssets(a);}).catch(e=>{if(active)setError(String(e));});
-    const resize=new ResizeObserver(([entry])=>setSize({w:Math.round(entry.contentRect.width),h:Math.round(entry.contentRect.height)}));
-    resize.observe(surface.current!);
-    return ()=>{active=false;resize.disconnect();};
-  },[]);
-  useLayoutEffect(()=>{camera.current.scale=0;},[size,room]);
-  useLayoutEffect(()=>{
-    const {w,h}=size,c=surface.current,ctx=c?.getContext("2d",{alpha:false});
-    if(!c||!ctx||!w||!h||!assets)return;
-    const d=Math.min(devicePixelRatio||1,1.5);
-    if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
-    ctx.setTransform(c.width/w,0,0,c.height/h,0,0);
-    const view=select({scene,tick,hash:""},room,"","");
-    view.speeches=[];
-    const xy=paint(ctx,w,h,scene,room,tick,assets[0],assets[1],view,{stroke,deskCut:false,camera:camera.current,paused,still:matchMedia("(prefers-reduced-motion: reduce)").matches});
-    for(const node of Array.from(overlays.current?.querySelectorAll<HTMLElement>("[data-actor],[data-station]")??[])){
-      const actor=scene.agents.find(a=>a.id===node.dataset.actor),station=geometry.stations[Number(node.dataset.station)];
-      if(!actor&&!station)continue;
-      const [x,y]=actor?xy(actor.x/1000,actor.y/1000):xy(station.x,station.y);
-      const half=node.offsetWidth/2+4, left=Math.max(half,Math.min(w-half,x));
-      const speech=node.dataset.speech==="true";
-      const top=speech?Math.max(node.offsetHeight+55,Math.min(h-80,y-camera.current.scale*1.28)):y+(actor?0:camera.current.scale*.13);
-      node.style.left=left+"px";node.style.top=top+"px";node.dataset.placed="true";
-      node.dataset.side=left>w/2?"left":"right";
-      node.style.setProperty("--tail",Math.max(4,Math.min(node.offsetWidth-4,x-left+node.offsetWidth/2))+"px");
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { DaysRender, DaysState, EffectiveTuning } from "../../../lib/loopforge/engine/days-profile";
+import type { Frame } from "../../../lib/loopforge/engine/wire";
+import type { Room } from "../../../lib/loopforge/shifts/contract";
+import { paintCompactShift, type CompactCamera } from "../../../lib/loopforge/shifts/compact-painter";
+import { loadIntroArt } from "../intro/sprite-bank";
+import css from "../intro/campaign.module.css";
+
+type Props = {
+  frame: Frame<DaysState>;
+  render: DaysRender;
+  room: Room;
+  captioned: boolean;
+  tuning?: EffectiveTuning;
+  onReady: () => void;
+};
+export default function RoomCamera({frame, render, room, captioned, tuning, onReady}: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const camera = useRef<CompactCamera>({day: 0, tick: 0, shot: "", x: 0, y: 0, scale: 0});
+  const prior = useRef<Frame<DaysState> | null>(null);
+  const ready = useRef(false);
+  const [assets, setAssets] = useState<Awaited<ReturnType<typeof loadIntroArt>>>();
+  const [size, setSize] = useState({w: 0, h: 0});
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    void loadIntroArt().then(result => {
+      if (live) setAssets(result);
+    }).catch(reason => {
+      if (live) setError(String(reason));
+    });
+    const resize = new ResizeObserver(([entry]) => setSize({
+      w: Math.round(entry.contentRect.width), h: Math.round(entry.contentRect.height),
+    }));
+    resize.observe(canvas.current!);
+    return () => {live = false; resize.disconnect();};
+  }, []);
+  useLayoutEffect(() => {
+    camera.current.scale = 0;
+  }, [room, size]);
+  useLayoutEffect(() => {
+    const surface = canvas.current;
+    const ctx = surface?.getContext("2d", {alpha: false});
+    const {w, h} = size;
+    if (!surface || !ctx || !w || !h || !assets) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (surface.width !== Math.round(w * dpr) || surface.height !== Math.round(h * dpr)) {
+      surface.width = Math.round(w * dpr);
+      surface.height = Math.round(h * dpr);
     }
-  },[size,assets,room,scene,tick,paused,stroke,children]);
-  return <div className={css.camera}><canvas ref={surface} aria-label={"Live "+room+" camera"}/><div ref={overlays} className={css.anchors}>{children}</div>{error&&<p role="alert">{error}</p>}</div>;
+    ctx.setTransform(surface.width / w, 0, 0, surface.height / h, 0, 0);
+    const former = prior.current;
+    paintCompactShift(ctx, w, h, frame.state, render.geometry, assets, room, captioned, frame.tick, camera.current,
+      tuning, former && former.tick < frame.tick && frame.tick - former.tick < 6 ? former.state : undefined,
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    prior.current = frame;
+    if (!ready.current) {
+      ready.current = true;
+      surface.dataset.painted = "true";
+      onReady();
+    }
+  }, [assets, captioned, frame, onReady, render, room, size, tuning]);
+
+  return <div className={css.camera}>
+    <canvas ref={canvas} aria-label={frame.state.world.day === 1 ? "Live factory floor" : `Live ${room} camera`}/>
+    {error && <p role="alert">{error}</p>}
+  </div>;
 }

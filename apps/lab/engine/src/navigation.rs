@@ -36,7 +36,7 @@ fn point_segment(p: Point, a: Point, b: Point) -> f64 {
     };
     (x - t * dx).powi(2) + (y - t * dy).powi(2)
 }
-fn rect_clear(a: Point, b: Point, r: Rect, rad: i32) -> bool {
+pub(crate) fn rect_clear(a: Point, b: Point, r: Rect, rad: i32) -> bool {
     if (0..2).any(|i| a[i].min(b[i]) - rad > r[i + 2] || a[i].max(b[i]) + rad < r[i]) {
         return true;
     }

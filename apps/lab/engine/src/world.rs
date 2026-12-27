@@ -157,9 +157,12 @@ pub struct Actor {
 }
 impl Actor {
     fn new(p: Point) -> Self {
+        Self::at(p, &room(p))
+    }
+    pub(crate) fn at(p: Point, room: &str) -> Self {
         Self {
             p,
-            room: room(p),
+            room: room.into(),
             facing: "S".into(),
             walked: 0,
             moving: false,

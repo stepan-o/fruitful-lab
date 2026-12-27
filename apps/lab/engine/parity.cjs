@@ -157,7 +157,7 @@ async function main() {
         [{ ...current, step_hash: "a".repeat(64) }, "Saved run hash differs"],
         [{ ...old, step_hash: current.step_hash }, "Saved run hash differs"],
         [{ ...current, step_hash: old.step_hash }, "Saved run hash differs"],
-        [{ ...current, version: 3 }, "Invalid journal"],
+        [{ ...current, version: 3 }, "The ordinary profile requires an ordinary save"],
         [{ ...old, run_id: run }, "Run ID differs"],
       ]) {
         assert.deepEqual(await exchange(0, { run: old.run_id, save: record }), { error });

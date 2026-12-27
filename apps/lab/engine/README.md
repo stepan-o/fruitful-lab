@@ -1,17 +1,29 @@
 # Loopforge campaign engine
 
-ENGINE MASTER owns this crate, its KVP schema, the browser integration and the default [ENGINE Studio brief](https://www.fruitfulab.net/stepanoskin/loopforge/design/studio/engine-master). The ordinary game menu and Day One entry use the WebAssembly build. The native executable uses the same Rust implementation, authored opportunities, factory geometry and manuscript.
+ENGINE MASTER owns this crate, its KVP schema, the browser integration and the default [ENGINE Studio brief](https://www.fruitfulab.net/stepanoskin/loopforge/design/studio/engine-master). The ordinary game menu uses the WebAssembly build. The native executable can replay the same Rust implementation, authored opportunities and geometry.
 
-## From a player action to a consequence
+## Ordinary Days 1–3 campaign
 
-The React view sends a proposed action to the campaign worker. Its viewer adapter negotiates `loopforge_rust / loopforge_campaign_1`, submits a KVP `INPUT_COMMAND` against the next committed tick and verifies each returned state hash. Rust admits commands, runs the BDI and physical simulation, and projects public facts. The adapter passes only a verified frame to the painter. The UI owns the camera, presentation preferences, focus and selection.
+Open `/stepanoskin/loopforge/play` and choose **Enter factory**. The live camera opens at the start of LEVEL’s revised yard walk. Both pickups, the four-brain load, the optional truck and the Medium request lead to blackout, both morning postings and the Day 3 bell. **Main menu → Saved shifts and comparisons** holds tab saves and named copies for replay from either morning or an admitted decision.
 
-- `src/world.rs` stores bodies, attributed beliefs, credentials, rack receipts and speech. `src/bdi.rs` selects admissible desires by priority and stable plan ID and records evidence for the retained intention.
-- `src/intro.rs` admits authored opportunities against perception, competing actor lanes and occupied resources. `content/day-one.json` contains the approved blocking, language, priorities and phase effects. Hearing, local contact and prior custody determine which effects can commit.
-- `src/navigation.rs` checks body and fixture clearance against the shared factory. `src/shift.rs` owns appointments, the two guided staffing holds, Bob’s card deadline and both supervisors’ openings. `src/line.rs` owns worker ratings, machine work, permits, contact and rack arrivals. Cleared workers can remain available for a live staffing order.
-- `src/campaign.rs` owns the episode, time of day, leadership call and quota. A shortcut performs the same Day One simulation and confirmations. Both routes carry the same bodies, memories, original cards and cortexes into Day Two.
-- `src/history.rs` stores the accepted input journal and private 100-tick checkpoints. A committed gameplay action can advance the protocol tick while the factory clock is held. A new action in the past branches the run. Pause and speed affect the wall-time budget. Neither changes the result of a simulated tick.
-- `src/session.rs` owns handshake, subscriptions, command receipts, adjacent diffs, recovery and artifacts. `src/host.rs` supplies the native and Wasm host services. The adapter under `../lib/loopforge/engine/` reconstructs frames, independently hashes them and draws from the same public facts on both days.
+The browser worker boots the existing Days episode with host op 6. It negotiates `loopforge_days_1_3_1` and verifies the run, seed, preset, content, render specification and build. Rust runs at 20 Hz and owns the clock, opportunities, clearance, receipts, wear, custody and production. The browser projects current public frames through the existing factory camera and sprite bank. The LEVEL authoring compiler produces the Rust score and compact floor specification, plus the registration track for the built-in painter. The track supplies presentation poses and props. The worker still verifies the Rust snapshot or diff for every publicly displayed state.
+
+Journal v3 binds the build, effective morning values, input history and both cursor and head hashes. The game stores independent slot labels and bookmarks in `loopforge.campaign.slots.1` and reads compatible carried Days slots. Earlier layout journals stay at their existing keys. Bookmark replay validates artifact bytes and the expected bookmark hash. The morning tuning control submits the full effective value object and comparison name on the Rust appointment opportunity.
+
+## Focused offline checks
+
+In the guest checkout, source `/etc/loopforge-game/environment` for Node and Playwright.
+
+```sh
+node apps/lab/engine/tools/compile-days-one.mjs
+/usr/local/bin/loopforge-game-check contract
+node apps/lab/engine/days-browser.cjs http://127.0.0.1:3204 1366 /path/to/evidence LIMEN
+node apps/lab/engine/days-browser.cjs http://127.0.0.1:3204 390 /path/to/evidence STILETTO
+```
+
+Supply the local review host to the candidate-owned browser driver. It uses a single **Enter factory** gesture, the ordinary transport at 1× and visible buttons and selects. Captures and sampled independent hashes go to the requested evidence directory. The installed independent viewport driver still refers to the superseded launcher. SECURITY maintains its update.
+
+From `apps/lab/engine`, the pinned `bash build.sh` rebuilds the tracked Wasm when kernel sources or content change. The dialogue-safe native protocol cases are `negotiation_and_resync`, `idempotent_input_and_artifact_seek` and `evidence_and_priority_change_admission`. Run each by exact case name. Use the individually qualified `days::tests` and `days::speech::tests` cases for private receipts and custody. The focused development parity driver accepts `node days-parity.cjs 314 LIMEN protocol_important` and `node days-parity.cjs 314 STILETTO`. Its optional truck takes also include `none`, `311.45` and `336.7`.
 
 ## KVP and replay
 
@@ -21,23 +33,6 @@ LIVE supports WORLD, AGENTS, ITEMS and EVENTS with ON_JOIN, DIFF_ONLY and NONE. 
 
 A kernel-hosted seek negotiates ARTIFACTS. Its manifest identifies a keyframe, one record per adjacent tick, the half-open window, anchors, render specification and SHA-256 integrity map. The viewer follows manifest pointers and validates record bytes and the reconstructed state. The local worker resolves content-addressed artifact URLs through a separate read binding. The native host serves the corresponding records over HTTP. Live recovery sends a new snapshot. Replay recovery returns an artifact pointer.
 
-The current save key is `loopforge.kernel.journal.1`. Rust rebuilds old first-playthrough saves from their recorded confirmations and orders. An incompatible old save raises a visible error and retains the original. Use **2nd day** to start a new run. The studio’s separate first-turn review, sprite study and Days 2–4 prototype are historical implementations with their own fixtures. Future gameplay belongs in this crate.
+The native host retains the earlier kernel profile for historical fixtures and the migration contract. Use the individually approved commands above for this campaign. The studio’s historical first-turn, sprite and Days 2–4 studies retain their own sources.
 
-## Build and review
-
-Run the following commands in `apps/lab/engine` with the pinned Rust toolchain and the lab’s Node dependencies installed.
-
-```sh
-cargo fmt --check
-cargo test --locked --release
-cargo build --locked --release --bin loopforge
-bash build.sh
-node parity.cjs
-node socket-test.cjs
-```
-
-`bash build.sh` rebuilds the checked-in browser kernel at `../public/loopforge-engine/kernel.wasm`. CI compares its bytes with the committed build. The parity test drives the native binary and the shipped Wasm through the same commands. It also runs the viewer’s independent reconstruction, verifies immutable fixture hashes, seeks across a phase boundary and rejects damaged artifacts. Change a golden only after explaining the intended behavioral or schema change.
-
-For native review, run `cargo run --release -- serve 3008`. The process prints its loopback WebSocket and artifact HTTP addresses. Capture a journal from the playtest tab and run `cargo run --release -- export journal.json new-run-directory` to produce an offline `manifest.kvp.json` and its state records.
-
-For owner review, open the normal landing page, enter the factory, try both supervisor assignments, and follow the clock, custody and rack receipts through the bell. The browser check accepts `LOOPFORGE_URL` and uses the ordinary controls. The governing release checks run in the **Loopforge Rust engine** workflow. Record results, outstanding differences and the reviewed revision in the maintained Studio handoff.
+For native review, `cargo run --release -- serve 3008` reports the loopback WebSocket and artifact HTTP addresses. `cargo run --release -- export journal.json new-run-directory` exports the supported earlier journal format to an offline manifest and state records. The Days v3 browser and development driver use the pinned host restore and replay services.

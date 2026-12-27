@@ -65,7 +65,9 @@ export type PublicWorld = {
     stroke: number;
   };
 };
-export type Frame = { tick: number; hash: string; state: State };
+export type Frame<S = State> = { tick: number; hash: string; state: S };
+export type Codec<S> = { schema: string; decode: (input: unknown) => S; anchors?: Record<string, unknown>; render?: unknown };
+const ordinary: Codec<State> = { schema, decode: (state) => decode(state as State) };
 export async function sha(text: string) {
   const bytes = await crypto.subtle.digest(
     "SHA-256",
@@ -114,17 +116,20 @@ function patch(root: unknown, entry: Op, depth = 0): unknown {
   return copy;
 }
 export async function read(before: Frame | null, e: Envelope): Promise<Frame> {
+  return readAs(before, e, ordinary);
+}
+export async function readAs<S>(before: Frame<S> | null, e: Envelope, codec: Codec<S>): Promise<Frame<S>> {
   const p = e.payload;
   if (
     !validEnvelope(e) ||
-    p.schema_version !== schema ||
+    p.schema_version !== codec.schema ||
     !/^([0-9a-f]{64})$/.test(String(p.step_hash))
   )
     throw Error("Invalid frame");
-  let tick: number, state: State;
+  let tick: number, raw: unknown;
   if (e.msg_type === "FULL_SNAPSHOT") {
-    tick = Number(p.tick);
-    state = p.state as State;
+    tick = p.tick as number;
+    raw = p.state;
   } else if (
     e.msg_type === "FRAME_DIFF" &&
     before &&
@@ -134,19 +139,20 @@ export async function read(before: Frame | null, e: Envelope): Promise<Frame> {
     Array.isArray(p.ops)
   ) {
     tick = p.to_tick as number;
-    state = (p.ops as Op[]).reduce(
-      (s, op) => patch(s, op) as State,
+    raw = (p.ops as Op[]).reduce<unknown>(
+      (s, op) => patch(s, op),
       before.state,
     );
   } else throw Error("Tick gap");
+  const state = codec.decode(raw);
+  const channels = raw as State;
   if (
     !Number.isSafeInteger(tick) ||
     tick < 0 ||
-    !state?.world ||
-    ![state.agents, state.items, state.events].every(Array.isArray)
+    !channels?.world ||
+    ![channels.agents, channels.items, channels.events].every(Array.isArray)
   )
     throw Error("Invalid state");
-  state = decode(state);
   if ((await sha(canonical(state))) !== p.step_hash)
     throw Error("Public state hash mismatch");
   return { tick, state, hash: p.step_hash as string };
@@ -155,6 +161,14 @@ type Pointer = { url: string; sha256: string };
 export async function fetchReplay(
   p: Record<string, unknown>,
   artifact: (url: string) => string,
+) {
+  return fetchReplayAs(p, artifact, ordinary);
+}
+
+export async function fetchReplayAs<S>(
+  p: Record<string, unknown>,
+  artifact: (url: string) => string,
+  codec: Codec<S>,
 ) {
   async function checked(ref: Pointer) {
     const text = artifact(ref.url);
@@ -169,7 +183,11 @@ export async function fetchReplay(
   );
   const end = Number(p.recovery_tick) + 1;
   if (
-    manifest.schema_version !== schema ||
+    manifest.schema_version !== codec.schema ||
+    manifest.kvp_version !== "0.1" ||
+    (codec.anchors && Object.entries(codec.anchors).some(([key, value]) =>
+      manifest.run_anchors?.[key] !== value)) ||
+    (codec.render && canonical(manifest.render_spec) !== canonical(codec.render)) ||
     manifest.run_anchors?.run_id !== p.run_id ||
     manifest.available_end_tick !== end ||
     manifest.integrity?.hash_alg !== "SHA-256"
@@ -197,16 +215,10 @@ export async function fetchReplay(
     return e;
   }
   const start = manifest.available_start_tick;
-  let frame = await read(
-    null,
-    await record(manifest.snapshots[start], "FULL_SNAPSHOT"),
-  );
+  let frame = await readAs(null, await record(manifest.snapshots[start], "FULL_SNAPSHOT"), codec);
   if (frame.tick !== start) throw Error("Unexpected keyframe");
   for (let t = start; t < end - 1; t++) {
-    frame = await read(
-      frame,
-      await record(manifest.diffs.diffs_by_from_tick[t], "FRAME_DIFF"),
-    );
+    frame = await readAs(frame, await record(manifest.diffs.diffs_by_from_tick[t], "FRAME_DIFF"), codec);
   }
   if (frame.hash !== manifest.step_hash) throw Error("Incomplete replay");
   return frame;

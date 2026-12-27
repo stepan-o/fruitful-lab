@@ -1,4 +1,5 @@
 use crate::{
+    days,
     history::*,
     world::{rows, word, Table},
 };
@@ -16,13 +17,13 @@ fn select(mut state: Value, channels: &BTreeSet<String>) -> Value {
         .retain(|key, _| channels.contains(&key.to_uppercase()));
     state
 }
-fn full(t: u32, s: &Value) -> Value {
-    json!({"tick":t,"schema_version":SCHEMA,"state":s,"step_hash":hash(s)})
+fn full(t: u32, s: &Value, schema: &str) -> Value {
+    json!({"tick":t,"schema_version":schema,"state":s,"step_hash":hash(s)})
 }
-fn diff(t: u32, prev: &Value, h: &str, next: &Value, nh: &str) -> Value {
+fn diff(t: u32, prev: &Value, h: &str, next: &Value, nh: &str, schema: &str) -> Value {
     let mut ops = vec![];
     difference(prev, next, &mut vec![], &mut ops);
-    json!({"schema_version":SCHEMA,"from_tick":t-1,"to_tick":t,"prev_step_hash":h,"step_hash":nh,"ops":ops})
+    json!({"schema_version":schema,"from_tick":t-1,"to_tick":t,"prev_step_hash":h,"step_hash":nh,"ops":ops})
 }
 pub struct Session {
     pub run: String,
@@ -61,6 +62,33 @@ impl Session {
             awaiting: false,
         }
     }
+    fn schema(&self) -> &'static str {
+        if self.history.game.days.is_some() {
+            days::SCHEMA
+        } else {
+            SCHEMA
+        }
+    }
+    fn anchors(&self) -> Value {
+        let episode = self.history.game.days.as_ref();
+        let mut value = json!({"engine_name":"loopforge_rust","engine_version":"0.1.0",
+            "schema_version":self.schema(),"world_id":if episode.is_some() {days::WORLD_ID} else {"e826632c-da7b-4f81-971c-1522acd6742d"},
+            "run_id":self.run,"seed":episode.map_or(0,days::Episode::seed),"tick_rate_hz":20,"time_origin_ms":0});
+        if episode.is_some() {
+            value["profile"] = json!(days::PROFILE);
+            value["content"] = json!(days::CONTENT);
+            value["preset"] = json!(days::PRESET);
+            value["build"] = json!(days::build());
+        }
+        value
+    }
+    fn render_spec(&self) -> Value {
+        if self.history.game.days.is_some() {
+            days::render_spec()
+        } else {
+            serde_json::from_str(include_str!("../content/render-spec.json")).unwrap()
+        }
+    }
     fn msg(&mut self, k: &str, p: Value) -> Value {
         self.seq += 1;
         envelope(k, self.seq, p)
@@ -72,7 +100,7 @@ impl Session {
         self.last = self.state();
         self.last_hash = hash(&self.last);
         self.awaiting = true;
-        let data = full(self.history.cursor, &self.last);
+        let data = full(self.history.cursor, &self.last, self.schema());
         self.msg("FULL_SNAPSHOT", data)
     }
     pub fn applied(&mut self, t: u32, h: &str) {
@@ -83,7 +111,14 @@ impl Session {
     fn frame(&mut self) -> Value {
         let next = self.state();
         let nh = hash(&next);
-        let p = diff(self.history.cursor, &self.last, &self.last_hash, &next, &nh);
+        let p = diff(
+            self.history.cursor,
+            &self.last,
+            &self.last_hash,
+            &next,
+            &nh,
+            self.schema(),
+        );
         self.last = next;
         self.last_hash = nh;
         self.msg("FRAME_DIFF", p)
@@ -130,7 +165,12 @@ impl Session {
         let mut state = select(game.project(), &self.channels);
         let mut hash_before = hash(&state);
         self.artifacts.clear();
-        let snap = envelope("FULL_SNAPSHOT", start as u64, full(start, &state)).to_string();
+        let snap = envelope(
+            "FULL_SNAPSHOT",
+            start as u64,
+            full(start, &state, self.schema()),
+        )
+        .to_string();
         let snap_id = format!("snap-{start}");
         let snap_path = format!("state/snapshots/tick_{start:010}.kvp.json");
         let mut hashes = Table::new();
@@ -153,7 +193,7 @@ impl Session {
             let d = envelope(
                 "FRAME_DIFF",
                 at as u64,
-                diff(at, &state, &hash_before, &next, &nh),
+                diff(at, &state, &hash_before, &next, &nh, self.schema()),
             )
             .to_string();
             let id = format!("diff-{from}");
@@ -164,9 +204,9 @@ impl Session {
             state = next;
             hash_before = nh;
         }
-        let manifest = json!({"kvp_version":"0.1","schema_version":SCHEMA,"channels":self.channels,"available_start_tick":start,"available_end_tick":t+1,"keyframe_ticks":[start],
- "run_anchors":{"engine_name":"loopforge_rust","engine_version":"0.1.0","schema_version":SCHEMA,"world_id":"e826632c-da7b-4f81-971c-1522acd6742d","run_id":self.run,"seed":0,"tick_rate_hz":20,"time_origin_ms":0},
- "render_spec":serde_json::from_str::<Value>(include_str!("../content/render-spec.json")).unwrap(),"snapshots":snapshots,"diffs":{"diffs_by_from_tick":diffs},"integrity":{"hash_alg":"SHA-256","records_sha256":hashes},"layout":{"diff_storage":"PER_TICK_FILES","records_root":".","snapshots_dir":"state/snapshots","diffs_dir":"state/diffs","overlays_dir":"overlays"},"overlays":{},"step_hash":hash_before});
+        let manifest = json!({"kvp_version":"0.1","schema_version":self.schema(),"channels":self.channels,"available_start_tick":start,"available_end_tick":t+1,"keyframe_ticks":[start],
+ "run_anchors":self.anchors(),
+ "render_spec":self.render_spec(),"snapshots":snapshots,"diffs":{"diffs_by_from_tick":diffs},"integrity":{"hash_alg":"SHA-256","records_sha256":hashes},"layout":{"diff_storage":"PER_TICK_FILES","records_root":".","snapshots_dir":"state/snapshots","diffs_dir":"state/diffs","overlays_dir":"overlays"},"overlays":{},"step_hash":hash_before});
         let data = manifest.to_string();
         let digest = hash_bytes(data.as_bytes());
         let base = format!("{}/{}/{digest}/", self.artifact_origin, self.run);
@@ -207,12 +247,14 @@ impl Session {
                     || rows(&p["supported_schema_versions"])
                         .iter()
                         .any(|v| !v.is_string())
-                    || !rows(&p["supported_schema_versions"]).contains(&json!(SCHEMA))
+                    || !rows(&p["supported_schema_versions"]).contains(&json!(self.schema()))
                 {
                     return Err("Unsupported schema");
                 }
                 self.mode = "subscribe";
-                Ok(vec![self.msg("KERNEL_HELLO",json!({"engine_name":"loopforge_rust","engine_version":"0.1.0","schema_version":SCHEMA,"world_id":"e826632c-da7b-4f81-971c-1522acd6742d","run_id":self.run,"seed":0,"tick_rate_hz":20,"time_origin_ms":0,"render_spec":serde_json::from_str::<Value>(include_str!("../content/render-spec.json")).unwrap()}))])
+                let mut payload = self.anchors();
+                payload["render_spec"] = self.render_spec();
+                Ok(vec![self.msg("KERNEL_HELLO", payload)])
             }
             ("subscribe" | "replay", "SUBSCRIBE") => {
                 if p["stream"] != "LIVE"
@@ -235,6 +277,17 @@ impl Session {
                 self.channels = channels;
                 self.mode = "live";
                 Ok(vec![self.msg("SUBSCRIBED",json!({"effective_stream":"LIVE","effective_channels":self.channels,"effective_diff_policy":"DIFF_ONLY","effective_snapshot_policy":"ON_JOIN","effective_compression":"NONE"})),self.baseline()])
+            }
+            ("live", "VIEW_CONTROL") if self.history.game.days.is_some() => {
+                match word(&p["hint"]) {
+                    "PLAY" => self.paused = false,
+                    "PAUSE" => {
+                        self.paused = true;
+                        self.credit = 0;
+                    }
+                    _ => return Err("Unsupported view control"),
+                }
+                Ok(vec![])
             }
             ("live", "INPUT_COMMAND") => {
                 let id = word(&p["client_cmd_id"]);
@@ -264,6 +317,15 @@ impl Session {
                         )
                     }]);
                 }
+                let future: BTreeSet<_> = if self.history.game.days.is_some() {
+                    self.history
+                        .inputs
+                        .range(self.history.cursor + 1..)
+                        .map(|(_, input)| input.id.clone())
+                        .collect()
+                } else {
+                    BTreeSet::new()
+                };
                 let mut domain = false;
                 let cmd = &p["cmd"];
                 let payload = &cmd["payload"];
@@ -314,6 +376,7 @@ impl Session {
                 };
                 self.cache.insert(id.into(), (p.clone(), ack.clone()));
                 if accepted.is_ok() && domain {
+                    self.cache.retain(|key, _| !future.contains(key));
                     Ok(vec![ack, self.frame()])
                 } else {
                     Ok(vec![ack])

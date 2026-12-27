@@ -1,5 +1,20 @@
 import { envelope, validEnvelope, type Envelope } from "../intro/protocol";
-import { schema, subscription, fetchReplay, read, type Frame } from "./wire";
+import { subscription, fetchReplayAs, readAs, type Frame, type Codec } from "./wire";
+import { daysSchema, daysProfile, daysVersion, daysSave, decodeDays, decodeDaysRender,
+  type DaysRender, type DaysState } from "./days-profile";
+
+let render: DaysRender, seed: number;
+let codec: Codec<DaysState>;
+let seekBaseline: { tick: number; hash: string } | null = null;
+type PlannedTruck = { day: number; shiftTick: number };
+let truckPlan: PlannedTruck[] = [];
+function isPlannedTruck(value: unknown): value is PlannedTruck {
+  if (!value || typeof value !== "object") return false;
+  const {day,shiftTick} = value as Partial<PlannedTruck>;
+  return (day === 2 || day === 3) && typeof shiftTick === "number" &&
+    Number.isSafeInteger(shiftTick) && shiftTick >= 0;
+}
+let planActive = false;
 
 type Exports = {
   input: (n: number) => number;
@@ -8,7 +23,7 @@ type Exports = {
   memory: WebAssembly.Memory;
 };
 let wasm: Exports,
-  frame: Frame | null = null,
+  frame: Frame<DaysState> | null = null,
   seq = 0,
   head = 0,
   run = "",
@@ -52,7 +67,7 @@ function save() {
 }
 let recovered = false;
 function show(seeked = false) {
-  if (frame) postMessage({ type: "view", frame, paused, rate, seeked, recovered });
+  if (frame) postMessage({ type: "view", frame, paused, rate, seeked, recovered, render });
   recovered = false;
 }
 async function wire(type: string, p: object) {
@@ -66,10 +81,19 @@ async function consume(records: Envelope[]) {
       case "KERNEL_HELLO":
         if (
           p.engine_name !== "loopforge_rust" ||
-          p.schema_version !== schema ||
+          p.schema_version !== codec.schema ||
           p.run_id !== run
         )
           throw Error("Incompatible kernel");
+        {
+          if (p.profile !== daysProfile || p.content !== daysVersion || p.preset !== daysVersion ||
+              p.seed !== seed || p.tick_rate_hz !== 20 || p.time_origin_ms !== 0 ||
+              p.world_id !== "33fa7da4-a7d6-4bf2-b140-f9bad22ca7f6" ||
+              !/^[0-9a-f]{64}$/.test(String(p.build))) throw Error("Campaign anchors differ");
+          render = decodeDaysRender(p.render_spec);
+          const { render_spec: _render, ...anchors } = p;
+          codec = { ...codec, anchors, render };
+        }
         await wire("SUBSCRIBE", subscription);
         break;
       case "SUBSCRIBED":
@@ -80,7 +104,13 @@ async function consume(records: Envelope[]) {
       case "FRAME_DIFF":
         if (!joined || replay) throw Error("Unexpected live state");
         try {
-          frame = await read(frame, e);
+          const next = await readAs(frame, e, codec);
+          if (e.msg_type === "FULL_SNAPSHOT" && seekBaseline) {
+            if (next.tick !== seekBaseline.tick || next.hash !== seekBaseline.hash)
+              throw Error("Live baseline differs from verified seek");
+            seekBaseline = null;
+          }
+          frame = next;
         } catch (error) {
           if (e.msg_type === "FULL_SNAPSHOT") throw error;
           recovered = true;
@@ -97,7 +127,7 @@ async function consume(records: Envelope[]) {
       case "REPLAY_READY":
       case "DESYNC_CONFIRMED":
         if (p.artifacts_manifest_url) {
-          frame = await fetchReplay(p, (url) => host(4, url));
+          frame = await fetchReplayAs(p, (url) => host(4, url), codec);
           replay = true;
           joined = false;
         } else frame = null;
@@ -119,11 +149,38 @@ async function input(kind: string, payload: object, id = crypto.randomUUID()) {
   });
 }
 async function live() {
-  if (replay) await wire("SUBSCRIBE", subscription);
+  if (replay) {
+    if (frame) seekBaseline = {tick: frame.tick, hash: frame.hash};
+    await wire("SUBSCRIBE", subscription);
+  }
 }
 async function control(hint: string, extra = {}) {
   await live();
   await input("VIEW_CONTROL", { hint, ...extra });
+}
+async function runPlannedTrucks() {
+  if (!planActive || !frame) return;
+  const world = frame.state.world;
+  while (truckPlan.length && (truckPlan[0].day < world.day ||
+    (truckPlan[0].day === world.day && world.phase !== "morning" && truckPlan[0].shiftTick <= world.shift_tick))) {
+    const planned = truckPlan.shift()!;
+    const opportunity = world.phase === "working" && planned.day === world.day && planned.shiftTick === world.shift_tick
+      ? world.opportunities.find(o => o.action === "dispatch") : undefined;
+    if (!opportunity) {
+      postMessage({type:"plan-notice",message:`Planned truck blocked on Day ${planned.day} at shift tick ${planned.shiftTick}.`});
+      continue;
+    }
+    const id = crypto.randomUUID();
+    const before = frame;
+    const payload = {action:"dispatch",day:opportunity.day,room:opportunity.room,opportunity_id:opportunity.id,load:4};
+    try {
+      await input("WORLD_NUDGE",payload,id);
+      postMessage({type:"planned-truck",before:{tick:before.tick,day:world.day,shiftTick:world.shift_tick}});
+    } catch (error) {
+      if (!(error instanceof Rejected)) throw error;
+      postMessage({type:"plan-notice",message:`Planned truck blocked on Day ${planned.day} at shift tick ${planned.shiftTick}. ${error.message}`});
+    }
+  }
 }
 function clock() {
   clearTimeout(timer);
@@ -135,7 +192,24 @@ function clock() {
           elapsed = Math.max(0, Math.floor(now - last));
         last = now;
         const before = frame?.tick;
-        await consume(host(2, elapsed));
+        if (planActive && truckPlan.length) {
+          let remaining = Math.min(elapsed, 250);
+          await runPlannedTrucks();
+          while (remaining > 0) {
+            const budget = Math.min(remaining, 50/rate);
+            await consume(host(2,budget));
+            remaining -= budget;
+            await runPlannedTrucks();
+          }
+        } else {
+          await consume(host(2, elapsed));
+        }
+        if (frame?.state.world.phase === "complete") {
+          await pause();
+          save();
+          show();
+          return;
+        }
         if (before !== frame?.tick) show();
         if (now - saved > 1500) save();
         clock();
@@ -154,9 +228,10 @@ async function pause() {
   paused = true;
   clearTimeout(timer);
 }
-async function seek(seconds: number) {
+async function seek(seconds: number, bookmark?: {tick: number; hash: string}) {
   await pause();
-  let target = Math.max(0, frame!.tick + Math.round(seconds * 20));
+  let target = bookmark?.tick ?? Math.max(0, frame!.tick + Math.round(seconds * 20));
+  if (bookmark && (!Number.isSafeInteger(target) || target<0 || target>head)) throw Error("Bookmark outside this save");
   if (target > head) {
     await control("RATE", { rate_milli: 1000 });
     await control("PLAY");
@@ -176,6 +251,7 @@ async function seek(seconds: number) {
     delivery: "ARTIFACTS",
   });
   await wire("REPLAY_SEEK", { tick: target, policy: "SNAPSHOT_THEN_DIFFS" });
+  if (bookmark && frame?.hash !== bookmark.hash) throw Error("Bookmark hash differs");
   save();
   show(true);
 }
@@ -183,17 +259,23 @@ self.onmessage = ({ data: m }) =>
   schedule(async () => {
     switch (m.type) {
       case "boot": {
+        if (m.save && !daysSave(m.save)) throw Error("This save belongs to an earlier campaign.");
         const res = await fetch("/loopforge-engine/kernel.wasm");
         if (!res.ok) throw Error("Rust kernel unavailable");
         wasm = (await WebAssembly.instantiate(await res.arrayBuffer(), {}))
           .instance.exports as unknown as Exports;
         run = m.run;
-        host(0, { run, save: m.save, legacy: m.legacy });
+        seed = m.save?.seed ?? 1;
+        const pins = {run,profile:daysProfile,schema_version:daysSchema,preset:daysVersion,content:daysVersion,seed};
+        const result = host(6, {...pins,save:m.save ?? null});
+        if (Object.entries(pins).some(([key, value]) => result?.[key] !== value))
+          throw Error("Campaign boot pins differ");
+        codec = {schema:daysSchema,decode:(state) => decodeDays(state,seed)};
         head = m.save?.head ?? 0;
         await wire("VIEWER_HELLO", {
           viewer_name: "loopforge-game",
           viewer_version: "1.0.0",
-          supported_schema_versions: [schema],
+          supported_schema_versions: [codec.schema],
           supports: {
             diff_stream: true,
             full_snapshot: true,
@@ -201,11 +283,13 @@ self.onmessage = ({ data: m }) =>
           },
         });
         show();
-        if (m.legacy) save();
+        save();
         break;
       }
       case "intent": {
         if (replay) await live();
+        const before = frame;
+        const branching = !!before && before.tick < head;
         try {
           await input("WORLD_NUDGE", m.intent, m.id);
         } catch (e) {
@@ -214,8 +298,11 @@ self.onmessage = ({ data: m }) =>
           break;
         }
         head = frame!.tick;
+        planActive ||= branching;
         show();
-        postMessage({ type: "receipt", id: m.id });
+        postMessage({ type: "receipt", id: m.id, before: before ? {
+          tick:before.tick, hash:before.hash, shiftTick:before.state.world.shift_tick,
+        } : undefined });
         save();
         break;
       }
@@ -234,7 +321,11 @@ self.onmessage = ({ data: m }) =>
         show();
         break;
       case "seek":
-        await seek(m.seconds);
+        planActive = false;
+        truckPlan = Array.isArray(m.truckPlan)
+          ? (m.truckPlan as unknown[]).filter(isPlannedTruck).sort((a,b) => a.day-b.day || a.shiftTick-b.shiftTick)
+          : [];
+        await seek(m.seconds, m.bookmark);
         break;
       case "visibility":
         suspended = m.hidden;

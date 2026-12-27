@@ -1,4 +1,4 @@
-use crate::campaign::Game;
+use crate::{campaign::Game, days};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -34,7 +34,11 @@ pub struct History {
 }
 impl Default for History {
     fn default() -> Self {
-        let game = Game::default();
+        Self::from_game(Game::default())
+    }
+}
+impl History {
+    pub fn from_game(game: Game) -> Self {
         Self {
             keys: BTreeMap::from([(0, game.clone())]),
             game,
@@ -43,8 +47,6 @@ impl Default for History {
             inputs: BTreeMap::new(),
         }
     }
-}
-impl History {
     fn replay_step(g: &mut Game, input: Option<&Input>) -> Result<(), &'static str> {
         if let Some(i) = input {
             g.apply(&i.command)
@@ -111,6 +113,19 @@ impl History {
         Ok(())
     }
     pub fn save(&self, id: &str) -> Value {
+        if let Some(episode) = &self.game.days {
+            let mut journal = json!({
+                "version":3,"run_id":id,"run":id,"build":days::build(),"profile":days::PROFILE,
+                "schema_version":days::SCHEMA,"content":days::CONTENT,"preset":days::PRESET,
+                "tuning":episode.effective_tuning(),"seed":episode.seed(),
+                "run_anchors":{"run_id":id,"world_id":days::WORLD_ID,"schema_version":days::SCHEMA,
+                    "seed":episode.seed(),"tick_rate_hz":20,"time_origin_ms":0},"cursor":self.cursor,"head":self.head,
+                "inputs":self.inputs,"step_hash":hash(&self.game.project()),
+                "head_hash":hash(&self.past(self.head).unwrap().project())
+            });
+            journal["journal_sha256"] = json!(hash(&journal));
+            return journal;
+        }
         json!(Journal {
             version: 2,
             run_id: id.into(),
@@ -120,6 +135,73 @@ impl History {
             step_hash: hash(&self.game.project())
         })
     }
+    pub fn restore_days(mut save: Value, id: &str, seed: u32) -> Result<Self, &'static str> {
+        if save["version"] != 3
+            || save["run"] != id
+            || save["run_id"] != id
+            || save["profile"] != days::PROFILE
+            || save["schema_version"] != days::SCHEMA
+            || save["build"] != days::build()
+            || save["preset"] != days::PRESET
+            || save["content"] != days::CONTENT
+            || save["seed"] != seed
+        {
+            return Err("Playtest save pins differ");
+        }
+        let digest = save.as_object_mut().unwrap().remove("journal_sha256");
+        if digest != Some(json!(hash(&save))) {
+            return Err("Playtest journal integrity differs");
+        }
+        let head_hash = save["head_hash"].clone();
+        let tuning = save["tuning"].clone();
+        let anchors = save["run_anchors"].clone();
+        if anchors
+            != json!({"run_id":id,"world_id":days::WORLD_ID,"schema_version":days::SCHEMA,
+            "seed":seed,"tick_rate_hz":20,"time_origin_ms":0})
+        {
+            return Err("Playtest journal anchors differ");
+        }
+        let values: days::Tuning = serde_json::from_value(tuning["values"].clone())
+            .map_err(|_| "Invalid journal tuning")?;
+        if !values.valid() {
+            return Err("Journal tuning outside playtest range");
+        }
+
+        let j: Journal = serde_json::from_value(save).map_err(|_| "Invalid playtest save")?;
+        let mut ids = std::collections::BTreeSet::new();
+        if j.cursor > j.head
+            || j.head > 100_000
+            || j.inputs.len() > 10000
+            || j.inputs.iter().any(|(&tick, i)| {
+                tick == 0
+                    || tick > j.head
+                    || i.id.is_empty()
+                    || i.id.len() > 96
+                    || !ids.insert(&i.id)
+            })
+        {
+            return Err("Invalid playtest journal");
+        }
+        let mut h = Self::from_game(Game::review(seed));
+        h.inputs = j.inputs;
+        while h.cursor < j.head {
+            if !h.step() {
+                return Err("Invalid playtest command history");
+            }
+        }
+        if head_hash != hash(&h.game.project()) {
+            return Err("Saved playtest head differs");
+        }
+        h.seek(j.cursor)?;
+        if tuning != h.game.days.as_ref().unwrap().effective_tuning() {
+            return Err("Saved playtest tuning differs");
+        }
+        if j.step_hash != hash(&h.game.project()) {
+            return Err("Saved playtest cursor differs");
+        }
+        Ok(h)
+    }
+
     pub fn restore(j: Journal) -> Result<Self, &'static str> {
         if !matches!(j.version, 1 | 2)
             || j.cursor > j.head

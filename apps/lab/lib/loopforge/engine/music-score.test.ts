@@ -70,6 +70,10 @@ it('keeps the authored Day One Security shots on the Security bass', () => {
   for (const shot of ['Front yard · the morning walk', 'Security register', 'Security · the stopped line',
     'West gate · watch the four trays dock', 'sam’s ID', 'Security · two volunteers', 'Security · raise the bar'])
     expect(opening(shot).surface).toBe('day-one-security');
+  // The entry walk keeps Security even while the walking subject's body crosses
+  // the conveyor y band on the way through the yard toward the desk.
+  expect(opening('Front yard · the morning walk', {presentation_tick: 120},
+    [{...agent('sam', 'security'), y_mm: 12000}]).surface).toBe('day-one-security');
 });
 
 it('follows the picture room from the shot subject, not the label', () => {

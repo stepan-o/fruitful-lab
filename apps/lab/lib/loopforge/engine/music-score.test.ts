@@ -8,12 +8,13 @@ function state(world: Record<string, unknown> = {}, agents: Record<string, unkno
     ...world,
   }, agents, items: [], events: []} as unknown as DaysState;
 }
-const agent = (id: string, room: string, post = '', walking = false) => ({id, room, post, walking});
+const agent = (id: string, room: string, post = '', walking = false) =>
+  ({id, room, post, walking, y_mm: room === 'conveyor' || room === 'logistics' ? 10000 : -8000});
 const cue = (speaker: string) => ({event_id: 'e', cue_id: 'c', speaker_label: speaker, text: 't', presentation_tick: 0, duration_ticks: 100});
 const view = (over: Partial<MusicView> = {}): MusicView =>
   ({surface: 'conveyor', tier: 'two', speech: false, production: 'unknown', editedMs: -1, bell: 0, ...over});
 const opening = (shot: string, world: Record<string, unknown> = {}, agents: Record<string, unknown>[] = []) =>
-  compactMusic(state({phase: 'intro', shot: {label: shot}, ...world}, agents), 'conveyor');
+  compactMusic(state({phase: 'intro', shot: {label: shot, targets: agents.length ? [agents[0].id] : []}, ...world}, agents), 'conveyor');
 
 it('keeps the Security recording while the line waits, and reports the wait only on the line', () => {
   const s = state({speed: {actual: 'stopped'}, next_tray: {id: 1}});
@@ -69,6 +70,17 @@ it('keeps the authored Day One Security shots on the Security bass', () => {
   for (const shot of ['Front yard · the morning walk', 'Security register', 'Security · the stopped line',
     'West gate · watch the four trays dock', 'sam’s ID', 'Security · two volunteers', 'Security · raise the bar'])
     expect(opening(shot).surface).toBe('day-one-security');
+});
+
+it('follows the picture room from the shot subject, not the label', () => {
+  // Clearance shots framed on LIMEN stay on Security even when the label names a worker.
+  const limen = [agent('LIMEN', 'security')];
+  expect(opening('The queue answers', {presentation_tick: 3695}, limen).surface).toBe('day-one-security');
+  expect(opening('kit · fourth clearance', {presentation_tick: 3924}, limen).surface).toBe('day-one-security');
+  expect(opening('max · fifth clearance', {presentation_tick: 4900}, limen).surface).toBe('day-one-security');
+  // A shot framed on the conveyor supervisor or a line worker plays the conveyor theme.
+  expect(opening('Intake order at the fixture', {presentation_tick: 2277}, [agent('STILETTO', 'conveyor')]).surface).toBe('day-one-line');
+  expect(opening('sam lifts the first tray', {presentation_tick: 2361}, [agent('sam', 'conveyor', 'intake')]).surface).toBe('day-one-line');
 });
 
 it('follows the authored Day One staging milestones monotonically', () => {

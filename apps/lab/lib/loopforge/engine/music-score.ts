@@ -95,26 +95,41 @@ function compactSpeech(state: DaysState, room?: Room) {
   });
 }
 
+// The intro camera follows the shot's primary subject, so the score follows the
+// picture's room rather than the shot label: a clearance framed on LIMEN stays
+// on Security even though its label names a worker. Coordinate-led shots (the
+// west gate) keep the authored Security framing.
+function introCameraRoom(state: DaysState): Room {
+  const target = state.world.shot?.targets?.[0];
+  if (typeof target === "string" && !target.startsWith("tray:")) {
+    const actor = state.agents.find(agent => agent.id === target);
+    // Follow the picture's body position, not mind.room (which lags at door
+    // crossings): the forge/logistics band is the conveyor side, the yard and
+    // desks are the Security side.
+    if (actor) return actor.y_mm >= 0 && actor.y_mm < 18000 ? "conveyor" : "security";
+  }
+  const shot = state.world.shot?.label ?? "";
+  return /^(Front yard|Security|West gate)/.test(shot) || shot === "sam’s ID" ? "security" : "conveyor";
+}
+
 export function compactMusic(state: DaysState, room: Room): MusicView {
   const {world, agents} = state;
   if (world.phase === "intro") {
     const shot = world.shot?.label ?? "";
     const running = world.speed.actual !== "stopped";
-    // The authored outro leaves the line for the register and yard; the gate
-    // strike and ID check stay on the Security bass like the other gate shots.
+    // The authored outro leaves the line for the register and yard.
     const departure = /^(Bell lead-in|The shout|Checkout|Outside)/.test(shot) || shot === "Security · the ledger offered";
-    const security = /^(Front yard|Security|West gate)/.test(shot) || shot === "sam’s ID";
     // Day One is a one-off authored intro: its staging advances monotonically
     // with the picture, so the theme follows the staged crew milestones rather
     // than a per-tick headcount that flaps as agents walk. The pre-crew
-    // walkthrough keeps the sparse day bed; the conveyor theme starts once the
-    // two volunteers work the line and grows through the staged four and full
-    // crew. Dialogue no longer interrupts the bed.
+    // walkthrough keeps the sparse day bed; the conveyor theme starts once bob
+    // is cleared into the line and grows through the staged four and full crew.
+    // Dialogue no longer interrupts the bed.
     const t = world.presentation_tick;
     const line = t >= dayOneCrewStart ? "day-one-line" : "day-one";
     const tier = t >= dayOneFullCrew ? "full" : t >= dayOneFourCrew ? "four" : "two";
     return {...neutral,
-      surface: departure ? "departure" : security ? "day-one-security" : line,
+      surface: departure ? "departure" : introCameraRoom(state) === "security" ? "day-one-security" : line,
       speech: compactSpeech(state), tier,
       production: running ? "running" : "unknown", marker: shot};
   }

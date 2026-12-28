@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a sandbox receipt</title>
+<h1>Check a sandbox receipt</h1>
+<form>
+  <label>Order ID <input name="order" required></label>
+  <button>Check file availability</button>
+</form>
+<pre role="status"></pre>
+<script>
+const form = document.querySelector("form");
+const result = document.querySelector("[role=status]");
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const orderId = form.elements.order.value.trim();
+  result.textContent = "Checking…";
+  try {
+    const receipt = await fetch("/api/shop/order", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({orderId})
+    });
+    if (!receipt.ok) throw new Error("Open the private receipt in this browser first.");
+    const order = await receipt.json();
+    if (order.status !== "paid" || order.sampleFiles || !order.files.length) throw new Error("Expected a paid artwork receipt.");
+    const files = await Promise.all(order.files.map(async file => {
+      const response = await fetch(file.url, {method:"HEAD", cache:"no-store"});
+      const bytes = Number(response.headers.get("Content-Length"));
+      return [response.status === 200 && bytes === file.bytes ? "PASS" : "FAIL", response.status, bytes, file.label].join(" | ");
+    }));
+    result.textContent = [order.title, ...files].join("\n");
+  } catch (error) {
+    result.textContent = String(error.message);
+  }
+});
+</script>
+</html>

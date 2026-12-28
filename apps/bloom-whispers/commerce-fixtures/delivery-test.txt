@@ -1,0 +1,8 @@
+Bloom Whispers — private download delivery test
+
+This is a sample file for the shop's Stripe test-mode purchase flow.
+It contains no artwork. No money is charged by the test checkout.
+
+Successful delivery means the payment notification, order record, private file
+access and download response worked together. It does not establish that the
+final 21-print artwork package has been uploaded or reviewed.

@@ -4,11 +4,10 @@ export type EspacioGourmetOrderDetails = {
     customerName: string;
     quantityKilos: number;
     deliveryDate: string;
-    deliveryTime: string;
+    deliveryWindow: string;
     address: string;
     paymentMethod: EspacioGourmetPaymentMethod;
-    reference?: string;
-    notes?: string;
+    deliveryDetails?: string;
 };
 
 export type DeliveryDateOption = {
@@ -27,8 +26,20 @@ export const ESPACIO_GOURMET_ORDER = {
     delivery: "Entrega incluida en todo Cancun",
     anticipation: "Pedidos con un dia de anticipacion",
     deliveryDays: "Martes a domingo",
-    earliestDeliveryTime: "09:00",
 } as const;
+
+export type DeliveryWindowOption = {
+    value: string;
+    label: string;
+};
+
+export const ESPACIO_GOURMET_DELIVERY_WINDOWS: DeliveryWindowOption[] = [
+    { value: "09:00-11:00", label: "9:00 a 11:00 am" },
+    { value: "11:00-13:00", label: "11:00 a 1:00 pm" },
+    { value: "13:00-15:00", label: "1:00 a 3:00 pm" },
+    { value: "15:00-17:00", label: "3:00 a 5:00 pm" },
+    { value: "17:00-19:00", label: "5:00 a 7:00 pm" },
+];
 
 const DELIVERY_TIME_ZONE = "America/Cancun";
 const MONDAY = 1;
@@ -124,15 +135,18 @@ export function isAllowedDeliveryDate(isoDate: string, baseDate = new Date()): b
     return isoDate > todayIso && getIsoWeekday(isoDate) !== MONDAY;
 }
 
-export function isAllowedDeliveryTime(time: string): boolean {
-    return Boolean(time) && time >= ESPACIO_GOURMET_ORDER.earliestDeliveryTime;
+export function isAllowedDeliveryWindow(windowValue: string): boolean {
+    return ESPACIO_GOURMET_DELIVERY_WINDOWS.some((option) => option.value === windowValue);
+}
+
+export function getDeliveryWindowLabel(windowValue: string): string {
+    return ESPACIO_GOURMET_DELIVERY_WINDOWS.find((option) => option.value === windowValue)?.label ?? windowValue;
 }
 
 export function buildEspacioGourmetWhatsAppMessage(order: EspacioGourmetOrderDetails): string {
     const quantity = Math.max(1, Math.trunc(order.quantityKilos));
     const total = getEspacioGourmetOrderTotal(quantity);
-    const reference = order.reference ? cleanLine(order.reference) : "";
-    const notes = order.notes ? cleanLine(order.notes) : "";
+    const details = order.deliveryDetails ? cleanLine(order.deliveryDetails) : "";
 
     return [
         "Hola, quiero hacer un pedido de cochinita pibil.",
@@ -142,11 +156,10 @@ export function buildEspacioGourmetWhatsAppMessage(order: EspacioGourmetOrderDet
         `Cantidad: ${pluralizeKilos(quantity)}`,
         `Total: ${formatMxCurrency(total)}`,
         `Incluye: ${ESPACIO_GOURMET_ORDER.included}`,
-        `Entrega: ${order.deliveryDate} a las ${order.deliveryTime}`,
+        `Entrega: ${order.deliveryDate}, ventana ${getDeliveryWindowLabel(order.deliveryWindow)}`,
         `Direccion: ${cleanLine(order.address)}`,
-        reference ? `Referencia: ${reference}` : "",
+        details ? `Detalles para el repartidor: ${details}` : "",
         `Pago: ${order.paymentMethod}`,
-        notes ? `Notas: ${notes}` : "",
         "",
         "Entiendo que los pedidos se hacen con un dia de anticipacion.",
         "Entrega incluida en todo Cancun.",
@@ -157,6 +170,12 @@ export function buildEspacioGourmetWhatsAppMessage(order: EspacioGourmetOrderDet
 
 export function buildEspacioGourmetWhatsAppUrl(order: EspacioGourmetOrderDetails): string {
     const message = buildEspacioGourmetWhatsAppMessage(order);
+
+    return `https://wa.me/${ESPACIO_GOURMET_ORDER.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
+export function buildEspacioGourmetDoubtWhatsAppUrl(): string {
+    const message = "Hola, tengo una duda sobre el pedido de cochinita pibil de Espacio Gourmet.";
 
     return `https://wa.me/${ESPACIO_GOURMET_ORDER.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

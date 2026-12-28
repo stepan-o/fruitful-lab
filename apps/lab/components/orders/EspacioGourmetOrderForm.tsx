@@ -2,15 +2,17 @@
 
 import Image from "next/image";
 import { Check, CreditCard, MessageCircle, Minus, Plus } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import {
+    buildEspacioGourmetDoubtWhatsAppUrl,
     buildEspacioGourmetWhatsAppUrl,
+    ESPACIO_GOURMET_DELIVERY_WINDOWS,
     ESPACIO_GOURMET_ORDER,
     formatMxCurrency,
     getEspacioGourmetOrderTotal,
     isAllowedDeliveryDate,
-    isAllowedDeliveryTime,
+    isAllowedDeliveryWindow,
     type DeliveryDateOption,
     type EspacioGourmetPaymentMethod,
 } from "@/lib/orders/espacioGourmet";
@@ -18,9 +20,31 @@ import {
 type FormErrors = Partial<{
     customerName: string;
     deliveryDate: string;
-    deliveryTime: string;
+    deliveryWindow: string;
     address: string;
 }>;
+
+type RequiredField = keyof FormErrors;
+
+const REQUIRED_FIELD_ORDER: RequiredField[] = ["customerName", "deliveryDate", "deliveryWindow", "address"];
+
+const DRAFT_STORAGE_KEY = "espacio-gourmet-order-draft-v1";
+
+type OrderDraft = {
+    customerName: string;
+    quantityKilos: number;
+    deliveryDate: string;
+    deliveryWindow: string;
+    address: string;
+    details: string;
+    paymentMethod: EspacioGourmetPaymentMethod;
+};
+
+const HOW_IT_WORKS_STEPS = [
+    "Llenas el pedido en un minuto",
+    "WhatsApp se abre con tu mensaje listo",
+    "Rafael te confirma por WhatsApp",
+];
 
 function fieldClass(hasError: boolean): string {
     return [
@@ -35,6 +59,31 @@ function ErrorText({ children }: { children?: string }) {
     if (!children) return null;
 
     return <p className="mt-2 text-sm font-medium text-[#b91c1c]">{children}</p>;
+}
+
+function readDraft(): OrderDraft | null {
+    if (typeof window === "undefined") return null;
+
+    try {
+        const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return null;
+
+        const parsed = JSON.parse(raw) as Partial<OrderDraft>;
+
+        return {
+            customerName: typeof parsed.customerName === "string" ? parsed.customerName : "",
+            quantityKilos: Number.isFinite(parsed.quantityKilos)
+                ? Math.max(1, Math.trunc(Number(parsed.quantityKilos)))
+                : 1,
+            deliveryDate: typeof parsed.deliveryDate === "string" ? parsed.deliveryDate : "",
+            deliveryWindow: typeof parsed.deliveryWindow === "string" ? parsed.deliveryWindow : "",
+            address: typeof parsed.address === "string" ? parsed.address : "",
+            details: typeof parsed.details === "string" ? parsed.details : "",
+            paymentMethod: parsed.paymentMethod === "Transferencia" ? "Transferencia" : "Efectivo",
+        };
+    } catch {
+        return null;
+    }
 }
 
 type EspacioGourmetOrderFormProps = {
@@ -74,68 +123,137 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
     const [customerName, setCustomerName] = useState("");
     const [quantityKilos, setQuantityKilos] = useState(1);
     const [deliveryDate, setDeliveryDate] = useState(initialDeliveryDates[0]?.value ?? "");
-    const [deliveryTime, setDeliveryTime] = useState("");
+    const [deliveryWindow, setDeliveryWindow] = useState(ESPACIO_GOURMET_DELIVERY_WINDOWS[0]?.value ?? "");
     const [address, setAddress] = useState("");
-    const [reference, setReference] = useState("");
+    const [details, setDetails] = useState("");
     const [paymentMethod, setPaymentMethod] = useState<EspacioGourmetPaymentMethod>("Efectivo");
-    const [notes, setNotes] = useState("");
     const [errors, setErrors] = useState<FormErrors>({});
+    const [announcement, setAnnouncement] = useState("");
+    const hydratedRef = useRef(false);
 
     const total = useMemo(() => getEspacioGourmetOrderTotal(quantityKilos), [quantityKilos]);
     const selectedDeliveryLabel = deliveryDates.find((date) => date.value === deliveryDate)?.label ?? deliveryDate;
+    const doubtWhatsAppUrl = useMemo(() => buildEspacioGourmetDoubtWhatsAppUrl(), []);
 
-    function clearError(field: keyof FormErrors) {
+    useEffect(() => {
+        const draft = readDraft();
+
+        if (draft) {
+            setCustomerName(draft.customerName);
+            setQuantityKilos(draft.quantityKilos);
+            if (draft.deliveryDate && isAllowedDeliveryDate(draft.deliveryDate)) {
+                setDeliveryDate(draft.deliveryDate);
+            }
+            if (isAllowedDeliveryWindow(draft.deliveryWindow)) {
+                setDeliveryWindow(draft.deliveryWindow);
+            }
+            setAddress(draft.address);
+            setDetails(draft.details);
+            setPaymentMethod(draft.paymentMethod);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!hydratedRef.current || typeof window === "undefined") return;
+
+        const draft: OrderDraft = {
+            customerName,
+            quantityKilos,
+            deliveryDate,
+            deliveryWindow,
+            address,
+            details,
+            paymentMethod,
+        };
+
+        try {
+            window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+        } catch {
+            return;
+        }
+    }, [customerName, quantityKilos, deliveryDate, deliveryWindow, address, details, paymentMethod]);
+
+    useEffect(() => {
+        hydratedRef.current = true;
+    }, []);
+
+    function getFieldError(field: RequiredField): string | undefined {
+        switch (field) {
+            case "customerName":
+                return customerName.trim() ? undefined : "Escribe tu nombre.";
+            case "deliveryDate":
+                if (!deliveryDate) return "Elige el día de entrega.";
+                return isAllowedDeliveryDate(deliveryDate)
+                    ? undefined
+                    : "Los pedidos son con un día de anticipación y se entregan de martes a domingo.";
+            case "deliveryWindow":
+                return isAllowedDeliveryWindow(deliveryWindow) ? undefined : "Elige una ventana de entrega.";
+            case "address":
+                return address.trim() ? undefined : "Escribe la dirección completa de entrega.";
+        }
+    }
+
+    function handleBlur(field: RequiredField) {
+        const error = getFieldError(field);
+
         setErrors((current) => {
             const next = { ...current };
-            delete next[field];
+            if (error) {
+                next[field] = error;
+            } else {
+                delete next[field];
+            }
             return next;
         });
     }
 
-    function validate(): boolean {
-        const nextErrors: FormErrors = {};
+    function focusFirstError(nextErrors: FormErrors) {
+        const first = REQUIRED_FIELD_ORDER.find((field) => nextErrors[field]);
+        if (!first || typeof document === "undefined") return;
 
-        if (!customerName.trim()) {
-            nextErrors.customerName = "Escribe tu nombre.";
-        }
+        const element = document.getElementById(first);
+        if (!element) return;
 
-        if (!deliveryDate) {
-            nextErrors.deliveryDate = "Elige el día de entrega.";
-        } else if (!isAllowedDeliveryDate(deliveryDate)) {
-            nextErrors.deliveryDate = "Los pedidos son con un día de anticipación y se entregan de martes a domingo.";
-        }
-
-        if (!deliveryTime) {
-            nextErrors.deliveryTime = "Elige una hora de entrega.";
-        } else if (!isAllowedDeliveryTime(deliveryTime)) {
-            nextErrors.deliveryTime = "Las entregas empiezan a partir de las 9:00 AM.";
-        }
-
-        if (!address.trim()) {
-            nextErrors.address = "Escribe la dirección completa de entrega.";
-        }
-
-        setErrors(nextErrors);
-        return Object.keys(nextErrors).length === 0;
+        element.scrollIntoView({ block: "center", behavior: "smooth" });
+        element.focus({ preventScroll: true });
+        setAnnouncement("Revisa los campos marcados en rojo.");
     }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (!validate()) {
+        const nextErrors: FormErrors = {};
+        for (const field of REQUIRED_FIELD_ORDER) {
+            const error = getFieldError(field);
+            if (error) nextErrors[field] = error;
+        }
+
+        setErrors(nextErrors);
+
+        if (Object.keys(nextErrors).length > 0) {
+            focusFirstError(nextErrors);
             return;
         }
+
+        setAnnouncement("");
 
         const whatsappUrl = buildEspacioGourmetWhatsAppUrl({
             customerName,
             quantityKilos,
             deliveryDate: selectedDeliveryLabel,
-            deliveryTime,
+            deliveryWindow,
             address,
-            reference,
+            deliveryDetails: details,
             paymentMethod,
-            notes,
         });
+
+        if (typeof window !== "undefined") {
+            try {
+                window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+            } catch {
+                // el borrador local no debe impedir el pedido
+            }
+        }
 
         window.location.assign(whatsappUrl);
     }
@@ -143,10 +261,27 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
     return (
         <main className="box-border min-h-screen overflow-x-hidden bg-[#fff7ec] text-[#25180f]">
             <section className="mx-auto box-border w-full max-w-xl px-4 py-4 sm:px-6 sm:py-8">
+                <div className="rounded-lg border border-[#ead7c6] bg-[#fff1df] p-4">
+                    <p className="text-sm font-black text-[#a93d11]">Así de fácil, tarda un minuto:</p>
+                    <ol className="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Cómo funciona el pedido">
+                        {HOW_IT_WORKS_STEPS.map((step, index) => (
+                            <li
+                                key={step}
+                                className="flex items-start gap-2 rounded-lg border border-[#ead7c6] bg-white px-3 py-2 text-sm leading-snug text-[#6d5446]"
+                            >
+                                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#a93d11] text-xs font-black text-white">
+                                    {index + 1}
+                                </span>
+                                {step}
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+
                 <form
                     onSubmit={handleSubmit}
                     noValidate
-                    className="box-border w-full min-w-0 rounded-lg border border-[#ead7c6] bg-white p-4 shadow-xl shadow-[#6d2f12]/10 sm:p-6"
+                    className="mt-4 box-border w-full min-w-0 rounded-lg border border-[#ead7c6] bg-white p-4 shadow-xl shadow-[#6d2f12]/10 sm:p-6"
                 >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
@@ -177,25 +312,6 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                     </div>
 
                     <div className="mt-6 space-y-5">
-                        <div>
-                            <label htmlFor="customerName" className="text-sm font-bold text-[#25180f]">
-                                Nombre
-                            </label>
-                            <input
-                                id="customerName"
-                                name="customerName"
-                                value={customerName}
-                                onChange={(event) => {
-                                    setCustomerName(event.target.value);
-                                    clearError("customerName");
-                                }}
-                                className={fieldClass(Boolean(errors.customerName))}
-                                placeholder="Tu nombre"
-                                autoComplete="name"
-                            />
-                            <ErrorText>{errors.customerName}</ErrorText>
-                        </div>
-
                         <div>
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
@@ -237,8 +353,9 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                                 value={deliveryDate}
                                 onChange={(event) => {
                                     setDeliveryDate(event.target.value);
-                                    clearError("deliveryDate");
+                                    handleBlur("deliveryDate");
                                 }}
+                                onBlur={() => handleBlur("deliveryDate")}
                                 className={fieldClass(Boolean(errors.deliveryDate))}
                             >
                                 {deliveryDates.length === 0 ? (
@@ -255,57 +372,30 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                         </div>
 
                         <div>
-                            <label htmlFor="deliveryTime" className="text-sm font-bold text-[#25180f]">
-                                Hora de entrega
+                            <label htmlFor="deliveryWindow" className="text-sm font-bold text-[#25180f]">
+                                Ventana de entrega
                             </label>
-                            <input
-                                id="deliveryTime"
-                                name="deliveryTime"
-                                value={deliveryTime}
+                            <select
+                                id="deliveryWindow"
+                                name="deliveryWindow"
+                                value={deliveryWindow}
                                 onChange={(event) => {
-                                    setDeliveryTime(event.target.value);
-                                    clearError("deliveryTime");
+                                    setDeliveryWindow(event.target.value);
+                                    handleBlur("deliveryWindow");
                                 }}
-                                className={fieldClass(Boolean(errors.deliveryTime))}
-                                type="time"
-                                min={ESPACIO_GOURMET_ORDER.earliestDeliveryTime}
-                                step="900"
-                            />
-                            <p className="mt-2 text-sm text-[#6d5446]">A partir de las 9:00 AM.</p>
-                            <ErrorText>{errors.deliveryTime}</ErrorText>
-                        </div>
-
-                        <div>
-                            <label htmlFor="address" className="text-sm font-bold text-[#25180f]">
-                                Dirección completa
-                            </label>
-                            <textarea
-                                id="address"
-                                name="address"
-                                value={address}
-                                onChange={(event) => {
-                                    setAddress(event.target.value);
-                                    clearError("address");
-                                }}
-                                className={`${fieldClass(Boolean(errors.address))} min-h-24 resize-y`}
-                                placeholder="Calle, número, colonia y cualquier detalle importante"
-                                autoComplete="street-address"
-                            />
-                            <ErrorText>{errors.address}</ErrorText>
-                        </div>
-
-                        <div>
-                            <label htmlFor="reference" className="text-sm font-bold text-[#25180f]">
-                                Referencia
-                            </label>
-                            <input
-                                id="reference"
-                                name="reference"
-                                value={reference}
-                                onChange={(event) => setReference(event.target.value)}
-                                className={fieldClass(false)}
-                                placeholder="Color de casa, entre calles, caseta, etc."
-                            />
+                                onBlur={() => handleBlur("deliveryWindow")}
+                                className={fieldClass(Boolean(errors.deliveryWindow))}
+                            >
+                                {ESPACIO_GOURMET_DELIVERY_WINDOWS.map((windowOption) => (
+                                    <option key={windowOption.value} value={windowOption.value}>
+                                        {windowOption.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <p className="mt-2 text-sm text-[#6d5446]">
+                                Te llevamos el pedido dentro de esa ventana, a partir de las 9:00 AM.
+                            </p>
+                            <ErrorText>{errors.deliveryWindow}</ErrorText>
                         </div>
 
                         <div>
@@ -336,27 +426,86 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                         </div>
 
                         <div>
-                            <label htmlFor="notes" className="text-sm font-bold text-[#25180f]">
-                                Notas opcionales
+                            <label htmlFor="customerName" className="text-sm font-bold text-[#25180f]">
+                                Nombre
+                            </label>
+                            <input
+                                id="customerName"
+                                name="customerName"
+                                value={customerName}
+                                onChange={(event) => {
+                                    setCustomerName(event.target.value);
+                                    if (errors.customerName) handleBlur("customerName");
+                                }}
+                                onBlur={() => handleBlur("customerName")}
+                                className={fieldClass(Boolean(errors.customerName))}
+                                placeholder="Tu nombre"
+                                autoComplete="name"
+                            />
+                            <ErrorText>{errors.customerName}</ErrorText>
+                        </div>
+
+                        <div>
+                            <label htmlFor="address" className="text-sm font-bold text-[#25180f]">
+                                Dirección completa
                             </label>
                             <textarea
-                                id="notes"
-                                name="notes"
-                                value={notes}
-                                onChange={(event) => setNotes(event.target.value)}
+                                id="address"
+                                name="address"
+                                value={address}
+                                onChange={(event) => {
+                                    setAddress(event.target.value);
+                                    if (errors.address) handleBlur("address");
+                                }}
+                                onBlur={() => handleBlur("address")}
+                                className={`${fieldClass(Boolean(errors.address))} min-h-24 resize-y`}
+                                placeholder="Calle, número, súper manzana o colonia y referencia"
+                                autoComplete="street-address"
+                            />
+                            <ErrorText>{errors.address}</ErrorText>
+                        </div>
+
+                        <div>
+                            <label htmlFor="details" className="text-sm font-bold text-[#25180f]">
+                                Detalles para el repartidor <span className="font-normal text-[#6d5446]">(opcional)</span>
+                            </label>
+                            <textarea
+                                id="details"
+                                name="details"
+                                value={details}
+                                onChange={(event) => setDetails(event.target.value)}
                                 className={`${fieldClass(false)} min-h-20 resize-y`}
-                                placeholder="Ej. llamar al llegar, entregar en recepción..."
+                                placeholder="Color de casa, entre calles, llamar al llegar..."
                             />
                         </div>
                     </div>
 
+                    <p role="status" aria-live="polite" className="mt-4 min-h-5 text-sm font-medium text-[#b91c1c]">
+                        {announcement}
+                    </p>
+
                     <button
                         type="submit"
-                        className="mt-6 box-border flex min-h-14 w-full items-center justify-center gap-3 rounded-lg bg-[#15803d] px-5 py-4 text-base font-black text-white shadow-lg shadow-[#15803d]/20 transition hover:bg-[#126c34] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                        className="mt-2 box-border flex min-h-14 w-full items-center justify-center gap-3 rounded-lg bg-[#15803d] px-5 py-4 text-base font-black text-white shadow-lg shadow-[#15803d]/20 transition hover:bg-[#126c34] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
                     >
                         <MessageCircle className="h-5 w-5" aria-hidden="true" />
                         Enviar pedido por WhatsApp
                     </button>
+
+                    <a
+                        href={doubtWhatsAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#ead7c6] bg-white px-4 py-3 text-sm font-bold text-[#15803d] transition hover:border-[#15803d]"
+                    >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        ¿Dudas? Escríbenos por WhatsApp
+                    </a>
+
+                    <p className="mt-3 text-center text-xs leading-relaxed text-[#8a6d5a]">
+                        Tu borrador se guarda solo en este teléfono por si te interrumpen, y se borra al enviar. No
+                        pedimos anticipos por enlaces ni datos de tarjetas.
+                    </p>
                 </form>
 
                 <div className="mt-6 space-y-3" aria-label="Fotos de la cochinita pibil">

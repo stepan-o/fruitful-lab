@@ -5,7 +5,7 @@ import {
     getEspacioGourmetOrderTotal,
     getNextDeliveryDateOptions,
     isAllowedDeliveryDate,
-    isAllowedDeliveryTime,
+    isAllowedDeliveryWindow,
 } from "@/lib/orders/espacioGourmet";
 
 describe("Espacio Gourmet order helpers", () => {
@@ -31,11 +31,11 @@ describe("Espacio Gourmet order helpers", () => {
         expect(isAllowedDeliveryDate("2026-08-08", baseSaturday)).toBe(false);
     });
 
-    it("only allows delivery times from 9 AM onward", () => {
-        expect(isAllowedDeliveryTime("")).toBe(false);
-        expect(isAllowedDeliveryTime("08:59")).toBe(false);
-        expect(isAllowedDeliveryTime("09:00")).toBe(true);
-        expect(isAllowedDeliveryTime("10:30")).toBe(true);
+    it("only allows the published delivery windows", () => {
+        expect(isAllowedDeliveryWindow("")).toBe(false);
+        expect(isAllowedDeliveryWindow("08:00-10:00")).toBe(false);
+        expect(isAllowedDeliveryWindow("09:00-11:00")).toBe(true);
+        expect(isAllowedDeliveryWindow("17:00-19:00")).toBe(true);
     });
 
     it("builds a clear WhatsApp order message and URL", () => {
@@ -43,11 +43,10 @@ describe("Espacio Gourmet order helpers", () => {
             customerName: "Ana Perez",
             quantityKilos: 2,
             deliveryDate: "Martes 11 de agosto",
-            deliveryTime: "10:30",
+            deliveryWindow: "11:00-13:00",
             address: "Av. Tulum 123, Cancun",
-            reference: "Casa blanca",
             paymentMethod: "Transferencia" as const,
-            notes: "Llamar al llegar",
+            deliveryDetails: "Casa blanca, llamar al llegar",
         };
 
         const message = buildEspacioGourmetWhatsAppMessage(order);
@@ -57,8 +56,9 @@ describe("Espacio Gourmet order helpers", () => {
         expect(message).toContain("Cantidad: 2 kilos");
         expect(message).toContain("Total: $700 MXN");
         expect(message).toContain("Incluye: Cebollita preparada y salsa de chile habanero");
-        expect(message).toContain("Entrega: Martes 11 de agosto a las 10:30");
+        expect(message).toContain("Entrega: Martes 11 de agosto, ventana 11:00 a 1:00 pm");
         expect(message).toContain("Pago: Transferencia");
+        expect(message).toContain("Detalles para el repartidor: Casa blanca, llamar al llegar");
         expect(url).toContain("https://wa.me/529832531713?text=");
         expect(decodeURIComponent(url)).toContain("Direccion: Av. Tulum 123, Cancun");
     });

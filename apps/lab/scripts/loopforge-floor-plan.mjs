@@ -46,7 +46,7 @@ for(const {axis,fixed,solid,open} of runs.values()){
 const hall=design.forgeHall||{};
 const byId=Object.fromEntries([...design.fixtures,...(hall.installations||[]),...portals].map(q=>[q.id,q.rect]));
 if(hall.crane) byId.crane=hall.crane.rect;
-const roomObjects=Object.fromEntries(Object.entries(design.roomObjects).map(([id,items])=>[id,items.map(q=>typeof q==='string'?byId[q]:q)]));
+const roomObjects=Object.fromEntries(Object.entries(design.roomObjects).map(([id,items])=>[id,items.map(q=>typeof q==='string'?byId[q]:q).filter(Boolean)]));
 const yard=middle('staff-entrance'),west=middle('lobby-dispatch'),east=middle('dispatch-security');
 const egress=[middle('security-conveyor'),middle('inspection-gate'),[east[0]-7,east[1]],east,west,[yard[0],west[1]+3],[yard[0],yard[1]+3]];
 const floor={...design,zones,portals,walls,roomObjects,exit,egress,doorway:portal('security-conveyor').rect,

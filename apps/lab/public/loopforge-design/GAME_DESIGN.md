@@ -2943,7 +2943,7 @@ Owner direction: remove all player building. Keep the room topology and cinemati
 
 ## Continuous first-floor plan
 
-![Top-down factory plan](/loopforge-design/factory-floor-plan.7f91811c91ed.svg)
+![Top-down factory plan](/loopforge-design/factory-floor-plan.4e0da7b8cab6.svg)
 
 Nine rooms share a 15 m hall height. Beyond the inspection pen, Security serves five workrooms. Cortex is northeast. Theatre receives directly from the Forge outfeed and shares a freight opening with Logistics. In the Lattice Forge, the crane covers a continuous eastbound line. The cross-road serves the overhaul bays and spare fitting bay. [Inspect the Forge hall](/loopforge-design/day-one-rehearsal.html#forge-hall).
 
@@ -4850,7 +4850,7 @@ Figure 2. Conveyor Intake. sam is the heavy tray-carrying worker at the center o
 
 ## 2D floor & approved layout
 
-[Play the 2D floor rehearsal](/loopforge-design/day-one-rehearsal.html) · [Explore the approved layout](/loopforge-design/factory-layout-proposal.html) · [Watch the 1× recording](/loopforge-design/recordings/day-one-approved-1x.mp4) · [Full-size floor plan](/loopforge-design/factory-floor-plan.7f91811c91ed.svg)
+[Play the 2D floor rehearsal](/loopforge-design/day-one-rehearsal.html) · [Explore the approved layout](/loopforge-design/factory-layout-proposal.html) · [Watch the 1× recording](/loopforge-design/recordings/day-one-approved-1x.mp4) · [Full-size floor plan](/loopforge-design/factory-floor-plan.4e0da7b8cab6.svg)
 
 [The cast — portraits and character briefs](/stepanoskin/loopforge/design#narrative-cast)
 
@@ -5186,8 +5186,8 @@ No command, balance, transport schema or deterministic kernel changes. End-to-en
 
 **Approved Day 1 floor · 18 November 2026.** Follow the workers in through the south Lobby, east through Dispatch and into the Security pen. Once cleared, they can reach five workrooms. Only the Lattice Forge admits them during the intro. Use the [editable factory geometry](https://github.com/stepan-o/fruitful-lab/blob/master/apps/lab/lib/loopforge/spatial/approved-factory.json) for placement. The floor board, rehearsal and artist pack use its metre coordinates, with north up, x east and y south.
 
-![North-up measured floor. Security connects the entrance route to the Forge and four locked workrooms.](/loopforge-design/factory-floor-plan.7f91811c91ed.svg)
-Figure 1. Measured plan from `reconciled-factory/day-one-4`. Across the north are Weaving, Brewery and Cortex. Freight travels east from the Forge into Burn-in Theatre, then south to Logistics. Open the plan at full size to inspect the thresholds.
+![North-up measured floor. Security connects the entrance route to the Forge and four locked workrooms.](/loopforge-design/factory-floor-plan.4e0da7b8cab6.svg)
+Figure 1. Measured plan from `reconciled-factory/day-one-5`. Across the north are Weaving, Brewery and Cortex. Freight travels east from the Forge into Burn-in Theatre, then south to Logistics. Open the plan at full size to inspect the thresholds.
 
 [Inspect the rooms, passages and fixtures](/loopforge-design/factory-layout-proposal.html) · [Run the top-down rehearsal](/loopforge-design/day-one-rehearsal.html) · [Watch the rehearsal at 1×](/loopforge-design/recordings/day-one-approved-1x.mp4)
 

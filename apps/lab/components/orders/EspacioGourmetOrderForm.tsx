@@ -419,8 +419,8 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
 
                         <div>
                             <p className="text-sm font-bold text-[#25180f]">Forma de pago</p>
-                            <div className="mt-2 grid grid-cols-2 gap-3">
-                                {(["Efectivo", "Transferencia"] as EspacioGourmetPaymentMethod[]).map((method) => {
+                            <div className="mt-2 grid grid-cols-3 gap-2">
+                                {(["Efectivo", "Transferencia", "Tarjeta"] as EspacioGourmetPaymentMethod[]).map((method) => {
                                     const isSelected = paymentMethod === method;
 
                                     return (
@@ -430,7 +430,7 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                                             aria-pressed={isSelected}
                                             onClick={() => setPaymentMethod(method)}
                                             className={[
-                                                "flex h-12 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-bold transition",
+                                                "flex h-12 items-center justify-center gap-1.5 rounded-lg border px-2 text-sm font-bold transition",
                                                 isSelected
                                                     ? "border-[#d45d1a] bg-[#fff1df] text-[#25180f] shadow-sm"
                                                     : "border-[#ead7c6] bg-white text-[#6d5446] hover:border-[#d45d1a]",
@@ -442,6 +442,9 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                                     );
                                 })}
                             </div>
+                            <p className="mt-2 text-sm text-[#6d5446]">
+                                Tarjeta: llevamos terminal el día de la entrega.
+                            </p>
                         </div>
 
                         <div>

@@ -38,6 +38,19 @@ describe("Espacio Gourmet order helpers", () => {
         expect(isAllowedDeliveryWindow("17:00-19:00")).toBe(true);
     });
 
+    it("labels card payment with the terminal note", () => {
+        const message = buildEspacioGourmetWhatsAppMessage({
+            customerName: "Ana Perez",
+            quantityKilos: 1,
+            deliveryDate: "Martes 11 de agosto",
+            deliveryWindow: "09:00-11:00",
+            address: "Av. Tulum 123, Cancun",
+            paymentMethod: "Tarjeta",
+        });
+
+        expect(message).toContain("Pago: Tarjeta con terminal en la entrega");
+    });
+
     it("builds a clear WhatsApp order message and URL", () => {
         const order = {
             customerName: "Ana Perez",

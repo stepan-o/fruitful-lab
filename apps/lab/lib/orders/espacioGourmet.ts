@@ -1,4 +1,4 @@
-export type EspacioGourmetPaymentMethod = "Efectivo" | "Transferencia";
+export type EspacioGourmetPaymentMethod = "Efectivo" | "Transferencia" | "Tarjeta";
 
 export type EspacioGourmetOrderDetails = {
     customerName: string;
@@ -54,6 +54,10 @@ function pluralizeKilos(quantity: number): string {
 
 export function formatMxCurrency(amount: number): string {
     return `$${amount.toLocaleString("es-MX")} MXN`;
+}
+
+export function getPaymentLabel(method: EspacioGourmetPaymentMethod): string {
+    return method === "Tarjeta" ? "Tarjeta con terminal en la entrega" : method;
 }
 
 export function getEspacioGourmetOrderTotal(quantityKilos: number): number {
@@ -159,7 +163,7 @@ export function buildEspacioGourmetWhatsAppMessage(order: EspacioGourmetOrderDet
         `Entrega: ${order.deliveryDate}, ventana ${getDeliveryWindowLabel(order.deliveryWindow)}`,
         `Direccion: ${cleanLine(order.address)}`,
         details ? `Detalles para el repartidor: ${details}` : "",
-        `Pago: ${order.paymentMethod}`,
+        `Pago: ${getPaymentLabel(order.paymentMethod)}`,
         "",
         "Entiendo que los pedidos se hacen con un dia de anticipacion.",
         "Entrega incluida en todo Cancun.",

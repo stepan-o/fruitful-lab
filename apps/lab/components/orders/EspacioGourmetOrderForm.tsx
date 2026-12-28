@@ -43,7 +43,7 @@ type OrderDraft = {
 const HOW_IT_WORKS_STEPS = [
     "Llenas el pedido en un minuto",
     "WhatsApp se abre con tu mensaje listo",
-    "Rafael te confirma por WhatsApp",
+    "Te confirmamos por WhatsApp",
 ];
 
 function fieldClass(hasError: boolean): string {
@@ -89,6 +89,25 @@ function readDraft(): OrderDraft | null {
 type EspacioGourmetOrderFormProps = {
     initialDeliveryDates: DeliveryDateOption[];
 };
+
+const customerVoices = [
+    {
+        quote:
+            "Pedimos cochinita para el bautizo de mi hijo y se acabó rapidísimo. Hasta los que dijeron 'nomás un taquito' repitieron. Para la próxima sí vamos a pedir un kilo más.",
+        name: "Fernando",
+        when: "mayo 2026",
+    },
+    {
+        quote: "Llegó calientita y bien jugosa. Mi papá, que siempre prepara su propia salsa, se acabó la que venía con el pedido.",
+        name: "Juan Jo",
+        when: "enero 2026",
+    },
+    {
+        quote: "Me encantó que la carne estaba jugosa y nada grasosa. Se sentía el saborcito del achiote en cada bocado.",
+        name: "Norma",
+        when: "noviembre 2026",
+    },
+];
 
 const productPhotos = [
     {
@@ -262,7 +281,7 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
         <main className="box-border min-h-screen overflow-x-hidden bg-[#fff7ec] text-[#25180f]">
             <section className="mx-auto box-border w-full max-w-xl px-4 py-4 sm:px-6 sm:py-8">
                 <div className="rounded-lg border border-[#ead7c6] bg-[#fff1df] p-4">
-                    <p className="text-sm font-black text-[#a93d11]">Así de fácil, tarda un minuto:</p>
+                    <p className="text-sm font-black text-[#a93d11]">Fácil: tu pedido listo en un minuto.</p>
                     <ol className="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Cómo funciona el pedido">
                         {HOW_IT_WORKS_STEPS.map((step, index) => (
                             <li
@@ -400,8 +419,8 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
 
                         <div>
                             <p className="text-sm font-bold text-[#25180f]">Forma de pago</p>
-                            <div className="mt-2 grid grid-cols-2 gap-3">
-                                {(["Efectivo", "Transferencia"] as EspacioGourmetPaymentMethod[]).map((method) => {
+                            <div className="mt-2 grid grid-cols-3 gap-2">
+                                {(["Efectivo", "Transferencia", "Tarjeta"] as EspacioGourmetPaymentMethod[]).map((method) => {
                                     const isSelected = paymentMethod === method;
 
                                     return (
@@ -411,7 +430,7 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                                             aria-pressed={isSelected}
                                             onClick={() => setPaymentMethod(method)}
                                             className={[
-                                                "flex h-12 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-bold transition",
+                                                "flex h-12 items-center justify-center gap-1.5 rounded-lg border px-2 text-sm font-bold transition",
                                                 isSelected
                                                     ? "border-[#d45d1a] bg-[#fff1df] text-[#25180f] shadow-sm"
                                                     : "border-[#ead7c6] bg-white text-[#6d5446] hover:border-[#d45d1a]",
@@ -423,6 +442,9 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                                     );
                                 })}
                             </div>
+                            <p className="mt-2 text-sm text-[#6d5446]">
+                                Tarjeta: llevamos terminal el día de la entrega.
+                            </p>
                         </div>
 
                         <div>
@@ -532,6 +554,26 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                             </div>
                         </div>
                     ))}
+                </div>
+
+                <div className="mt-8" aria-label="Lo que dice la gente">
+                    <h3 className="text-lg font-black text-[#25180f]">Lo que dice la gente</h3>
+                    <p className="mt-1 text-sm text-[#6d5446]">Mensajes reales de clientes, compartidos con su permiso.</p>
+                    <div className="mt-3 space-y-3">
+                        {customerVoices.map((voice) => (
+                            <figure
+                                key={voice.name}
+                                className="rounded-lg border border-[#ead7c6] bg-white p-4 shadow-sm shadow-[#6d2f12]/5"
+                            >
+                                <blockquote className="text-sm leading-relaxed text-[#4a382c]">
+                                    “{voice.quote}”
+                                </blockquote>
+                                <figcaption className="mt-2 text-xs font-bold text-[#a93d11]">
+                                    {voice.name} · {voice.when}
+                                </figcaption>
+                            </figure>
+                        ))}
+                    </div>
                 </div>
             </section>
         </main>

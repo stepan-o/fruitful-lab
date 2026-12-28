@@ -30,7 +30,7 @@ lab-ci: lab-test lab-build
 frontend-ci: lab-ci
 
 # Loopforge design/geometry export chain, in dependency order.
-# compile-days-one.mjs writes ENGINE-owned engine/content and stays ENGINE/VM-tier, so it is excluded here.
+# compile-days-one.mjs writes ENGINE-owned engine/content and is verified by the engine checks, so it is excluded here.
 .PHONY: loopforge-design loopforge-design-check
 loopforge-design:
 	cd apps/lab && node scripts/loopforge-floor-plan.mjs

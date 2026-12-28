@@ -90,6 +90,25 @@ type EspacioGourmetOrderFormProps = {
     initialDeliveryDates: DeliveryDateOption[];
 };
 
+const customerVoices = [
+    {
+        quote:
+            "Pedimos cochinita para el bautizo de mi hijo y se acabó rapidísimo. Hasta los que dijeron 'nomás un taquito' repitieron. Para la próxima sí vamos a pedir un kilo más.",
+        name: "Fernando",
+        when: "mayo 2026",
+    },
+    {
+        quote: "Llegó calientita y bien jugosa. Mi papá, que siempre prepara su propia salsa, se acabó la que venía con el pedido.",
+        name: "Juan Jo",
+        when: "enero 2026",
+    },
+    {
+        quote: "Me encantó que la carne estaba jugosa y nada grasosa. Se sentía el saborcito del achiote en cada bocado.",
+        name: "Norma",
+        when: "noviembre 2026",
+    },
+];
+
 const productPhotos = [
     {
         src: "/images/espacio-gourmet/cochinita-pot.webp",
@@ -532,6 +551,26 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
                             </div>
                         </div>
                     ))}
+                </div>
+
+                <div className="mt-8" aria-label="Lo que dice la gente">
+                    <h3 className="text-lg font-black text-[#25180f]">Lo que dice la gente</h3>
+                    <p className="mt-1 text-sm text-[#6d5446]">Mensajes reales de clientes, compartidos con su permiso.</p>
+                    <div className="mt-3 space-y-3">
+                        {customerVoices.map((voice) => (
+                            <figure
+                                key={voice.name}
+                                className="rounded-lg border border-[#ead7c6] bg-white p-4 shadow-sm shadow-[#6d2f12]/5"
+                            >
+                                <blockquote className="text-sm leading-relaxed text-[#4a382c]">
+                                    “{voice.quote}”
+                                </blockquote>
+                                <figcaption className="mt-2 text-xs font-bold text-[#a93d11]">
+                                    {voice.name} · {voice.when}
+                                </figcaption>
+                            </figure>
+                        ))}
+                    </div>
                 </div>
             </section>
         </main>

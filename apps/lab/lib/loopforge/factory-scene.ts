@@ -69,12 +69,12 @@ export function drawFactory(ctx:CanvasRenderingContext2D,w:number,h:number,proje
       drawRoomMaterial(ctx,w,h,room,project,images);ctx.restore();
     }
   }else for(const zone of floor.zones)polygon(zone.polygon.map(([x,y])=>project(x,y)),zone.id==='conveyor'?'#394046':'#34434a','#728182');
-  for(const road of floor.aisles)footprint(road.rect,'rgba(224,197,144,.07)');
+  for(const road of (floor.aisles as typeof floor.fixtures))footprint(road.rect,'rgba(224,197,144,.07)');
   for(const wall of floor.walls){
     const r={...wall,w:Math.max(.14,wall.w),h:Math.max(.14,wall.h)};block(r,.32,'#151c20','#7a796f');
   }
   for(const [id,rects] of Object.entries(floor.roomObjects))if(['L2','L3','D1','D2','D3'].includes(id))for(const r of rects)block(r,.7,'#303c3e','#72756c');
-  for(const f of [...floor.fixtures,...floor.forgeHall.installations]){
+  for(const f of [...floor.fixtures,...(floor.forgeHall.installations as typeof floor.fixtures)]){
     if(['intake','wash','belt','forge'].includes(f.id)||!iso&&['checks','register','west-rail','east-rail','output'].includes(f.id))continue;
     queue(f.rect.y+f.rect.h,()=>block(f.rect,.55,'#354044','#899186'));
   }

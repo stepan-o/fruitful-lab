@@ -12,7 +12,7 @@ export const steps = [meters(127,132),meters(127,136),meters(127,140),meters(125
 export const queueSpots = [meters(126.4,128.65),meters(127.7,128),meters(126.3,127.05),meters(127.7,126.35),meters(126.25,125.5),meters(127.7,124.8),meters(126.25,123.95),meters(127.7,123.2)];
 export const standby = [meters(134,143),meters(136,142.7),meters(138,143.2),meters(140,142.8)];
 export const dist = (a:Point,b:Point) => Math.hypot(a[0]-b[0],a[1]-b[1]);
-const obstacles = [...geom.walls,...geom.fixtures.filter(f=>f.kind!=='drain').map(f=>f.rect),...geom.forgeHall.columns,...geom.forgeHall.installations.map(f=>f.rect)].map(r=>({minX:r.x*1000,minY:r.y*1000,maxX:(r.x+r.w)*1000,maxY:(r.y+r.h)*1000}));
+const obstacles = [...geom.walls,...geom.fixtures.filter(f=>f.kind!=='drain').map(f=>f.rect),...geom.forgeHall.columns,...(geom.forgeHall.installations as typeof geom.fixtures).map(f=>f.rect)].map(r=>({minX:r.x*1000,minY:r.y*1000,maxX:(r.x+r.w)*1000,maxY:(r.y+r.h)*1000}));
 function visible(a:Point,b:Point, bodies:Point[]) {
   const x1=Math.min(a[0],b[0])-400,x2=Math.max(a[0],b[0])+400;
   const y1=Math.min(a[1],b[1])-400,y2=Math.max(a[1],b[1])+400;

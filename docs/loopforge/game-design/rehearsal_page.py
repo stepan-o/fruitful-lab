@@ -1,24 +1,26 @@
-"""Build a portable review player from the board geometry and the approved script."""
+"""Build the overhead review player from the canonical geometry and the engine's Day One flow.
+
+The overhead rehearsal is an alternative rendering of the same canonical Day One the shift/engine
+play: it consumes the compiled engine score (days-one-score.json) projected onto the canonical
+factory layout, not a separate baked choreography.
+"""
 import json
-import re
 
 from factory_rooms import render_proposal
 
 
 def build_rehearsal(root, out, script, intro_html):
-    dialogue = []
-    for speaker, text in re.findall(r'^\*\*(\w+)\*\*\s+(.+)$', script, re.MULTILINE):
-        aside = re.match(r'^\*\((.*?)\)\*\s*', text)
-        dialogue.append(dict(speaker=speaker, text=text[aside.end():] if aside else text,
-                             aside=aside[1] if aside else ''))
     floor = json.loads((root/'day-one-geometry.json').read_text())
-    data = json.dumps(dict(floor=floor, dialogue=dialogue), ensure_ascii=False).replace('<', r'\u003c')
+    engine = json.loads((root.parents[2]/'apps/lab/engine/content/days-one-score.json').read_text())
+    data = json.dumps(dict(floor=floor, engine=engine), ensure_ascii=False).replace('<', chr(92) + 'u003c')
     page = (root/'day-one-rehearsal.html').read_text()
+    score_src = (root/'day-one-sequence.mjs').read_text() + '\n' + \
+        (root/'level-design-studio/day-one-flow-score.mjs').read_text()
     for tag, source in [
         ('/*REHEARSAL_STYLE*/', (root/'day-one-rehearsal.css').read_text()),
         ('<!--FLOOR_PLATE-->', (root.parent/'maps/factory-floor-plan.svg').read_text()),
         ('REHEARSAL_DATA', data),
-        ('/*REHEARSAL_SCORE*/', (root/'day-one-sequence.mjs').read_text()),
+        ('/*REHEARSAL_SCORE*/', score_src),
         ('/*BUILD_MARKERS*/', (root/'day-one-build-markers.mjs').read_text()),
         ('/*REHEARSAL_PLAYER*/', (root/'day-one-player.mjs').read_text()),
     ]:

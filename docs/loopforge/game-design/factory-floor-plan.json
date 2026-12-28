@@ -1,8 +1,8 @@
 {
-  "version": "approved-factory/day-one-3",
-  "src": "/loopforge-design/factory-floor-plan.73eea13acbcc.svg",
+  "version": "reconciled-factory/day-one-4",
+  "src": "/loopforge-design/factory-floor-plan.7f91811c91ed.svg",
   "width": 1200,
   "height": 850,
-  "hallHeight": 15,
-  "connections": 19
+  "hallHeight": 4.821,
+  "connections": 18
 }

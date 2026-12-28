@@ -1,6 +1,6 @@
 // Browser projection. All physical state is evaluated at the requested time.
-const {floor,dialogue}=JSON.parse(document.querySelector('#score-data').textContent);
-const score=makeSequence(floor,dialogue);
+const {floor,engine}=JSON.parse(document.querySelector('#score-data').textContent);
+const score=makeFlowScore(floor,engine);
 const byId=id=>document.getElementById(id);
 const buildObjects=makeBuildMarkers(floor,score);
 let hallView=false, inspecting=false, selectedObject=buildObjects.find(m=>m.id==='S6');
@@ -49,7 +49,7 @@ function chooseCamera(mode,w){
   const [gx,gy]=floor.gate.hinge;
   const photo=floor.contact.photo, supervisor=samplePath(score.tracks.STILETTO,w).p;
   // Establish the desk, approaching supervisor and second output together, then close on the check.
-  const wideCheck=Math.max(0,Math.min(1,(129.6-w)/1.5));
+  const wideCheck=Math.max(0,Math.min(1,(score.gate.hold.end-w)/1.5));
   const southEdge=Math.max(supervisor[1],photo[1]) + wideCheck*(floor.forgeHall.carrierY-supervisor[1]);
   const checkCenter=[(supervisor[0]+photo[0])/2,(southEdge+photo[1])/2];
   const checkHeight=Math.max(11,southEdge-photo[1]+6);
@@ -60,7 +60,7 @@ function chooseCamera(mode,w){
     entrance:[floor.exit.x+floor.exit.w/2,floor.exit.y+4.3-entrancePan,20,22],
     gate:[gx+2.7,gy-5.8,16,14.4],passage:[gx+2.7,gy-2.85,16,14.5],line:[sx,sy,26,13],
     checkpoint:[...checkCenter,17,checkHeight],
-    wide:[sx,(photo[1]+sy)/2,32,23],release:[sx,141.2,26,15],hall:[hall.x+hall.w/2,hall.y+hall.h/2,hall.w+4,hall.h+4],follow:[Math.max(120.1,Math.min(134,third[0])),floor.forgeHall.carrierY-1.3,13.5,11],
+    wide:[sx,(photo[1]+sy)/2,32,23],release:[sx,floor.forgeHall.carrierY,26,15],hall:[hall.x+hall.w/2,hall.y+hall.h/2,hall.w+4,hall.h+4],follow:[Math.max(hall.x,Math.min(hall.x+hall.w,third[0])),floor.forgeHall.carrierY-1.3,13.5,11],
     yard:[yard.x+yard.w/2,Math.max(yard.y+6,(yard.y+workerY)/2),21,Math.max(16,workerY-yard.y+5)],securityObjects:[gx+3.6,gy-5.6,17.8,15.8],conveyorObjects:[sx+1.3,sy+3.3,27,13],
   }[mode];
   center=shot.slice(0,2);scale=Math.min(width/shot[2],height/shot[3]);
@@ -153,49 +153,13 @@ function drawStaffEntrance(close,lit){
   label([cx,y-2.86],'AI BRAIN FACTORY','#d9c497',Math.max(7,Math.min(10,scale*.52)));
 }
 function drawHall(overview){
-  const hall=floor.forgeHall;
-  const r=hall.crane.rect;
-  // Cast-iron bed, north operating apron and service side of the line.
-  const first=hall.installations.find(q=>q.id==='infeed').rect, end=hall.installations.find(q=>q.id==='transfer-table').rect;
-  box(first.x-.2,first.y-.2,end.x+end.w-first.x+.4,first.h+.4,'#362e29','#817464');
-  for(const road of hall.runs){
-    const {x,y,w,h}=road.rect;
-    box(x,y,w,h,road.id==='staff'?'#55574b':'#514b41','#827a60');
-    const across=w>h;
-    line(across?[[x+.3,y+h*.5],[x+w-.3,y+h*.5]]:[[x+w*.5,y+.3],[x+w*.5,y+h-.3]],'#ceba7a',1,[5,6]);
-  }
-  for(const q of hall.installations){
-    const {x,y,w,h}=q.rect;
-    box(x,y,w,h,'#364348','#a99b83');
-    if(q.id==='water-plant'){
-      for(const f of [.25,.75])ellipse([x+w*f,y+h/2],2.65,1.85,'#446367','#99b4ac');
-      line([[x+w*.25,y],[x+w*.25,y-1.5],[floor.stations[1].x,y-1.5],[floor.stations[1].x,first.y+first.h]],'#729998',2);
-    }else if(q.id==='drive-shop'||q.id==='jig-shop'){
-      box(x+1,y+1.1,w-2,h-2.2,'#504d43','#928779');
-      for(const bx of [x+1,x+w-3])box(bx,y+2,2,h-4,'#69635a','#c2ac7b');
-      box(x+w*.34,y+2.6,w*.32,h-5.2,q.id==='drive-shop'?'#232b2f':'#927756','#b89f7c');
-      for(let yy=y+3.2;yy<y+h-3;yy+=1.3)line([[x+w*.36,yy],[x+w*.64,yy]],'#736e63',1);
-      box(x+w*.35,y-.4,w*.30,.7,'#6c6654');
-    }else if(q.id==='receiving'||q.id==='empty-racks'){
-      for(let xx=x+.8;xx<x+w-1.5;xx+=3.5)for(let yy=y+.8;yy<y+h-1;yy+=3.3)
-        box(xx,yy,2.25,2,'#78674f','#bdaa8b');
-    }else{
-      for(let xx=x+.5;xx<x+w-.35;xx+=.75)line([[xx,y+.35],[xx,y+h-.35]],'#8c9992',1.4);
-    }
-  }
-  const spare=hall.reserve.rect;
-  box(spare.x,spare.y,spare.w,spare.h,'#5d544022','#8a806a');
-  for(const py of [r.y,r.y+r.h])line([[r.x,py],[r.x+r.w,py]],'#afad9f',1.5,[7,3]);
-  for(const col of hall.columns)box(col.x,col.y,col.w,col.h,'#929a98','#333c3c');
-  // The bridge is overhead, with an open lattice through which the line remains visible.
-  const bx=hall.crane.bridgeX;
-  for(const x of [bx-.6,bx+.6])line([[x,r.y],[x,r.y+r.h]],'#cbb27a',1.5);
-  for(let y=r.y;y<r.y+r.h;y+=2)line([[bx-.6,y],[bx+.6,y+1],[bx-.6,y+2]],'#ae9b71',1);
-  box(bx-.65,hall.carrierY,1.3,1.6,'#867653','#dcc591');
+  // The reconciled Forge is the compact conveyor hall; fixtures are drawn by equipment().
+  const hall=floor.zones.find(z=>z.id==='conveyor').rect;
+  box(hall.x,hall.y,hall.w,hall.h,'#362e29','#817464');
   if(overview){
-    for(const q of [...hall.installations,hall.reserve,...hall.runs.filter(r=>r.id==='transfer')]){
+    for(const q of floor.fixtures){
       const {x,y,w,h}=q.rect;
-      label([x+w/2,y+h/2],(q.name||q.label).toUpperCase(),'#fff1cb',Math.max(7,Math.min(11,scale*1.7)));
+      label([x+w/2,y+h/2],(q.name||q.id).toUpperCase(),'#fff1cb',Math.max(7,Math.min(11,scale*1.7)));
     }
   }
 }
@@ -276,31 +240,12 @@ function brains(w){
   }
 }
 function facing(id,pose,w,positions){
-  const leaving=score.departures.find(worker=>worker.id===id);
-  const towards=(other)=>Math.atan2(positions[other].p[1]-pose.p[1],positions[other].p[0]-pose.p[0]);
-  if(leaving && w>=leaving.brake && w<leaving.at){
-    if(id==='sam')return Math.atan2(floor.stations[0].y-pose.p[1],floor.stations[0].x-pose.p[0]);
-    if(id==='lou')return towards('ben');
-    const turn=Math.min(1,(w-leaving.brake)/.3);
-    return -Math.PI/2+(towards('STILETTO')+Math.PI/2)*turn;
-  }
-  if(pose.moving)return Math.atan2(pose.to[1]-pose.from[1],pose.to[0]-pose.from[0]);
-  if(w>=score.yard && id==='ed')return towards('max');
-  if(w>130&&w<140&&id==='STILETTO')return towards('LIMEN');
-  if(id==='LIMEN' && pose.from===floor.contact.fourthClerk){
-    return Math.atan2(floor.contact.photo[1]-pose.p[1],floor.contact.photo[0]-pose.p[0]);
-  }
-  if(id==='lou'&&w>=85&&w<=90)return towards('ben');
-  if(id==='sam'&&w<32)return towards('bob');
-  if(id==='ed'&&w>=26&&w<31)return Math.PI/2;
-  if(id==='bob'&&w<19.9)return towards('max');
-  if(id==='LIMEN' && w>=score.gate.hold.start && w<score.gate.hold.end){
-    return Math.atan2(score.gate.hinge[1]-pose.p[1],score.gate.hinge[0]-pose.p[0]);
-  }
-  if(id==='LIMEN' && w<score.gate.hold.start)return towards(w>=22?'bob':'max');
-  if(id==='LIMEN')return w>=39&&w<78?towards('sam'):-Math.PI/2;
-  if(id==='STILETTO')return w<score.gate.openings[0][1]?towards('LIMEN'):towards('bob');
-  if(w>=25&&w<37&&id==='bob')return towards('LIMEN');
+  // Use the engine body heading (the new Day One flow's actual facing).
+  const keys=score.tracks[id];
+  let k=keys[0];
+  for(const key of keys){ if(key.t<=w) k=key; else break; }
+  if(k.h && (k.h[0]||k.h[1])) return Math.atan2(k.h[1],k.h[0]);
+  if(pose.moving) return Math.atan2(pose.to[1]-pose.from[1],pose.to[0]-pose.from[0]);
   return Math.PI/2;
 }
 function drawCast(w,voices){

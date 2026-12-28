@@ -1,12 +1,9 @@
 import fs from 'node:fs';
-import {makeSequence} from '../../../docs/loopforge/game-design/day-one-sequence.mjs';
+import {makeFlowScore} from '../../../docs/loopforge/game-design/level-design-studio/day-one-flow-score.mjs';
 const read = path => fs.readFileSync(new URL(path,import.meta.url),'utf8');
 const floor = JSON.parse(read('../../../docs/loopforge/game-design/day-one-geometry.json'));
-const lines = [...read('../../../docs/loopforge/DAY_ONE_INTRO.md').matchAll(/^\*\*(\w+)\*\*\s+(.+)$/gm)].map(([,speaker,raw]) => {
-  const aside=raw.match(/^\*\((.*?)\)\*\s*/);
-  return {speaker,text:raw.slice(aside?.[0].length ?? 0),aside:aside?.[1] ?? ''};
-});
-const score = makeSequence(floor,lines);
+const engine = JSON.parse(read('../engine/content/days-one-score.json'));
+const score = makeFlowScore(floor,engine);
 const {start,end,duration,tracks,speech,beats,cues,cuts,gate}=score;
 const target=new URL('../lib/loopforge/intro/score.json',import.meta.url);
 const content=JSON.stringify({start,end,duration,tracks,speech,beats,cues,cuts,gate},(_,v)=>v===Infinity?1e6:v)+'\n';

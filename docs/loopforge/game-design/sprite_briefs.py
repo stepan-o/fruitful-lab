@@ -35,19 +35,17 @@ def build_sprite_briefs(out):
     common=data['commonClips']
     # Execute the same canonical score used by the rehearsal; do not retype coordinates.
     code='''import fs from 'node:fs';
-import {makeSequence} from './day-one-sequence.mjs';
+import {makeFlowScore} from './level-design-studio/day-one-flow-score.mjs';
 import {makeBuildMarkers} from './day-one-build-markers.mjs';
 const floor=JSON.parse(fs.readFileSync('./day-one-geometry.json','utf8'));
-const text=fs.readFileSync('../DAY_ONE_INTRO.md','utf8');
-const dialogue=[...text.matchAll(/^\\*\\*(\\w+)\\*\\*\\s+(.+)$/gm)].map(m=>({speaker:m[1],text:m[2]}));
-const score=makeSequence(floor,dialogue);
-console.log(JSON.stringify({floor,markers:makeBuildMarkers(floor,score),actors:Object.keys(score.cast),duration:score.duration,exitPace:score.exitPace,supervisorWalkSpeed:score.supervisorWalkSpeed,dialogueCount:dialogue.length}));'''
+const engine=JSON.parse(fs.readFileSync('../../../apps/lab/engine/content/days-one-score.json','utf8'));
+const score=makeFlowScore(floor,engine);
+console.log(JSON.stringify({floor,markers:makeBuildMarkers(floor,score),actors:Object.keys(score.cast),duration:score.duration,exitPace:score.exitPace,supervisorWalkSpeed:score.supervisorWalkSpeed,dialogueCount:score.speech.length}));'''
     measured=json.loads(subprocess.check_output(['node','--input-type=module','-e',code],cwd=ROOT,text=True))
     mapping={
       'S1':'sec-rails','S2':'sec-rails','S3':'sec-desks','S4':'sec-drain','S5':'sec-desks','S6':'sec-boom',
       'S7':'env-wayfinding','S8':'env-wayfinding','S9':'fx-blade','S10':'prop-credential','S11':'env-floor-kit',
-      'C1':'mach-intake','C2':'mach-wash','C3':'mach-belt','C4':'mach-forge','C5':'mach-output',
-      'H1':'hall-stillages','H2':'hall-accumulator','H3':'hall-transfer','H4':'hall-drive-shop','H5':'hall-tooling','H6':'hall-water','H7':'hall-return','H8':'hall-crane','H9':'env-floor-kit',
+      'C1':'mach-intake','C2':'sec-desks','C3':'sec-desks','C4':'mach-output','C5':'env-floor-kit','C6':'mach-wash','C7':'hall-transfer','C8':'mach-belt','C9':'mach-forge','C10':'mach-output',
       'E1':'env-yard-entrance','E2':'env-yard-entrance'}
     assert set(mapping)=={m['id'] for m in measured['markers']}
     assert set(mapping.values())<=ids
@@ -55,7 +53,7 @@ console.log(JSON.stringify({floor,markers:makeBuildMarkers(floor,score),actors:O
         'coordinates':{'unit':'metres','x':'east','y':'south','sourcePixelsPerMetre':64},
         'actors':[{'entityId':c,'assetId':'char-'+c.lower()} for c in measured['actors']],
         'buildMarkers':[{**m,'assetId':mapping[m['id']]} for m in measured['markers']],
-        'fixtures':[{**f,'assetId':{'register':'sec-desks','checks':'sec-desks','grate':'sec-drain','west-rail':'sec-rails','east-rail':'sec-rails','intake':'mach-intake','wash':'mach-wash','belt':'mach-belt','forge':'mach-forge','output':'mach-output'}[f['id']]} for f in measured['floor']['fixtures']],
+        'fixtures':[{**f,'assetId':{'register':'sec-desks','checks':'sec-desks','grate':'sec-drain','west-rail':'sec-rails','east-rail':'sec-rails','intake':'mach-intake','prepA':'sec-desks','prepB':'sec-desks','ready':'mach-output','discard':'env-floor-kit','wash':'mach-wash','bridge':'hall-transfer','drive':'mach-belt','press':'mach-forge','rack':'mach-output'}[f['id']]} for f in measured['floor']['fixtures']],
         'portals':[{**p,'assetId':'env-wall-portal-kit'} for p in measured['floor']['portals']],
         'floor':measured['floor'],
         'regression':{k:measured[k] for k in ['duration','exitPace','supervisorWalkSpeed','dialogueCount']}}

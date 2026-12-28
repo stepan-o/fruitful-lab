@@ -1,6 +1,6 @@
 import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 
-export const ORIGIN = [74.75, 138.25];
+export const ORIGIN = [18.6875, 44.4375];
 export const WALK = 1.55;
 export const CARRY = 1.25;
 export const BELT = 0.92;

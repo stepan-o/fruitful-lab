@@ -19,7 +19,7 @@ export function editTick(seconds:number) {
 }
 type Rect={x:number;y:number;w:number;h:number};
 const rectBounds=(r:Rect)=>({minX:r.x*1000,maxX:(r.x+r.w)*1000,minY:r.y*1000,maxY:(r.y+r.h)*1000});
-const obstacles=[...geom.fixtures.filter(f=>f.kind!=='drain').map(f=>f.rect),...geom.walls,...geom.forgeHall.installations.map(f=>f.rect),...geom.forgeHall.columns,...geom.portals.filter(p=>p.initialAccess==='locked'||p.kind==='freight').map(p=>p.rect),...['L2','L3','D1','D2','D3'].flatMap(id=>geom.roomObjects[id as keyof typeof geom.roomObjects])].map(rectBounds);
+const obstacles=[...geom.fixtures.filter(f=>f.kind!=='drain').map(f=>f.rect),...geom.walls,...(geom.forgeHall.installations as typeof geom.fixtures).map(f=>f.rect),...geom.forgeHall.columns,...geom.portals.filter(p=>p.initialAccess==='locked'||p.kind==='freight').map(p=>p.rect),...['L2','L3','D1','D2','D3'].flatMap(id=>geom.roomObjects[id as keyof typeof geom.roomObjects])].map(rectBounds);
 export function roomAt(p:Point):EncounterZone {
   const x=p[0]/1000,y=p[1]/1000;
   for(const zone of geom.zones){

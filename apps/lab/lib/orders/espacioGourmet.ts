@@ -8,6 +8,7 @@ export type EspacioGourmetOrderDetails = {
     address: string;
     paymentMethod: EspacioGourmetPaymentMethod;
     deliveryDetails?: string;
+    folio: string;
 };
 
 export type DeliveryDateOption = {
@@ -58,6 +59,27 @@ export function formatMxCurrency(amount: number): string {
 
 export function getPaymentLabel(method: EspacioGourmetPaymentMethod): string {
     return method === "Tarjeta" ? "Tarjeta con terminal en la entrega" : method;
+}
+
+const FOLIO_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+export function createOrderFolio(): string {
+    const bytes = new Uint8Array(6);
+
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+        crypto.getRandomValues(bytes);
+    } else {
+        for (let index = 0; index < bytes.length; index += 1) {
+            bytes[index] = Math.floor(Math.random() * 256);
+        }
+    }
+
+    let code = "";
+    for (const byte of bytes) {
+        code += FOLIO_ALPHABET[byte % FOLIO_ALPHABET.length];
+    }
+
+    return `EG-${code}`;
 }
 
 export function getEspacioGourmetOrderTotal(quantityKilos: number): number {
@@ -167,6 +189,7 @@ export function buildEspacioGourmetWhatsAppMessage(order: EspacioGourmetOrderDet
         "",
         "Entiendo que los pedidos se hacen con un dia de anticipacion.",
         "Entrega incluida en todo Cancun.",
+        `Folio: ${order.folio}`,
     ]
         .filter(Boolean)
         .join("\n");

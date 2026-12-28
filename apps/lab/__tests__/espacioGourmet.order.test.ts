@@ -1,6 +1,7 @@
 import {
     buildEspacioGourmetWhatsAppMessage,
     buildEspacioGourmetWhatsAppUrl,
+    createOrderFolio,
     formatMxCurrency,
     getEspacioGourmetOrderTotal,
     getNextDeliveryDateOptions,
@@ -38,6 +39,12 @@ describe("Espacio Gourmet order helpers", () => {
         expect(isAllowedDeliveryWindow("17:00-19:00")).toBe(true);
     });
 
+    it("creates folios in the unambiguous Crockford base32 shape", () => {
+        for (let index = 0; index < 50; index += 1) {
+            expect(createOrderFolio()).toMatch(/^EG-[0-9A-HJ-KM-NP-TV-Z]{6}$/);
+        }
+    });
+
     it("labels card payment with the terminal note", () => {
         const message = buildEspacioGourmetWhatsAppMessage({
             customerName: "Ana Perez",
@@ -46,6 +53,7 @@ describe("Espacio Gourmet order helpers", () => {
             deliveryWindow: "09:00-11:00",
             address: "Av. Tulum 123, Cancun",
             paymentMethod: "Tarjeta",
+            folio: "EG-4K7M2Q",
         });
 
         expect(message).toContain("Pago: Tarjeta con terminal en la entrega");
@@ -60,6 +68,7 @@ describe("Espacio Gourmet order helpers", () => {
             address: "Av. Tulum 123, Cancun",
             paymentMethod: "Transferencia" as const,
             deliveryDetails: "Casa blanca, llamar al llegar",
+            folio: "EG-4K7M2Q",
         };
 
         const message = buildEspacioGourmetWhatsAppMessage(order);
@@ -72,6 +81,7 @@ describe("Espacio Gourmet order helpers", () => {
         expect(message).toContain("Entrega: Martes 11 de agosto, ventana 11:00 a 1:00 pm");
         expect(message).toContain("Pago: Transferencia");
         expect(message).toContain("Detalles para el repartidor: Casa blanca, llamar al llegar");
+        expect(message).toContain("Folio: EG-4K7M2Q");
         expect(url).toContain("https://wa.me/529832531713?text=");
         expect(decodeURIComponent(url)).toContain("Direccion: Av. Tulum 123, Cancun");
     });

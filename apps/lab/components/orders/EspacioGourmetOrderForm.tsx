@@ -43,7 +43,7 @@ type OrderDraft = {
 const HOW_IT_WORKS_STEPS = [
     "Llenas el pedido en un minuto",
     "WhatsApp se abre con tu mensaje listo",
-    "Rafael te confirma por WhatsApp",
+    "Te confirmamos por WhatsApp",
 ];
 
 function fieldClass(hasError: boolean): string {
@@ -281,7 +281,7 @@ export default function EspacioGourmetOrderForm({ initialDeliveryDates }: Espaci
         <main className="box-border min-h-screen overflow-x-hidden bg-[#fff7ec] text-[#25180f]">
             <section className="mx-auto box-border w-full max-w-xl px-4 py-4 sm:px-6 sm:py-8">
                 <div className="rounded-lg border border-[#ead7c6] bg-[#fff1df] p-4">
-                    <p className="text-sm font-black text-[#a93d11]">Así de fácil, tarda un minuto:</p>
+                    <p className="text-sm font-black text-[#a93d11]">Fácil: tu pedido listo en un minuto.</p>
                     <ol className="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Cómo funciona el pedido">
                         {HOW_IT_WORKS_STEPS.map((step, index) => (
                             <li

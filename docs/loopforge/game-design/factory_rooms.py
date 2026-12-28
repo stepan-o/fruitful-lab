@@ -27,13 +27,37 @@ LOCAL = {'entrance':'floor-entrance.b642f399e3fb.webp','security':'floor-securit
 def render_proposal(root, out, intro_html):
     rooms = json.loads((root/'factory-room-objects.json').read_text())
     floor = json.loads((root/'day-one-geometry.json').read_text())
-    scale = floor['plate']['unitsPerMetre']
-    x0, y0 = floor['plate']['worldOrigin']
+    # Fit the canonical geometry to the fixed 960x680 plan viewBox; labels derive from zone positions.
+    VBW, VBH, MARGIN = 960, 680, 28
+    pts = [p for z in floor['zones'] for p in z['polygon']]
+    gx0, gy0 = min(p[0] for p in pts), min(p[1] for p in pts)
+    gx1, gy1 = max(p[0] for p in pts), max(p[1] for p in pts)
+    scale = min((VBW-2*MARGIN)/(gx1-gx0), (VBH-2*MARGIN)/(gy1-gy0))
+    offX = (VBW-(gx1-gx0)*scale)/2
+    offY = (VBH-(gy1-gy0)*scale)/2
+    x0, y0 = gx0, gy0
     def box(r):
-        return [(r['x']-x0)*scale, (r['y']-y0)*scale, r['w']*scale, r['h']*scale]
+        return [(r['x']-gx0)*scale+offX, (r['y']-gy0)*scale+offY, r['w']*scale, r['h']*scale]
+    def pt(x, y):
+        return [(x-gx0)*scale+offX, (y-gy0)*scale+offY]
+    zbounds = {}
+    for z in floor['zones']:
+        zbounds[z['id']] = (min(p[0] for p in z['polygon']), min(p[1] for p in z['polygon']),
+                            max(p[0] for p in z['polygon']), max(p[1] for p in z['polygon']))
+    def room_view(key):
+        zid = {'forge':'conveyor','logistics':'shipping'}.get(key, key)
+        if zid in zbounds:
+            zx0, zy0, zx1, zy1 = zbounds[zid]
+        elif floor.get('galleries'):
+            g = floor['galleries'][0]; zx0, zy0, zx1, zy1 = g['x'], g['y'], g['x']+g['w'], g['y']+g['h']
+        else:
+            return tuple(room['view'])
+        px0, py0 = pt(zx0, zy0); px1, py1 = pt(zx1, zy1)
+        pad = 14
+        return (px0-pad, py0-pad, (px1-px0)+2*pad, (py1-py0)+2*pad)
     plate = (root.parent/'maps/factory-floor-plan.svg').read_text()
     shell = plate.split('<g id="shell">', 1)[1].split('</g>', 1)[0]
-    shell = f'<g id="shell" transform="scale({scale}) translate({-x0} {-y0})">{shell}</g>'
+    shell = f'<g id="shell" transform="translate({offX:g} {offY:g}) scale({scale:g}) translate({-gx0:g} {-gy0:g})">{shell}</g>'
     generated = out.parents[1]/'lib/assets/generated'
     media = {'board': json.loads((root/'art.json').read_text())}
     for pack in ('focused', 'supervisors'):
@@ -74,11 +98,10 @@ def render_proposal(root, out, intro_html):
             rows.append(f'<li id="asset-{mark}" tabindex="-1"><strong>{mark} · {label}</strong> '
                         f'<span class="size">{width/scale:g} × {depth/scale:g} m · {obj["height"]:g} m high</span>'
                         f'<p>{escape(obj["brief"])}</p></li>')
-        sx, sy = floor['standing'][key]
-        sx, sy = (sx-x0)*scale, (sy-y0)*scale
+        sx, sy = pt(*floor['standing'][key])
         shapes = ''.join(objects)
         plan.append(f'<g data-room-pins="{key}">{shapes}{"".join(pins)}</g>')
-        vx, vy, vw, vh = room['view']
+        vx, vy, vw, vh = room_view(key)
         # Use the same architecture and symbols for the detail. Crop the very long pipe band
         # by leaving its natural aspect ratio; the whole band also appears on the main plan.
         detail = (f'<svg class="room-inset" viewBox="{vx} {vy} {vw} {vh}" role="img" aria-label="{name} object positions">'
@@ -96,11 +119,33 @@ def render_proposal(root, out, intro_html):
     for key, routes in floor['reviewPaths'].items():
         paths = []
         for actor, points in routes.items():
-            coords = ' '.join(f'{(x-x0)*scale:g},{(y-y0)*scale:g}' for x, y in points)
+            coords = ' '.join(f'{px:g},{py:g}' for x, y in points for px, py in [pt(x, y)])
             style = 'stroke="#e9c4df" stroke-dasharray="7 5"' if actor=='supervisor' else 'stroke="#9ce1d9"'
             paths.append(f'<polyline points="{coords}" fill="none" {style} marker-end="url(#arrow)"/>')
         page = page.replace(f'<!--ROUTE_{key.upper()}-->', ''.join(paths))
+    sub = {'weaving':'Ribbon looms','brewery':'Vat floor','cortex':'Brain 2.0 prototype',
+           'forge':'Intake → Prep → Wash → Press','theatre':'Projection stage','logistics':'Receiving and allocation',
+           'lobby':'South yard entrance','dispatch':'Assignment board'}
+    labels = [f'<text x="{MARGIN-12:g}" y="{MARGIN-8:g}" class="micro">N ↑</text>']
+    zbounds = {}
+    for z in floor['zones']:
+        zx0 = min(p[0] for p in z['polygon']); zy0 = min(p[1] for p in z['polygon'])
+        zx1 = max(p[0] for p in z['polygon']); zy1 = max(p[1] for p in z['polygon'])
+        zbounds[z['id']] = (zx0, zy0, zx1, zy1)
+        lx, ly = pt(zx0, zy0)
+        labels.append(f'<text x="{lx+8:g}" y="{ly+24:g}">{escape(z.get("short", z["id"]))}</text>')
+        if z['id'] in sub:
+            labels.append(f'<text x="{lx+8:g}" y="{ly+42:g}" class="micro">{escape(sub[z["id"]])}</text>')
+    if 'theatre' in zbounds:
+        tx0, ty0, tx1, ty1 = zbounds['theatre']
+        cx, cy = pt((tx0+tx1)/2, ty0)
+        labels.append(f'<text x="{cx:g}" y="{cy-10:g}" class="micro" text-anchor="middle">Cleared staff concourse</text>')
+    if 'pipes' in zbounds or floor.get('galleries'):
+        gal = floor['galleries'][0]
+        gx, gy = pt(gal['x']+gal['w']/2, gal['y']+gal['h'])
+        labels.append(f'<text x="{gx:g}" y="{gy+16:g}" class="tiny" text-anchor="middle">Pipe gallery ↓</text>')
     for tag, value in [('<!--APPROVED_SHELL-->', shell), ('<!--APPROVED_INTRO-->', intro_html), ('<!--OBJECT_MARKS-->', ''.join(plan)),
+                       ('<!--PLAN_LABELS-->', ''.join(labels)),
                        ('<!--ROOM_OPTIONS-->', ''.join(options)), ('<!--ROOM_SHEETS-->', ''.join(details))]:
         page = page.replace(tag, value)
     (out/'factory-layout-proposal.html').write_text(page)

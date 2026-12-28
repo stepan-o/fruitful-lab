@@ -1,4 +1,4 @@
-import {box, dot, line, svgGround, text} from './drawing.mjs';
+import {box, dot, line, svgCanonicalGround, svgGround, text} from './drawing.mjs';
 import {COMPACT, measureLayout, stageDayOne} from './intercom-layout.mjs';
 import {derive, plus, rect} from './model.mjs';
 import {checkpoints, DayOneShift, medium} from './day-one-shift.mjs';
@@ -22,7 +22,7 @@ const actions = {
   medium: ['medium','Set the belt speed to Medium.'],
 };
 
-export function shiftController({source,factory,baseline}) {
+export function shiftController({source,factory,baseline,geometry}) {
   const floor = derive(baseline,{truckRun:true});
   const layout = measureLayout(source,COMPACT,baseline,baseline,factory,floor);
   const score = stageDayOne(source,layout,baseline);
@@ -31,8 +31,13 @@ export function shiftController({source,factory,baseline}) {
   const answer = $('answer');
   const layer = document.createElementNS('http://www.w3.org/2000/svg','g');
   const background = document.createElementNS(layer.namespaceURI,'g');
-  const world = {x:-28,y:-20,w:75,h:55};
-  background.innerHTML = svgGround(baseline,floor,world,{play:true,showRoutes:false,truckTrial:true});
+  // One canonical ground for both surfaces: the derived render geometry the overhead rehearsal draws,
+  // translated into the shift's study frame. Conveyor linework/fixtures stay on top via bare svgGround.
+  const cz = geometry.zones.find(z=>z.id==='conveyor').rect;
+  const origin = [cz.x,cz.y];
+  const world = {x:-28,y:-32,w:75,h:70};
+  background.innerHTML = box(world,'ground') + svgCanonicalGround(geometry,origin,world) +
+    svgGround(baseline,floor,world,{play:true,showRoutes:false,truckTrial:true,bare:true});
   const desk = score.desk;
   background.innerHTML += box(desk.surface,'shift-desk','rx=".09"')+
     box(rect(plus(desk.card,0,.8),.42,.32),'shift-ledger','rx=".02"');

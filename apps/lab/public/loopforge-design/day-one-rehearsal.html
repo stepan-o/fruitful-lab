@@ -639,19 +639,9 @@ export function makeFlowScore(floor, engine) {
   const marks = engine.marks;
   const bell = marks.bell/HZ, yard = marks['yard-cut']/HZ, call = marks['first-call']/HZ;
   const dismissal = marks.dismissal/HZ, exit = marks.exit/HZ;
-  // clocks map world tick -> edited viewing tick; invert for scrubbing.
-  const clocks = engine.clocks.map(([wt, et]) => [et/HZ, wt/HZ]);
-  const duration = clocks[clocks.length-1][0];
-  const worldTime = e => {
-    if (e <= clocks[0][0]) return clocks[0][1];
-    for (let i=1;i<clocks.length;i++) {
-      if (e <= clocks[i][0]) {
-        const [e0,w0]=clocks[i-1],[e1,w1]=clocks[i];
-        return w0 + (w1-w0)*(e-e0)/Math.max(1e-6,(e1-e0));
-      }
-    }
-    return clocks[clocks.length-1][1];
-  };
+  // Play on the same world clock as the live shift (1x), so both surfaces share one flow.
+  const duration = exit;
+  const worldTime = e => e;
   const gate = {hinge: floor.gate.hinge, length: floor.gate.length,
     hold: {start: marks['id-check']/HZ, end: marks['stiletto-pass']/HZ},
     openings: [[marks['id-check']/HZ, marks['id-check']/HZ+1, marks['stiletto-pass']/HZ, marks['stiletto-pass']/HZ+1]]};

@@ -127,6 +127,12 @@ a { color: var(--mint); }
 .ground { fill: #17252a; }
 .forge-floor { fill: #263538; }
 .room-floor { fill: #20302f; }
+/* Canonical ground pieces shared with the overhead rehearsal (same palette as its canvas renderer). */
+.gallery-floor { fill: #465548; }
+.reserve-floor { fill: #7a9e7f0b; stroke: #71857266; stroke-dasharray: 3 4; }
+.room-object { fill: #59675c; stroke: #829381; stroke-width: .12; }
+.portal-locked { fill: #c3a67a; }
+.portal-open { fill: #727766; }
 .service-floor { fill: #88774832; }
 .aisle-edge, .rack-face { stroke: #f4d18a; stroke-width: .10; fill: none; }
 .aisle-edge { stroke-dasharray: .6 .6; }

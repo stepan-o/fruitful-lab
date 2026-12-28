@@ -843,17 +843,18 @@ async function launch() {
         if (!result.ok) throw Error('Could not load the approved intercom plates.');
         return result.json();
       };
-      intercomLoad = Promise.all([import('./intercom-view.mjs'),get('./intercoms.json'),get('./approved-factory.json')]);
+      intercomLoad = Promise.all([import('./intercom-view.mjs'),get('./intercoms.json'),
+        get('./approved-factory.json'),get('./day-one-geometry.json')]);
     }
     try {
-      const [{intercomController},source,factory] = await intercomLoad;
+      const [{intercomController},source,factory,geometry] = await intercomLoad;
       if (mode!==next) return;
       if (mode==='day-one-shift') {
         intercoms?.show(mode);
         shiftLoad ??= import('./day-one-shift-view.mjs');
         const {shiftController} = await shiftLoad;
         if (mode!==next) return;
-        shift ??= shiftController({source,factory,baseline});
+        shift ??= shiftController({source,factory,baseline,geometry});
         shift.show(true);
         return;
       }

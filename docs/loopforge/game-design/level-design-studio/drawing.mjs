@@ -210,7 +210,8 @@ function poweredArt(belt) {
 }
 
 export function svgGround(plan, data, view, {play = false, selected = '', route = [], campus = false,
-  showRoutes = true, pixelsPerMetre = 10, activeActor = '', truckTrial = false, fixtureLayer = false} = {}) {
+  showRoutes = true, pixelsPerMetre = 10, activeActor = '', truckTrial = false, fixtureLayer = false,
+  bare = false} = {}) {
   const {x, y, w, h} = view;
   const grid = play ? 1 : campus ? 5 : 2;
   const bounds = {x, y, w, h};
@@ -330,10 +331,42 @@ export function svgGround(plan, data, view, {play = false, selected = '', route 
     action('objects.logisticsReceive',robot('ben',plus([data.obj.logisticsReceive.x,data.obj.logisticsReceive.y],.3,-1.28),{label:w<58})) : '';
   const supervisors = !play && !campus && !fixtureLayer ? action('objects.supervisor',robot('STILETTO',
     [data.obj.supervisor.x,data.obj.supervisor.y],{label:!schematic})) : '';
-  return defs + box(bounds,'ground') + roomFloors + aisle + gridBox + wallwork + ports +
-    linework + visibleRoutes + fixtures + symbols + panels + crew + supervisors + handRoute + workingMarks + faces + workNames +
-    (play ? '' : roomNames + names + landmarks + southDoorLabel);
+  return defs + (bare ? '' : box(bounds,'ground') + roomFloors + aisle) + gridBox +
+    (bare ? '' : wallwork + ports) +
+    linework + visibleRoutes + fixtures + symbols + panels +
+    (bare ? '' : crew + supervisors + handRoute + workingMarks + faces + workNames) +
+    (play || bare ? '' : roomNames + names + landmarks + southDoorLabel);
 
+}
+
+// Shared canonical ground: the same zones / walls / portals / galleries / room objects the overhead
+// rehearsal draws, in SVG, translated into the caller's frame by `origin`. Both surfaces read one
+// derived geometry so the room layout can never drift between them.
+export function svgCanonicalGround(geom, origin, view, {pixelsPerMetre = 10} = {}) {
+  const [ox,oy] = origin;
+  const P = p => [p[0]-ox,p[1]-oy];
+  const R = r => ({x:r.x-ox,y:r.y-oy,w:r.w,h:r.h});
+  const viewScale = 12/(1.35*pixelsPerMetre);
+  const label = (p,copy,align='start') => translate(P(p),
+    group(text([0,0],copy,'label',align),`transform="scale(${viewScale})"`));
+  const zoneFill = {security:'#273d3e',conveyor:'#413a31',lobby:'#36403a'};
+  const floors = geom.zones.map(z => {
+    const pts = z.polygon.map(P);
+    const d = pts.map((p,i)=>(i?'L':'M')+coord(p)).join(' ')+'Z';
+    const fill = zoneFill[z.id] || '#293633';
+    return `<path class="room-floor" d="${d}" style="fill:${fill}"/>`;
+  }).join('');
+  const names = geom.zones.map(z => {
+    const r = z.rect;
+    return label([r.x+1.2,r.y+2.2],(rooms[z.id]||z.short||z.id).toUpperCase());
+  }).join('');
+  const galleries = geom.galleries.map(r => box(R(r),'gallery-floor')).join('');
+  const reserves = (geom.reserves||[]).map(q => box(R(q.rect),'reserve-floor')).join('');
+  const objects = ['L2','L3','D1','D2','D3'].flatMap(id => (geom.roomObjects[id]||[])
+    .map(r => box(R(r),'room-object'))).join('');
+  const walls = geom.walls.map(r => line(P([r.x,r.y]),P([r.x+r.w,r.y+r.h]),'wall')).join('');
+  const portals = geom.portals.map(p => box(R(p.rect),p.initialAccess==='locked' ? 'portal-locked' : 'portal-open')).join('');
+  return floors + galleries + reserves + objects + walls + portals + names;
 }
 
 function liveLine(data, show, t, view) {

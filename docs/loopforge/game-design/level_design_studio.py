@@ -70,6 +70,8 @@ def publish_studio(out):
     shutil.copyfile(ROOT.parent / "maps/factory-floor-plan.svg", destination / "approved-factory.svg")
     canonical = ROOT.parents[2] / "apps/lab/lib/loopforge/spatial/approved-factory.json"
     shutil.copyfile(canonical, destination / "approved-factory.json")
+    # The derived render geometry is the single ground source shared by the shift and the rehearsal.
+    shutil.copyfile(ROOT / "day-one-geometry.json", destination / "day-one-geometry.json")
 
 
 def main():

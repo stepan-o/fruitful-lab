@@ -37,6 +37,7 @@ export const SHARED_EDGES = [
 export const rooms = {
   forge: 'Lattice Forge', lobby: 'Lobby', dispatch: 'Dispatch', security: 'Security',
   theatre: 'Burn-in Theatre', logistics: 'Logistics',
+  weaving: 'Weaving Gallery', brewery: 'Substrate Brewery', cortex: 'Cortex Assembly',
 };
 export const doors = {
   staffEntrance: ['Yard staff entrance', 'lobby', 'south'],

@@ -31,7 +31,6 @@ jobs:
         run: |
           cargo fmt --check
           cargo test --locked --release
-          cargo build --locked --release --bin loopforge
           bash build.sh
           git diff --exit-code -- ../public/loopforge-engine/kernel.wasm
           node parity.cjs

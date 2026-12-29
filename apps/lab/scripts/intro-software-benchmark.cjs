@@ -10,7 +10,8 @@ require.extensions['.ts']=(mod,name)=>mod._compile(ts.transpileModule(fs.readFil
 const {createCanvas,loadImage}=require(process.argv[3]??'@napi-rs/canvas');
 const {paint}=require('../components/loopforge/intro/paint.ts');
 const {Timing}=require('../components/loopforge/intro/metrics.ts');
-const {envelope,schema,subscription,reconstruct}=require('../lib/loopforge/intro/protocol.ts');
+const {envelope,subscription}=require('../lib/loopforge/engine/kvp.ts');
+const {schema,reconstruct}=require('../lib/loopforge/intro/protocol.ts');
 const crypto=require('node:crypto');
 const app=path.resolve(__dirname,'..'),workerPath=path.resolve(process.argv[2]),start=performance.now();
 const art=require('../public/loopforge-intro/sprites.json'),bank={art,images:{}};

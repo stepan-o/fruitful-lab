@@ -2,7 +2,8 @@ import {tutorialOrders} from './playable-score';
 import {Intro} from './simulation';
 import {editTick,lastTick,score,worldAt} from './floor';
 import {projectIntro} from './projection';
-import {channels,digest,engine,envelope,operations,renderSpec,schema,validEnvelope,type Envelope,type Frame} from './protocol';
+import {channels,digest,envelope,validEnvelope,type Envelope} from '../engine/kvp';
+import {engine,operations,renderSpec,schema,type Frame} from './protocol';
 export type HostMessage=Envelope|{local:'overlay';seconds:number;beat:string;finished:boolean;playing:boolean;costs:number[];order:number|null;confirmed:number}|{local:'trace';rows:Intro['trace']};
 export class Session {
   deliberationMs=0;

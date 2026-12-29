@@ -1,5 +1,5 @@
 import {departure} from './shift-handoff';
-import {envelope} from './protocol';
+import {envelope} from '../engine/kvp';
 import {score} from './floor';
 import {Session} from './session';
 const port=self as unknown as {postMessage:(m:unknown)=>void;onmessage:((e:MessageEvent)=>void)|null};

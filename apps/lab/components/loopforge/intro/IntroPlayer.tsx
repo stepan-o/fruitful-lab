@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {engine,envelope,reconstruct,schema,subscription,validEnvelope,type Frame} from '../../../lib/loopforge/intro/protocol';
+import {envelope,subscription,validEnvelope} from '../../../lib/loopforge/engine/kvp';
+import {engine,reconstruct,schema,type Frame} from '../../../lib/loopforge/intro/protocol';
 import {paint,type Bank,type Camera,type Skin} from './paint';
 import {loadIntroArt} from './sprite-bank';
 import {tutorialOrders} from '../../../lib/loopforge/intro/playable-score';

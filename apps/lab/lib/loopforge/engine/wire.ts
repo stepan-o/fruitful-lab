@@ -1,21 +1,15 @@
 import { decode } from "./validate";
-import { canonical, validEnvelope, type Envelope } from "../intro/protocol";
+import { canonical, subscription, validEnvelope, type Envelope } from "./kvp";
 
 export const schema = "loopforge_campaign_1";
-export const subscription = {
-  stream: "LIVE",
-  channels: ["WORLD", "AGENTS", "ITEMS", "EVENTS"],
-  diff_policy: "DIFF_ONLY",
-  snapshot_policy: "ON_JOIN",
-  compression: "NONE",
-};
+export { subscription };
 export type State = {
   world: PublicWorld;
   agents: Actor[];
   items: Item[];
   events: Speech[];
 };
-import type { Actor as IntroActor, Item, Utterance } from "../intro/protocol";
+import type { Actor as IntroActor, Item, Utterance } from "./kvp";
 import type { Floor } from "../shifts/playthrough";
 export type Actor = IntroActor & {
   duty: string;

@@ -1,6 +1,7 @@
 import {Intro} from './simulation';
 import {geom,score,tickAt} from './floor';
-import {order,type Item,type State,type Utterance} from './protocol';
+import {order,type Item,type Utterance} from '../engine/kvp';
+import type {State} from './protocol';
 export function projectIntro(sim:Intro):State{
   const w=sim.world,t=w.tick;
   const agents=Object.values(w.agents).sort((a,b)=>order(a.id,b.id)).map(a=>{

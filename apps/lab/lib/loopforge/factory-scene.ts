@@ -1,4 +1,4 @@
-import type { Utterance } from "./intro/protocol";
+import type { Utterance } from "./engine/kvp";
 import floor from './intro/geometry.json';
 import {drawQueueRail,drawRoomMaterial} from './room-material';
 

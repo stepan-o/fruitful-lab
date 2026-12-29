@@ -4,7 +4,7 @@
 export const FLOOR_VERSION = "reconciled-factory/day-one-5";
 export const FLOOR_SCALE = 8;
 export const FLOOR_SIZE = { width: 400, height: 390 } as const;
-export const FIRST_FLOOR_HEIGHT = 4.821;
+export const FIRST_FLOOR_HEIGHT = 15;
 export const WORKER_HEIGHT = 1.9;
 export type ManagedRoomId = "conveyor" | "security" | "theatre" | "weaving" | "brewery" | "cortex";
 export type ZoneId = ManagedRoomId | "lobby" | "dispatch" | "shipping";
@@ -12,6 +12,7 @@ export type Tile = Readonly<{ x: number; y: number }>;
 export type Rect = Readonly<{ x: number; y: number; w: number; h: number }>;
 export type FloorZone = Readonly<{ id: ZoneId; name: string; short: string; number: string; kind: "managed" | "support"; rect: Rect }>;
 export const ZONES: readonly FloorZone[] = [{"id":"conveyor","name":"Synaptic Lattice Forge","short":"Lattice Forge","number":"02","kind":"managed","rect":{"x":120,"y":246,"w":160,"h":144}},{"id":"lobby","name":"Lobby","short":"Lobby","number":"L","kind":"support","rect":{"x":0,"y":158,"w":120,"h":88}},{"id":"dispatch","name":"Dispatch","short":"Dispatch","number":"D","kind":"support","rect":{"x":120,"y":158,"w":48,"h":88}},{"id":"security","name":"Security","short":"Security","number":"01","kind":"managed","rect":{"x":168,"y":158,"w":112,"h":88}},{"id":"theatre","name":"Burn-in Theatre","short":"Burn-in Theatre","number":"03","kind":"managed","rect":{"x":280,"y":190,"w":120,"h":126}},{"id":"shipping","name":"Logistics","short":"Logistics","number":"S","kind":"support","rect":{"x":280,"y":316,"w":120,"h":74}},{"id":"weaving","name":"Synapse Weaving Gallery","short":"Weaving Gallery","number":"05","kind":"managed","rect":{"x":0,"y":22,"w":133,"h":104}},{"id":"brewery","name":"Cognitive Substrate Brewery","short":"Substrate Brewery","number":"04","kind":"managed","rect":{"x":133,"y":22,"w":133,"h":104}},{"id":"cortex","name":"Cortex Assembly","short":"Cortex Assembly","number":"06","kind":"managed","rect":{"x":267,"y":22,"w":133,"h":104}}];
+export const GALLERIES: readonly Rect[] = [{"x":0,"y":126,"w":400,"h":32},{"x":0,"y":0,"w":400,"h":22}];
 export const MANAGED_ROOMS = [...ZONES.filter(z => z.kind === "managed")].sort((a, b) => a.number.localeCompare(b.number));
 export const INITIAL_UNLOCKED: readonly ManagedRoomId[] = ["security", "conveyor"];
 export function zone(id: ZoneId): FloorZone { return ZONES.find(z => z.id === id)!; }
@@ -19,11 +20,13 @@ export function contains(r: Rect, t: Tile): boolean { return t.x >= r.x && t.x <
 export function zoneAt(t: Tile): FloorZone | undefined { return ZONES.find(z => contains(z.rect, t)); }
 export function accessible(id: ZoneId, unlocked: readonly ManagedRoomId[]): boolean { return zone(id).kind === "support" || unlocked.includes(id as ManagedRoomId); }
 export type Portal = Readonly<{ id: string; a: ZoneId; b: ZoneId; start: Tile; end: Tile; width: number }>;
-export const PORTALS: readonly Portal[] = [{"id":"lobby-dispatch","a":"lobby","b":"dispatch","start":{"x":120,"y":176},"end":{"x":120,"y":196},"width":6},{"id":"dispatch-security","a":"dispatch","b":"security","start":{"x":168,"y":176},"end":{"x":168,"y":196},"width":6},{"id":"security-conveyor","a":"security","b":"conveyor","start":{"x":185,"y":246},"end":{"x":208,"y":246},"width":6},{"id":"dispatch-conveyor","a":"dispatch","b":"conveyor","start":{"x":120,"y":270},"end":{"x":120,"y":298},"width":16},{"id":"security-theatre","a":"security","b":"theatre","start":{"x":280,"y":210},"end":{"x":280,"y":234},"width":8},{"id":"forge-theatre","a":"conveyor","b":"theatre","start":{"x":280,"y":261},"end":{"x":280,"y":285},"width":16},{"id":"forge-logistics-freight","a":"conveyor","b":"shipping","start":{"x":280,"y":333},"end":{"x":280,"y":357},"width":16},{"id":"theatre-logistics-freight","a":"theatre","b":"shipping","start":{"x":338,"y":316},"end":{"x":366,"y":316},"width":16},{"id":"theatre-logistics-wicket","a":"theatre","b":"shipping","start":{"x":340,"y":308},"end":{"x":340,"y":324},"width":6},{"id":"security-weaving","a":"security","b":"weaving","start":{"x":204,"y":158},"end":{"x":228,"y":126},"width":6},{"id":"security-brewery","a":"security","b":"brewery","start":{"x":338,"y":158},"end":{"x":362,"y":126},"width":6},{"id":"security-cortex","a":"security","b":"cortex","start":{"x":471,"y":158},"end":{"x":495,"y":126},"width":6}];
+export const PORTALS: readonly Portal[] = [{"id":"lobby-dispatch","a":"lobby","b":"dispatch","start":{"x":120,"y":176},"end":{"x":120,"y":196},"width":6},{"id":"dispatch-security","a":"dispatch","b":"security","start":{"x":168,"y":176},"end":{"x":168,"y":196},"width":6},{"id":"security-conveyor","a":"security","b":"conveyor","start":{"x":185,"y":246},"end":{"x":208,"y":246},"width":6},{"id":"security-theatre","a":"security","b":"theatre","start":{"x":280,"y":210},"end":{"x":280,"y":234},"width":8},{"id":"forge-theatre","a":"conveyor","b":"theatre","start":{"x":280,"y":261},"end":{"x":280,"y":285},"width":16},{"id":"forge-logistics-freight","a":"conveyor","b":"shipping","start":{"x":280,"y":333},"end":{"x":280,"y":357},"width":16},{"id":"theatre-logistics-freight","a":"theatre","b":"shipping","start":{"x":338,"y":316},"end":{"x":366,"y":316},"width":16},{"id":"theatre-logistics-wicket","a":"theatre","b":"shipping","start":{"x":340,"y":308},"end":{"x":340,"y":324},"width":6},{"id":"security-weaving","a":"security","b":"weaving","start":{"x":204,"y":161},"end":{"x":204,"y":123},"width":6},{"id":"security-brewery","a":"security","b":"brewery","start":{"x":338,"y":161},"end":{"x":338,"y":123},"width":6},{"id":"security-cortex","a":"security","b":"cortex","start":{"x":471,"y":161},"end":{"x":471,"y":123},"width":6}];
+// Canonical spans lie ON the room boundary; the opening straddles it half-width each side.
 export function portalRect(p: Portal): Rect {
-  return p.start.x !== p.end.x
-    ? { x: Math.min(p.start.x, p.end.x), y: p.start.y, w: Math.abs(p.end.x - p.start.x) + 1, h: p.width }
-    : { x: p.start.x, y: Math.min(p.start.y, p.end.y), w: p.width, h: Math.abs(p.end.y - p.start.y) + 1 };
+  const half = Math.floor(p.width / 2);
+  return p.start.y === p.end.y
+    ? { x: Math.min(p.start.x, p.end.x), y: p.start.y - half, w: Math.abs(p.end.x - p.start.x) + 1, h: p.width }
+    : { x: p.start.x - half, y: Math.min(p.start.y, p.end.y), w: p.width, h: Math.abs(p.end.y - p.start.y) + 1 };
 }
 export function portalOpen(p: Portal, unlocked: readonly ManagedRoomId[]): boolean { return accessible(p.a, unlocked) && accessible(p.b, unlocked); }
 export function neighbours(id: ZoneId): ZoneId[] { return PORTALS.filter(p => p.a === id || p.b === id).map(p => p.a === id ? p.b : p.a); }
@@ -66,7 +69,7 @@ export function findTilePath(start: Tile, end: Tile, unlocked: readonly ManagedR
 export const LINE_ORIGIN = {"x":139,"y":295} as const;
 export const FIXTURE_SOCKETS = {"terminal":{"x":189,"y":230,"room":"security","scale":1},"gate":{"x":185,"y":238,"room":"security","scale":1},"drive":{"x":208,"y":344,"room":"conveyor","scale":1}} as const;
 export const CREW_OBSTACLES: readonly Rect[] = [{"x":130,"y":276,"w":17,"h":16},{"x":151,"y":275,"w":13,"h":7},{"x":151,"y":286,"w":13,"h":7},{"x":159,"y":306,"w":14,"h":7},{"x":142,"y":254,"w":17,"h":9},{"x":128,"y":356,"w":35,"h":13},{"x":176,"y":318,"w":15,"h":21},{"x":199,"y":335,"w":18,"h":18},{"x":224,"y":274,"w":22,"h":28},{"x":248,"y":273,"w":12,"h":20},{"x":192,"y":180,"w":1,"h":35},{"x":201,"y":180,"w":1,"h":35},{"x":193,"y":220,"w":8,"h":5},{"x":182,"y":226,"w":13,"h":8},{"x":198,"y":226,"w":13,"h":8}];
-const crewStops: readonly Tile[] = [{"x":197,"y":214},{"x":208,"y":318},{"x":340,"y":350},{"x":208,"y":318},{"x":144,"y":202},{"x":197,"y":214}];
+const crewStops: readonly Tile[] = [{"x":197,"y":214},{"x":208,"y":318},{"x":340,"y":350},{"x":208,"y":318},{"x":197,"y":214}];
 export const CREW_ROUTE: readonly Tile[] = crewStops.flatMap((t, i) => i === 0 ? [] : findTilePath(crewStops[i - 1], t, INITIAL_UNLOCKED, CREW_OBSTACLES)!.slice(0, -1));
 export const ROUTE_LENGTH = CREW_ROUTE.length * 1000;
 export function crewPose(progress: number) {

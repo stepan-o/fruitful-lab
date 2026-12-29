@@ -4484,13 +4484,13 @@ Earlier staged perception, cognition, intention and action design; source vision
 
 ### Kernel Viewer Protocol
 
-Versioned, transport-independent boundary; replaceable clients and authoritative simulation.
+Historical doctrine: versioned, transport-independent boundary, replaceable clients, authoritative simulation. The running contract is the KVP live profile in the ENGINE MASTER brief (engine/kvp.ts + kernel session.rs).
 
 [Local source](sources/kvp.md) · `docs/sim5/SOPs/KVP-0001.md`
 
 ### KVP canonicalization and hashing
 
-Historical ordering, quantization and hashing contract; precision and schemas require explicit migration decisions.
+Historical doctrine; Q1E3 quantization and canonical ordering carry into the live profile (engine/kvp.ts). Schema changes migrate only with a documented approved cause.
 
 [Local source](sources/kvp-hashing.md) · `docs/sim5/SOPs/KVP-0001 — Canonicalization & Hashing.md`
 
@@ -4502,7 +4502,7 @@ Kernel, narrative sidecar and explicit integration boundary; specification is no
 
 ### Existing live viewer contract
 
-Documents the current sim_sim snapshot/diff and SIM_INPUT plumbing; older gameplay and exposed stats are not adopted.
+Historical sim_sim snapshot/diff and SIM_INPUT plumbing notes; superseded by the Rust kernel session and the KVP live profile.
 
 [Local source](sources/live-contract.md) · `docs/sim_sim/SIM_SIM_LIVE_MVP_NOTES.md`
 

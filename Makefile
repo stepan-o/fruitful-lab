@@ -33,12 +33,14 @@ frontend-ci: lab-ci
 # compile-days-one.mjs writes ENGINE-owned engine/content and is verified by the engine checks, so it is excluded here.
 .PHONY: loopforge-design loopforge-design-check
 loopforge-design:
+	cd apps/lab && node scripts/loopforge-spatial-floor.mjs
 	cd apps/lab && node scripts/loopforge-floor-plan.mjs
 	cd apps/lab && node scripts/intro-score.mjs
 	python3 docs/loopforge/game-design/build_board.py
 	python3 docs/loopforge/game-design/level_design_studio.py
 
 loopforge-design-check:
+	cd apps/lab && node scripts/loopforge-spatial-floor.mjs --check
 	cd apps/lab && node scripts/loopforge-floor-plan.mjs --check
 	cd apps/lab && node scripts/intro-score.mjs --check
 	node docs/loopforge/game-design/level-design-studio/check.mjs

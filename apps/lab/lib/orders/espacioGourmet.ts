@@ -22,7 +22,7 @@ export const ESPACIO_GOURMET_ORDER = {
     presentation: "Bote de 1 kilo",
     unitPrice: 350,
     currency: "MXN",
-    whatsappNumber: "529834707401",
+    whatsappNumber: "529832531713",
     included: "Cebollita preparada y salsa de chile habanero",
     delivery: "Entrega incluida en todo Cancun",
     anticipation: "Pedidos con un dia de anticipacion",

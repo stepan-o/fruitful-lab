@@ -59,7 +59,7 @@ describe("Espacio Gourmet order helpers", () => {
         expect(message).toContain("Incluye: Cebollita preparada y salsa de chile habanero");
         expect(message).toContain("Entrega: Martes 11 de agosto a las 10:30");
         expect(message).toContain("Pago: Transferencia");
-        expect(url).toContain("https://wa.me/529834707401?text=");
+        expect(url).toContain("https://wa.me/529832531713?text=");
         expect(decodeURIComponent(url)).toContain("Direccion: Av. Tulum 123, Cancun");
     });
 });

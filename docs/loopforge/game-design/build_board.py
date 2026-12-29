@@ -4,7 +4,6 @@ from music_engine import build_music
 from forge_study_entry import FORGE_PANEL
 from level_design_studio import add_entry, publish_studio, root_board_links
 from ai_lab_entry import AI_LAB_PANEL
-from rehearsal_page import build_rehearsal
 from conveyor_proposal import render_conveyor, conveyor_markdown
 from core_loop_study import render_core_loop_study, core_loop_markdown
 from player_desires import render_player_desires, player_desires_markdown
@@ -450,28 +449,27 @@ intro_art = {
     },
 }
 intro_title, intro_body, _ = render_narrative(intro_source, intro_art)
-build_rehearsal(ROOT, OUT, intro_source, intro_body)
 intro_css_hash = hashlib.sha256((ROOT/'day-one-intro.css').read_bytes()).hexdigest()[:12]
 intro_css = f'<link rel="stylesheet" href="day-one-intro.css?v={intro_css_hash}">'
 intro = (f'<header class="section-head"><span class="kicker">Approved script and storyboards</span>'
          f'<h2>{e(intro_title)}</h2><a class="link-button" href="/stepanoskin/loopforge/play/day-one" target="_top">Play the live Day One intro →</a> <a class="link-button" href="#floor-layout">2D floor &amp; approved layout →</a> <a class="link-button" href="#day-one-art-calibration">Day One art calibration →</a></header><div class="day-one-script">{intro_body}</div>')
 floor_title = '2D floor & approved layout'
 floor_heading = f'<header class="section-head"><h2>{e(floor_title)}</h2></header>'
-rehearsal_url = '/loopforge-design/day-one-rehearsal.html'
+rehearsal_url = '/stepanoskin/loopforge/design/playback?view=overhead'
 proposal_url = '/loopforge-design/factory-layout-proposal.html'
 recording_url = '/loopforge-design/recordings/day-one-approved-1x.mp4'
 map_url = e(conveyor_data['floorPlan']['src'], quote=True)
 floor_links = (
-    f'<a id="floor-rehearsal" href="{rehearsal_url}">2D floor rehearsal</a>'
+    f'<a id="floor-rehearsal" href="{rehearsal_url}">Canonical playback</a>'
     f'<a id="proposed-layout" href="{proposal_url}">Approved layout</a>'
 )
 floor_panel = (floor_heading
     + f'<nav class="floor-views" aria-label="Floor views">{floor_links}</nav>'
-    + '<div class="floor-tools"><a id="floor-standalone" href="' + rehearsal_url + '">Open rehearsal full screen ↗</a>'
+    + '<div class="floor-tools"><a id="floor-standalone" href="' + rehearsal_url + '">Open canonical playback ↗</a>'
     + f'<a href="{recording_url}">Watch the 1× recording</a>'
     + f'<a href="{map_url}" target="_blank" rel="noopener">Full-size floor plan ↗</a><a href="/loopforge-design/factory-floor-plan.32180aa96dbe.svg">Historical floor · pre-redesign</a></div>'
     + '<div id="floor-viewer"></div>')
-floor_record = (floor_heading + f'<p><a href="{rehearsal_url}">Play the Day 1 floor rehearsal</a> · '
+floor_record = (floor_heading + f'<p><a href="{rehearsal_url}">Play the canonical Day 1 playback</a> · '
     + f'<a href="{proposal_url}">Explore the approved layout</a> · <a href="{recording_url}">Watch the 1× recording</a> · <a href="{map_url}">Full-size floor plan</a></p>')
 writing_style_source = (ROOT.parent/'DAY_ONE_WRITING_STYLE.md').read_text()
 writing_style_title, writing_style_body, _ = render_narrative(writing_style_source, {})
@@ -728,7 +726,7 @@ mh('Sound direction',3);fields(sound_data['direction']);mh('Remaining sounds',3)
 (OUT/'SOUND_LIBRARY.md').write_text('\n\n'.join(md[sound_start:])+'\n')
 md.append(intro_source.replace('# Day 1 intro', '## Day 1 intro', 1).strip())
 mh(floor_title)
-mp(f'[Play the 2D floor rehearsal]({rehearsal_url}) · [Explore the approved layout]({proposal_url}) · [Watch the 1× recording]({recording_url}) · [Full-size floor plan]({map_url})')
+mp(f'[Play the canonical Day 1 playback]({rehearsal_url}) · [Explore the approved layout]({proposal_url}) · [Watch the 1× recording]({recording_url}) · [Full-size floor plan]({map_url})')
 md.append('[The cast — portraits and character briefs](/stepanoskin/loopforge/design#narrative-cast)')
 md.append(art_review_source.replace('# ', '## ', 1).strip()+'\n\n'+art_review_link)
 md.append(writing_style_source.replace('# Writing style', '## Writing style', 1).strip())

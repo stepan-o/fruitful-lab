@@ -4850,7 +4850,7 @@ Figure 2. Conveyor Intake. sam is the heavy tray-carrying worker at the center o
 
 ## 2D floor & approved layout
 
-[Play the 2D floor rehearsal](/loopforge-design/day-one-rehearsal.html) · [Explore the approved layout](/loopforge-design/factory-layout-proposal.html) · [Watch the 1× recording](/loopforge-design/recordings/day-one-approved-1x.mp4) · [Full-size floor plan](/loopforge-design/factory-floor-plan.4e0da7b8cab6.svg)
+[Play the canonical Day 1 playback](/stepanoskin/loopforge/design/playback?view=overhead) · [Explore the approved layout](/loopforge-design/factory-layout-proposal.html) · [Watch the 1× recording](/loopforge-design/recordings/day-one-approved-1x.mp4) · [Full-size floor plan](/loopforge-design/factory-floor-plan.4e0da7b8cab6.svg)
 
 [The cast — portraits and character briefs](/stepanoskin/loopforge/design#narrative-cast)
 

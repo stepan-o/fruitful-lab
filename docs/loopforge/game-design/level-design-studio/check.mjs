@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {makeSequence, samplePath} from '../day-one-sequence.mjs';
-import {makeFlowScore} from './day-one-flow-score.mjs';
 import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 import {BELT, CARRY, LOAD_RADIUS, ORIGIN, beltPose, carrierFootprint, conflicts, crossingTime, derive, distance,
   frameAt, isStockProposal, length, lineFrame, playScale, readPlan, rehearsal, scenarios, setRoomEdge, turnTimes,
@@ -279,22 +278,24 @@ for (const step of movedWalk.steps.filter(s=>s.bridge)) {
   assert(lineFrame(movedBridge,movedWalk,t).loads.some(({p})=>distance(p,crossing)<1e-8));
 }
 
-// The overhead rehearsal is an alternative rendering of the engine's canonical Day One flow.
+// The canonical Day One flow lives in the engine score; the unified app viewer paints it.
 const engine = json('../../../../apps/lab/engine/content/days-one-score.json');
 const flowFloor = json('../day-one-geometry.json');
-const flow = makeFlowScore(flowFloor, engine);
-assert.equal(Object.keys(flow.tracks).length, 12);
-assert(flow.speech.some(line => /welcome you to Loopforge/.test(line.text)));
-assert(flow.products.length >= 3);
-assert.equal(flow.bell, engine.marks.bell/20);
-assert(flow.tracks.bob.length > 100);
-// Every projected body stays inside the canonical factory bounds.
+assert.equal(engine.actors.length, 12);
+assert(engine.cues.some(line => /welcome you to Loopforge/.test(line.text)));
+assert(engine.stock.length >= 3);
+assert(engine.marks.bell > 0);
+assert(engine.bodies.bob.length > 100);
+// Every compiled body stays inside the canonical factory bounds once anchored.
+const cz = flowFloor.zones.find(z=>z.id==='conveyor').polygon;
+const OX = Math.min(...cz.map(p=>p[0])), OY = Math.min(...cz.map(p=>p[1]));
 const fx = flowFloor.zones.flatMap(z=>z.polygon.map(p=>p[0]));
 const fy = flowFloor.zones.flatMap(z=>z.polygon.map(p=>p[1]));
 const [fx0,fx1,fy0,fy1]=[Math.min(...fx),Math.max(...fx),Math.min(...fy),Math.max(...fy)];
-for (const id of Object.keys(flow.tracks)) {
-  for (const k of flow.tracks[id]) {
-    assert(k.p[0]>=fx0-15 && k.p[0]<=fx1+15 && k.p[1]>=fy0-15 && k.p[1]<=fy1+15, `${id} outside factory`);
+for (const id of Object.keys(engine.bodies)) {
+  for (const [,x,y] of engine.bodies[id]) {
+    const px=x/1000+OX, py=y/1000+OY;
+    assert(px>=fx0-15 && px<=fx1+15 && py>=fy0-15 && py<=fy1+15, `${id} outside factory`);
   }
 }
-console.log('Studio geometry, attached edits, obstruction checks, and the canonical Day One flow projection passed.');
+console.log('Studio geometry, attached edits, obstruction checks, and the canonical Day One engine score passed.');

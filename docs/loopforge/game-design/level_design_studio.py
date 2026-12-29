@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parents[2] / "apps/lab/public/loopforge-design"
 STUDIO = "level-design-studio"
 URL = f"/loopforge-design/{STUDIO}/index.html?mode=day-one"
-SHIFT = f"/loopforge-design/{STUDIO}/index.html?mode=day-one-shift"
+SHIFT = "/stepanoskin/loopforge/design/playback?view=overhead"
 
 
 def marked(name, html):
@@ -47,8 +47,8 @@ def add_entry(page):
     page = re.sub(r"<!-- level-design-studio:checkpoints -->.*?<!-- /level-design-studio:checkpoints -->",
                   "", page, flags=re.S)
     page = page.replace('<div id="floor-viewer">', marked("checkpoints",
-        f'<div class="floor-tools"><a href="{SHIFT}&amp;checkpoint=parallel-run">Parallel run ↗</a>'
-        f'<a href="{SHIFT}&amp;checkpoint=bell-lead-in">Bell lead-in ↗</a></div>') +
+        f'<div class="floor-tools"><a href="/stepanoskin/loopforge/design/playback?view=conveyor">Conveyor study ↗</a>'
+        f'<a href="/stepanoskin/loopforge/design/playback?view=overhead&amp;mode=rehearsal">Bell lead-in ↗</a></div>') +
         '<div id="floor-viewer">', 1)
     return page
 
@@ -65,7 +65,7 @@ def publish_studio(out):
     for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json",
                  "legacy-plan.mjs", "truck-run.mjs", "truck-run-view.mjs", "run-geometry.mjs", "run-tuning.mjs",
                  "intercoms.json", "intercom-layout.mjs", "intercom-rehearsal.mjs", "intercom-view.mjs",
-                 "day-one-shift.mjs", "day-one-score.mjs", "day-one-shift-view.mjs"):
+                 "day-one-shift.mjs", "day-one-score.mjs"):
         shutil.copyfile(ROOT / STUDIO / name, destination / name)
     shutil.copyfile(ROOT.parent / "maps/factory-floor-plan.svg", destination / "approved-factory.svg")
     canonical = ROOT.parents[2] / "apps/lab/lib/loopforge/spatial/approved-factory.json"

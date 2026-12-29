@@ -13,7 +13,7 @@ const {
   subscription,
   sha,
 } = require("../lib/loopforge/engine/wire.ts");
-const { canonical, envelope } = require("../lib/loopforge/intro/protocol.ts");
+const { canonical, envelope } = require("../lib/loopforge/engine/kvp.ts");
 const { campaignScene, floorView } = require("../lib/loopforge/engine/floor-view.ts");
 const { campaignMusic, visibleFloorSpeech } = require("../lib/loopforge/engine/music-score.ts");
 const { WelcomeVoice } = require("../lib/loopforge/engine/welcome-voice.ts");

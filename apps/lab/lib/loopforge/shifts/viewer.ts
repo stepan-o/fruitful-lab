@@ -1,5 +1,5 @@
 import {DialogueReading} from './reading';
-import {subscription} from '../intro/protocol';
+import {subscription} from '../engine/kvp';
 import {envelope,read,schema,type Frame} from './wire';
 import {type Command,type Room} from './contract';
 import {paint,loadArt,floorView,registerDesk,drawBidPortrait} from './painter';

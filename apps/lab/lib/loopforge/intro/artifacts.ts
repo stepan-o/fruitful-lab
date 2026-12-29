@@ -1,4 +1,5 @@
-import {engine,schema,reconstruct,validEnvelope,type Envelope,type Frame} from './protocol';
+import {validEnvelope,type Envelope} from '../engine/kvp';
+import {engine,schema,reconstruct,type Frame} from './protocol';
 /** Read-only, disconnected reconstruction. Transport handshake and playback controls have no role here. */
 export type Pointer={path:string;msg_type:'FRAME_DIFF'|'FULL_SNAPSHOT';sha256:string};
 export type ArtifactIndex={

@@ -294,7 +294,7 @@ test("fresh Day One Security shots play and resume the 96-bar recording through 
   const fs = require("node:fs");
   const path = require("node:path");
   const { read, schema, subscription } = require("../lib/loopforge/engine/wire.ts");
-  const { envelope } = require("../lib/loopforge/intro/protocol.ts");
+  const { envelope } = require("../lib/loopforge/engine/kvp.ts");
   const { instance } = await WebAssembly.instantiate(fs.readFileSync(path.join(__dirname, "../public/loopforge-engine/kernel.wasm")));
   const wasm = instance.exports;
   function host(operation, payload) {

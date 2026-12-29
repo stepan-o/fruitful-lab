@@ -3,7 +3,7 @@ const { createInterface } = require("node:readline");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 require("../scripts/shifts/typescript.cjs");
-const { envelope } = require("../lib/loopforge/intro/protocol.ts");
+const { envelope } = require("../lib/loopforge/engine/kvp.ts");
 const {
   read,
   schema,

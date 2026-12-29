@@ -4,7 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const {Intro} = require('../../lib/loopforge/intro/simulation.ts');
 const {projectIntro} = require('../../lib/loopforge/intro/projection.ts');
-const {canonical} = require('../../lib/loopforge/intro/protocol.ts');
+const {canonical} = require('../../lib/loopforge/engine/kvp.ts');
 const {createHash} = require('node:crypto');
 const sim = new Intro();
 while (!sim.finished) sim.step();

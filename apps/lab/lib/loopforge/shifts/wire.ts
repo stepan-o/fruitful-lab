@@ -1,5 +1,5 @@
 import {morningBids,passageGate} from './morning';
-import {canonical,envelope,order} from '../intro/protocol';
+import {canonical,envelope,order} from '../engine/kvp';
 import {geom} from '../intro/floor';
 import type {Point,Run,Mark} from './contract';
 export {canonical,envelope};

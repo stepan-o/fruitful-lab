@@ -1,5 +1,6 @@
 import {cutToSecurity} from './approach-edit';
-import {channels,renderSpec,validEnvelope} from '../intro/protocol';
+import {channels,validEnvelope} from '../engine/kvp';
+import {renderSpec} from '../intro/protocol';
 import {restorePoint,names,type Checkpoint} from './replay';
 import {admitCommand,nextMorning,step} from './simulation';
 import {type Run,type Command} from './contract';

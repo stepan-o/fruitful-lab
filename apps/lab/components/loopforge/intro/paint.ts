@@ -2,7 +2,8 @@ import {cutOpacity,drawFactory,drawFactorySprite,drawLabels,easeCamera,factoryPr
 import type {Skin as FloorSkin} from '../../../lib/loopforge/shifts/skin';
 import {storyRoomCuts} from '../../../lib/loopforge/intro/story-camera';
 import floor from '../../../lib/loopforge/intro/geometry.json';
-import type {Actor,Frame,Utterance} from '../../../lib/loopforge/intro/protocol';
+import type {Actor,Utterance} from '../../../lib/loopforge/engine/kvp';
+import type {Frame} from '../../../lib/loopforge/intro/protocol';
 
 export type Art={sheets:Record<string,number[]>;checkpoint:(string|number)[][];palm:number[]};
 export type Bank={art:Art;images:Record<string,CanvasImageSource>;world:FloorSkin['world']};

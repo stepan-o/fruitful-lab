@@ -134,6 +134,35 @@ shiftSrc = shiftSrc.replace('[crate::campaign_anchors::QUEUE[0] + slot % 5 * cra
 shiftSrc = shiftSrc.replace(/\[\s*crate::campaign_anchors::LINE_QUEUE\[0\] \+ \(idx as i32 % 4\) \* crate::campaign_anchors::LINE_STEP\[0\],\s*crate::campaign_anchors::LINE_QUEUE\[1\] \+ \(idx as i32 \/ 4\) \* crate::campaign_anchors::LINE_STEP\[1\],?\s*\]/,
   '[crate::campaign_anchors::STAGING[0] + (idx as i32 % 3) * crate::campaign_anchors::STAGING_STEP[0], crate::campaign_anchors::STAGING[1] + (idx as i32 / 3) * crate::campaign_anchors::STAGING_STEP[1]]');
 fs.writeFileSync(path.join(src, 'shift.rs'), shiftSrc);
+// Release only once the march has brought the actor into the Conveyor; otherwise the
+// target pull drags them off the staff chain and traps them west of the hall.
+if (!shiftSrc.includes('if crate::world::room(w.actor(id).p) != "conveyor"')) {
+  shiftSrc = shiftSrc.replace(`    fn release(&mut self, w: &mut World, id: &str) {
+        if self.entered.iter().any(|s| s == id) {
+            return;
+        }
+        self.entered.push(id.into());`,
+  `    fn release(&mut self, w: &mut World, id: &str) {
+        if self.entered.iter().any(|s| s == id) {
+            return;
+        }
+        if crate::world::room(w.actor(id).p) != "conveyor" {
+            return;
+        }
+        self.entered.push(id.into());`);
+  shiftSrc = shiftSrc.replace('    pub fn step(&mut self, w: &mut World) {',
+  `    pub fn step(&mut self, w: &mut World) {
+        if self.stage == "work" {
+            for id in CREW {
+                if !self.entered.iter().any(|s| s == id)
+                    && crate::world::room(w.actor(id).p) == "conveyor"
+                {
+                    self.release(w, id);
+                }
+            }
+        }`);
+}
+fs.writeFileSync(path.join(src, 'shift.rs'), shiftSrc);
 // Semantic anchors: the desk sits south of the Security register, the foreman post in the
 // Conveyor's clear north band. Proportional mapping cannot place these across the refit.
 consts[0] = `pub const P0: Point = [27288, 43400]; // DESK south of the register`;

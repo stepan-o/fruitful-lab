@@ -155,6 +155,9 @@ impl Shift {
         if self.entered.iter().any(|s| s == id) {
             return;
         }
+        if crate::world::room(w.actor(id).p) != "conveyor" {
+            return;
+        }
         self.entered.push(id.into());
         let idx = CREW.iter().position(|s| s == &id).unwrap();
         let manual = self.manual();
@@ -594,6 +597,15 @@ impl Shift {
         }
     }
     pub fn step(&mut self, w: &mut World) {
+        if self.stage == "work" {
+            for id in CREW {
+                if !self.entered.iter().any(|s| s == id)
+                    && crate::world::room(w.actor(id).p) == "conveyor"
+                {
+                    self.release(w, id);
+                }
+            }
+        }
         self.t += 1;
         w.events.retain(|e| n(&e["until"]) > self.t);
         if self.stage == "walk" {

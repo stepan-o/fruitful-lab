@@ -66,8 +66,8 @@ export function findTilePath(start: Tile, end: Tile, unlocked: readonly ManagedR
   }
   return null;
 }
-export const LINE_ORIGIN = {"x":139,"y":295} as const;
-export const FIXTURE_SOCKETS = {"terminal":{"x":189,"y":230,"room":"security","scale":1},"gate":{"x":185,"y":238,"room":"security","scale":1},"drive":{"x":208,"y":344,"room":"conveyor","scale":1}} as const;
+export const LINE_ORIGIN = {"x":139,"y":307} as const;
+export const FIXTURE_SOCKETS = {"terminal":{"x":189,"y":230,"room":"security","scale":1},"gate":{"x":185,"y":238,"room":"security","scale":1},"drive":{"x":208,"y":358,"room":"conveyor","scale":1}} as const;
 export const CREW_OBSTACLES: readonly Rect[] = [{"x":130,"y":276,"w":17,"h":16},{"x":151,"y":275,"w":13,"h":7},{"x":151,"y":286,"w":13,"h":7},{"x":159,"y":306,"w":14,"h":7},{"x":142,"y":254,"w":17,"h":9},{"x":128,"y":356,"w":35,"h":13},{"x":176,"y":318,"w":15,"h":21},{"x":199,"y":335,"w":18,"h":18},{"x":224,"y":274,"w":22,"h":28},{"x":248,"y":273,"w":12,"h":20},{"x":192,"y":180,"w":1,"h":35},{"x":201,"y":180,"w":1,"h":35},{"x":193,"y":220,"w":8,"h":5},{"x":182,"y":226,"w":13,"h":8},{"x":198,"y":226,"w":13,"h":8}];
 const crewStops: readonly Tile[] = [{"x":197,"y":214},{"x":208,"y":318},{"x":340,"y":350},{"x":208,"y":318},{"x":197,"y":214}];
 export const CREW_ROUTE: readonly Tile[] = crewStops.flatMap((t, i) => i === 0 ? [] : findTilePath(crewStops[i - 1], t, INITIAL_UNLOCKED, CREW_OBSTACLES)!.slice(0, -1));

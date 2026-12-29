@@ -183,10 +183,10 @@ impl Shift {
             if id == "max" {
                 station(3)
             } else {
-                [crate::campaign_anchors::QUEUE[0] + slot % 5 * crate::campaign_anchors::QUEUE_STEP[0], crate::campaign_anchors::QUEUE[1] + slot / 5 * crate::campaign_anchors::QUEUE_STEP[1]]
+                [crate::campaign_anchors::STAGING[0] + slot % 3 * crate::campaign_anchors::STAGING_STEP[0], crate::campaign_anchors::STAGING[1] + slot / 3 * crate::campaign_anchors::STAGING_STEP[1]]
             }
         } else {
-            [crate::campaign_anchors::LINE_QUEUE[0] + (idx as i32 % 4) * crate::campaign_anchors::LINE_STEP[0], crate::campaign_anchors::LINE_QUEUE[1] + (idx as i32 / 4) * crate::campaign_anchors::LINE_STEP[1]]
+            [crate::campaign_anchors::STAGING[0] + (idx as i32 % 3) * crate::campaign_anchors::STAGING_STEP[0], crate::campaign_anchors::STAGING[1] + (idx as i32 / 3) * crate::campaign_anchors::STAGING_STEP[1]]
         });
     }
     fn arrived(&self, w: &World, id: &str) -> bool {

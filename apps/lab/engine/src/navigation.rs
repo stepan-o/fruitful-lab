@@ -76,27 +76,18 @@ fn clear(a: Point, b: Point, others: &[Point]) -> bool {
             .iter()
             .all(|p| point_segment(*p, a, b) >= 800_f64.powi(2))
 }
+// Crew may not cross the west freight shutter; trucks use their own gate logic.
+fn crew_clear(a: Point, b: Point, others: &[Point]) -> bool {
+    let [s0, s1] = crate::campaign_anchors::FREIGHT_SHUTTER;
+    let shutter = [s0[0].min(s1[0]) - 400, s0[1].min(s1[1]) - 400, s0[0].max(s1[0]) + 400, s0[1].max(s1[1]) + 400];
+    clear(a, b, others) && rect_clear(a, b, shutter, 399)
+}
 pub fn directed(a: Point, b: Point, bodies: &[Point]) -> Option<Point> {
-    if clear(a, b, bodies) {
+    if crew_clear(a, b, bodies) {
         return Some(b);
     }
-    let mut nodes = vec![
-        a,
-        b,
-        crate::campaign_anchors::P24,
-        crate::campaign_anchors::P25,
-        crate::campaign_anchors::P26,
-        crate::campaign_anchors::P27,
-        crate::campaign_anchors::P28,
-        crate::campaign_anchors::P29,
-        crate::campaign_anchors::P30,
-        crate::campaign_anchors::P31,
-        crate::campaign_anchors::P32,
-        crate::campaign_anchors::P33,
-        crate::campaign_anchors::P34,
-        crate::campaign_anchors::P35,
-        crate::campaign_anchors::P36,
-    ];
+    let mut nodes = vec![a, b];
+    nodes.extend_from_slice(crate::campaign_anchors::WAYPOINTS);
     for p in bodies {
         if distance(a, *p) + distance(b, *p) < distance(a, b) + 5000 {
             for [x, y] in [
@@ -127,7 +118,7 @@ pub fn directed(a: Point, b: Point, bodies: &[Point]) -> Option<Point> {
         used[i] = true;
         for j in 1..nodes.len() {
             let new = cost[i] + distance(nodes[i], nodes[j]);
-            if !used[j] && new < cost[j] && clear(nodes[i], nodes[j], bodies) {
+            if !used[j] && new < cost[j] && crew_clear(nodes[i], nodes[j], bodies) {
                 cost[j] = new;
                 first[j] = if i == 0 { j } else { first[i] };
             }
@@ -161,7 +152,7 @@ pub fn step_toward(w: &mut World, id: &str, t: i32) {
         _ => 155,
     };
     let step = towards(from, next, stride);
-    if !clear(from, step, &bodies) {
+    if !crew_clear(from, step, &bodies) {
         if t % 8 == 0 {
             w.actor(id).waypoint = None
         }

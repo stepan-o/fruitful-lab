@@ -52,9 +52,10 @@ type Props = {
   slotName: string;
   captioned: boolean;
   onReady: () => void;
+  interactive?: boolean;
 };
 
-export default function CampaignIntro({view, paused, pending, room, chooseRoom, intent, tuning, slotName, captioned, onReady}: Props) {
+export default function CampaignIntro({view, paused, pending, room, chooseRoom, intent, tuning, slotName, captioned, onReady, interactive = true}: Props) {
   const {world: w, items} = view.frame.state;
   const [inspectPost, setInspectPost] = useState("wash");
   const [destination, setDestination] = useState("wash");
@@ -113,7 +114,7 @@ export default function CampaignIntro({view, paused, pending, room, chooseRoom, 
     <span className={s.sr} aria-live="polite">{captioned && w.captions.map(cue => `${cue.speaker_label} · ${cue.text}`).join("\n")}</span>
 
     <div className={s.console}>
-      <section aria-label="Operator controls" className={s.orders}>
+      {interactive && <section aria-label="Operator controls" className={s.orders}>
         {w.call.stage === "ringing" && <p role="status">Incoming call from Conveyor</p>}
         {w.call.stage === "waiting" && <p role="status">Waiting for LIMEN at the Conveyor receiver</p>}
         {w.call.stage === "connected" && !isOpening && <p role="status">Conveyor receiver connected</p>}
@@ -156,7 +157,7 @@ export default function CampaignIntro({view, paused, pending, room, chooseRoom, 
           <button type="button" disabled={pending} onClick={() => intent(reassign, {nickname: named, post: destination})}>Send reassignment</button>
         </div>}
         {w.work_order && <p>{title(w.work_order.kind)} · {title(w.work_order.post)} · {title(w.work_order.stage)}{w.work_order.actor_id ? ` · ${w.work_order.actor_id}` : ""}</p>}
-      </section>
+      </section>}
       {report && <BellReport bell={latestBell}/>}
       {(!isOpening || stock.length > 0) && <details className={s.status}>
         <summary>Floor status</summary>

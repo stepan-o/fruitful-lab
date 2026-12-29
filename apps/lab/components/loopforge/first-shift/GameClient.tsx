@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { ConveyorPresenter, OverheadPresenter, PlanPresenter } from "../viewers/SchematicPresenters";
 import type { Frame } from "../../../lib/loopforge/engine/wire";
 import { daysSave, daysSchema, type DaysRender, type DaysState, type EffectiveTuning, type Opportunity } from "../../../lib/loopforge/engine/days-profile";
 import { readSlots, replayPoints, savesKey, trimSlot, type ReplayPoint, type Slot } from "../../../lib/loopforge/engine/campaign-saves";
@@ -21,7 +22,9 @@ import s from "./themes.module.css";
 
 const CampaignIntro = dynamic(() => import("../intro/CampaignIntro"), {ssr: false});
 
-type Props = { media: Media };
+type Props = { media: Media; design?: boolean };
+type Presentation = "art" | "overhead" | "plan" | "conveyor";
+const PRESENTATIONS: readonly Presentation[] = ["art", "overhead", "plan", "conveyor"];
 type VerifiedView = { frame: Frame<DaysState>; render: DaysRender };
 type Command = { id: string; action: string; day: number; nextDay?: number; resume: boolean };
 
@@ -34,7 +37,15 @@ function shiftTime(ticks: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function GameSession({media}: Props) {
+function GameSession({media, design = false}: Props) {
+  const [presentation, setPresentation] = useState<Presentation>(() => {
+    const query = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("view");
+    return PRESENTATIONS.includes(query as Presentation) ? query as Presentation : design ? "overhead" : "art";
+  });
+  const [interactive, setInteractive] = useState(() => {
+    const mode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("mode");
+    return mode ? mode === "playthrough" : !design;
+  });
   const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<VerifiedView | null>(null);
   const [menu, setMenu] = useState(true);
@@ -339,6 +350,7 @@ function GameSession({media}: Props) {
   const visible = !menu && !seeking && !changingDay ? view : null;
   return <div ref={shell} className={s.game} style={{...materialStyle(media), ...theme.style}}
     data-display={dev ? "dev" : "normal"} data-theme={theme.recipe.shell}
+    data-presentation={presentation} data-interactive={interactive}
     data-schema={visible ? daysSchema : undefined} data-step-hash={visible?.frame.hash}
     data-tick={visible?.frame.tick} data-day={visible?.frame.state.world.day} data-phase={visible?.frame.state.world.phase}
     data-pending-day={changingDay ? command?.nextDay : undefined}
@@ -346,7 +358,27 @@ function GameSession({media}: Props) {
       if ((musicStatus === "ready" || musicStatus === "playing") && !(event.target as Element).closest("[data-music-control]"))
         void music.current?.enable();
     }}>
-    {!settings && <div ref={playbackMenu} className={s.playback}>{toolbar}</div>}
+    {!settings && <div ref={playbackMenu} className={s.playback}>{toolbar}
+      {design && <div role="group" aria-label="Presentation and mode" style={{display: "flex", gap: 12, flexWrap: "wrap", padding: "6px 10px", alignItems: "center"}}>
+        <span style={{display: "flex", gap: 4}} role="group" aria-label="Floor presentation">
+          {PRESENTATIONS.map(v => <button key={v} type="button" aria-pressed={presentation === v}
+            style={{padding: "6px 10px", minHeight: 32, background: presentation === v ? "#d7bb80" : "transparent", color: presentation === v ? "#111b19" : "#e8efe6", border: "1px solid #d7bb80", borderRadius: 6, textTransform: "capitalize"}}
+            onClick={() => {
+              setPresentation(v);
+              try { localStorage.setItem("loopforge.view", v); } catch {}
+              const url = new URL(location.href); url.searchParams.set("view", v); history.replaceState(null, "", url);
+            }}>{v}</button>)}
+        </span>
+        <span style={{display: "flex", gap: 4}} role="group" aria-label="Playback mode">
+          {([["rehearsal", false], ["playthrough", true]] as const).map(([label, value]) => <button key={label} type="button" aria-pressed={interactive === value}
+            style={{padding: "6px 10px", minHeight: 32, background: interactive === value ? "#8ecac7" : "transparent", color: interactive === value ? "#111b19" : "#e8efe6", border: "1px solid #8ecac7", borderRadius: 6, textTransform: "capitalize"}}
+            onClick={() => {
+              setInteractive(value);
+              const url = new URL(location.href); url.searchParams.set("mode", label); history.replaceState(null, "", url);
+            }}>{label}</button>)}
+        </span>
+      </div>}
+    </div>}
     {menu && <main className={s.menu} aria-label="Loopforge start menu">
       <ConsoleBeacon active={!settings}/>
       <div className={s.menuScene}><Art media={media} id="lobby-room" sizes="100vw" priority/></div>
@@ -405,9 +437,14 @@ function GameSession({media}: Props) {
       <p role="status">{changingDay ? `Opening Day ${command?.nextDay}…` : seeking ? "Verifying recording…" : starting ? "Opening the factory…" : "The factory is paused."}</p>
       {!busy && !changingDay && <Control onClick={openMenu}>Return to menu</Control>}
     </main>}
-    {visible && <CampaignIntro view={visible} paused={paused} pending={!!command} room={room}
+    {visible && presentation === "art" && <CampaignIntro view={visible} paused={paused} pending={!!command} room={room}
       chooseRoom={room => {if (w) setCamera({day: w.day, room});}} intent={intent}
-      tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={firstPaint}/>}
+      tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={firstPaint} interactive={interactive}/>}
+    {visible && presentation !== "art" && <main style={{position: "relative", width: "100%", height: "100%", minHeight: 480}} aria-label={`${presentation} presentation`}>
+      {presentation === "overhead" && <OverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned}/>}
+      {presentation === "plan" && <PlanPresenter frame={visible.frame} render={visible.render} captioned={captioned}/>}
+      {presentation === "conveyor" && <ConveyorPresenter frame={visible.frame} render={visible.render} captioned={captioned}/>}
+    </main>}
     <dialog ref={dialog} className={s.menuDialog} onClose={closeSettings} aria-labelledby="menu-settings-title"
       onClick={e => {if (e.target === dialog.current) closeSettings();}}>
       {settings && toolbar}

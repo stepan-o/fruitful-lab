@@ -11,7 +11,6 @@ import { CampaignMusicPlayer, type PlaybackStatus } from "../../../lib/loopforge
 import { compactMusic, menuMusic } from "../../../lib/loopforge/engine/music-score";
 import type { Room } from "../../../lib/loopforge/shifts/contract";
 import type { Speed } from "../../../lib/loopforge/shifts/playback";
-import FirstShift from "./FirstShift";
 import GraphicsSettings from "../graphics/GraphicsSettings";
 import PlaybackBar from "./PlaybackBar";
 import ThemeProvider, { useConsoleTheme } from "./ThemeProvider";
@@ -22,7 +21,7 @@ import s from "./themes.module.css";
 
 const CampaignIntro = dynamic(() => import("../intro/CampaignIntro"), {ssr: false});
 
-type Props = { media: Media; legacyReview?: boolean };
+type Props = { media: Media };
 type VerifiedView = { frame: Frame<DaysState>; render: DaysRender };
 type Command = { id: string; action: string; day: number; nextDay?: number; resume: boolean };
 
@@ -35,9 +34,8 @@ function shiftTime(ticks: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function GameSession({media, legacyReview = false}: Props) {
+function GameSession({media}: Props) {
   const [hydrated, setHydrated] = useState(false);
-  const [archiveStarted, setArchiveStarted] = useState(false);
   const [view, setView] = useState<VerifiedView | null>(null);
   const [menu, setMenu] = useState(true);
   const [settings, setSettings] = useState(false);
@@ -81,7 +79,7 @@ function GameSession({media, legacyReview = false}: Props) {
   const selectedSlot = slots.find(slot => slot.slot_id === selected);
   const points = (Object.keys(replayPoints) as ReplayPoint[]).filter(point => selectedSlot?.bookmarks[point]);
   const point = points.includes(replayPoint) ? replayPoint : points[0];
-  const hasResume = !!selectedSlot || !!view || archiveStarted;
+  const hasResume = !!selectedSlot || !!view;
   const busy = starting || seeking || saving;
 
   function send(type: string, data: object = {}) {
@@ -228,11 +226,6 @@ function GameSession({media, legacyReview = false}: Props) {
 
   function enter(fresh = false, replay?: {point: ReplayPoint; label: string}) {
     manualPause.current = false;
-    if (legacyReview) {
-      setArchiveStarted(true);
-      setMenu(false);
-      return;
-    }
     present(!dev);
     if (worker.current && !fresh && !replay && active.current?.slot_id === selected && view) {
       if (!dev && w?.phase !== "complete") send("play");
@@ -267,7 +260,6 @@ function GameSession({media, legacyReview = false}: Props) {
 
   useEffect(() => {
     setHydrated(true);
-    if (legacyReview) return;
     try {
       setDev(localStorage.getItem("loopforge.display") === "dev");
       const {slots, message, writableKey} = readSlots(sessionStorage);
@@ -296,7 +288,7 @@ function GameSession({media, legacyReview = false}: Props) {
       music.current = null;
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [legacyReview]);
+  }, []);
 
   useEffect(() => {
     if (menu) music.current?.update(menuMusic(settings), false);
@@ -310,9 +302,9 @@ function GameSession({media, legacyReview = false}: Props) {
   useEffect(() => {
     if (menu && shell.current) shell.current.scrollTop = 0;
     if (menu && hydrated && !busy) start.current?.focus();
-    if (!menu && !busy && !legacyReview && document.activeElement === document.body)
+    if (!menu && !busy && document.activeElement === document.body)
       playbackMenu.current?.querySelector<HTMLButtonElement>('[aria-label="Factory playback"] > button')?.focus({preventScroll: true});
-  }, [menu, hydrated, busy, legacyReview]);
+  }, [menu, hydrated, busy]);
 
   function closeSettings() {
     setSettings(false);
@@ -340,13 +332,13 @@ function GameSession({media, legacyReview = false}: Props) {
     }} onPause={() => { manualPause.current = true; send("pause"); }}
     onSpeed={rate => {setSpeed(rate); if (worker.current) send("rate", {rate});}}
     onSeek={seek} onMenu={menu ? undefined : openMenu}/>;
-  const musicButton = !legacyReview && <button type="button" data-music-control className={s.musicControl}
+  const musicButton = <button type="button" data-music-control className={s.musicControl}
     disabled={!hydrated} onClick={toggleMusic}>
     {musicStatus === "playing" ? "Mute music" : musicStatus === "unavailable" ? "Retry music" : "Play music"}
   </button>;
   const visible = !menu && !seeking && !changingDay ? view : null;
   return <div ref={shell} className={s.game} style={{...materialStyle(media), ...theme.style}}
-    data-display={legacyReview ? "legacy" : dev ? "dev" : "normal"} data-theme={theme.recipe.shell}
+    data-display={dev ? "dev" : "normal"} data-theme={theme.recipe.shell}
     data-schema={visible ? daysSchema : undefined} data-step-hash={visible?.frame.hash}
     data-tick={visible?.frame.tick} data-day={visible?.frame.state.world.day} data-phase={visible?.frame.state.world.phase}
     data-pending-day={changingDay ? command?.nextDay : undefined}
@@ -354,7 +346,7 @@ function GameSession({media, legacyReview = false}: Props) {
       if ((musicStatus === "ready" || musicStatus === "playing") && !(event.target as Element).closest("[data-music-control]"))
         void music.current?.enable();
     }}>
-    {!settings && !legacyReview && <div ref={playbackMenu} className={s.playback}>{toolbar}</div>}
+    {!settings && <div ref={playbackMenu} className={s.playback}>{toolbar}</div>}
     {menu && <main className={s.menu} aria-label="Loopforge start menu">
       <ConsoleBeacon active={!settings}/>
       <div className={s.menuScene}><Art media={media} id="lobby-room" sizes="100vw" priority/></div>
@@ -364,8 +356,8 @@ function GameSession({media, legacyReview = false}: Props) {
         <Art media={media} id="logo" className={s.menuLogo} sizes="320px" priority/>
         <h1>First shift</h1>
         <p className={s.menuMotto}>Truth stays clean.<br/>Story gets messy.</p>
-        <button ref={start} className={s.startControl} disabled={!hydrated || busy || (legacyReview && theme.loading)}
-          onClick={() => enter()}>{hasResume ? "Resume shift" : legacyReview ? "Start shift" : "Enter factory"}
+        <button ref={start} className={s.startControl} disabled={!hydrated || busy}
+          onClick={() => enter()}>{hasResume ? "Resume shift" : "Enter factory"}
           <span>01 / TAKE CHARGE OF THE FACTORY</span>
         </button>
           {slots.length > 0 && <details className={s.saves}>
@@ -389,14 +381,14 @@ function GameSession({media, legacyReview = false}: Props) {
             </form>}
             <button type="button" disabled={busy} onClick={() => enter(true)}>New shift</button>
           </details>}
-          {!legacyReview && <label className={s.displaySwitch}><span>Full screen</span><input type="checkbox" role="switch" aria-label="Dev mode"
+          <label className={s.displaySwitch}><span>Full screen</span><input type="checkbox" role="switch" aria-label="Dev mode"
             disabled={!hydrated} checked={dev} onChange={e => {
               const value = e.target.checked;
               if (value) send("pause");
               present(!value);
               setDev(value);
               try { localStorage.setItem("loopforge.display", value ? "dev" : "normal"); } catch {}
-            }}/><span>Dev mode</span></label>}
+            }}/><span>Dev mode</span></label>
           {saveNote && <p className={s.sessionNote}>{saveNote}</p>}
         {error && <p role="alert">{error}</p>}
         <div className={s.menuPreferences}>
@@ -404,13 +396,12 @@ function GameSession({media, legacyReview = false}: Props) {
           {musicButton}
         </div>
         <Link href="/stepanoskin/loopforge" prefetch={false}>← Back to Loopforge</Link>
-        <small className={s.sessionNote}>{legacyReview ? "Archived first-turn review" : "Days 1–3 · Saves stay in this tab"}</small>
+        <small className={s.sessionNote}>Days 1–3 · Saves stay in this tab</small>
         {theme.error && <p role="alert">{theme.message}</p>}
       </section>
     </main>}
     {!menu && error && <p className={s.commandError} role="alert">{error}</p>}
-    {legacyReview && archiveStarted && <div hidden={menu} inert={menu}><FirstShift media={media} suspended={menu} onOpenMenu={() => setMenu(true)}/></div>}
-    {!menu && !visible && !legacyReview && <main className={s.loading}>
+    {!menu && !visible && <main className={s.loading}>
       <p role="status">{changingDay ? `Opening Day ${command?.nextDay}…` : seeking ? "Verifying recording…" : starting ? "Opening the factory…" : "The factory is paused."}</p>
       {!busy && !changingDay && <Control onClick={openMenu}>Return to menu</Control>}
     </main>}
@@ -419,15 +410,15 @@ function GameSession({media, legacyReview = false}: Props) {
       tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={firstPaint}/>}
     <dialog ref={dialog} className={s.menuDialog} onClose={closeSettings} aria-labelledby="menu-settings-title"
       onClick={e => {if (e.target === dialog.current) closeSettings();}}>
-      {settings && !legacyReview && toolbar}
+      {settings && toolbar}
       <ConsoleBeacon active={settings}/>
       <header><Kicker>Loopforge / Settings</Kicker><h2 id="menu-settings-title">Game settings.</h2></header>
       <button className={s.closeSettings} onClick={closeSettings} aria-label="Close settings">Close ×</button>
-      {settings && <>{musicButton}{!legacyReview && <label className={s.voiceSetting}>
+      {settings && <>{musicButton}<label className={s.voiceSetting}>
         <input type="checkbox" checked={captioned} onChange={e => {
           setCaptioned(e.target.checked);
           try { localStorage.setItem("loopforge.captions", e.target.checked ? "on" : "off"); } catch {}
-        }}/>Show captions</label>}<GraphicsSettings expanded/><ThemeSettings onPreview={closeSettings}/></>}
+        }}/>Show captions</label><GraphicsSettings expanded/><ThemeSettings onPreview={closeSettings}/></>}
       <Control onClick={closeSettings}>Return to menu</Control>
     </dialog>
   </div>;

@@ -1,13 +1,8 @@
-import type { Floor } from "../shifts/playthrough";
 import type { State } from "./wire";
 
 // Adapt names and units for the existing artist bindings. Every value that can
 // change an outcome arrives from the verified public projection.
-export type CampaignFloor = Floor & {
-  ratings: Record<string, number[]>;
-  needs: number[][];
-};
-export function campaignScene(state: State): Floor["scene"] {
+export function campaignScene(state: State) {
   const w = state.world,
     f = w.floor;
   const phase = !f ? "briefing" : f.closed
@@ -64,10 +59,10 @@ export function campaignScene(state: State): Floor["scene"] {
     })),
     events: dialogue,
   };
-  return scene as Floor["scene"];
+  return scene;
 }
 
-export function floorView(state: State): CampaignFloor {
+export function floorView(state: State) {
   const w = state.world, f = w.floor!;
   const scene = campaignScene(state);
   return {
@@ -93,8 +88,8 @@ export function floorView(state: State): CampaignFloor {
           cue: 0,
           baseline: 0,
           due: 0,
-        } as Floor["tutorial"]),
-    machines: f.machines.map((m) => ({
+        }),
+    machines: f.machines.map((m): Machine => ({
       ...m,
       cycleSeconds: m.cycleMs === null ? null : m.cycleMs / 1000,
     })),
@@ -115,3 +110,12 @@ export function floorView(state: State): CampaignFloor {
     dayCount: f.dayCount,
   };
 }
+
+// The live floor view-model: derived only from the verified kernel projection.
+export type Machine = {
+  name: string; title: string; crew: string[]; rate: number;
+  cycleMs: number | null; cycleSeconds: number | null;
+  carrier: string; hold: string; canClear: boolean; caller: string;
+};
+export type Floor = ReturnType<typeof floorView>;
+export type CampaignFloor = Floor;

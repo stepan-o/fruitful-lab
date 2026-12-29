@@ -6,7 +6,6 @@ export const metadata = {
   description:
     "Enter the factory, appoint the supervisors and work the line through the Day 2 bell.",
 };
-export default async function Page({searchParams}:{searchParams:Promise<{review?:string}>}) {
-  const {review}=await searchParams;
-  return <GameClient media={firstShiftMedia()} legacyReview={review==="first-turn"} />;
+export default function Page() {
+  return <GameClient media={firstShiftMedia()} />;
 }

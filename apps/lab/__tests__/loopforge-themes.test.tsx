@@ -6,19 +6,14 @@ import ThemeProvider, { useConsoleTheme } from "@/components/loopforge/first-shi
 import ThemeSettings from "@/components/loopforge/first-shift/ThemeSettings";
 import { CONSOLES, DEFAULT_RECIPE, THEMES, consolePreview, parseRecipe, prepareTheme, recipeForConsole, recipeFromQuery, recipeLink, themeFiles, THEME_STORAGE_KEY, type ThemeRecipe } from "@/lib/loopforge/first-shift/themes";
 import { firstShiftMedia } from "@/lib/loopforge/first-shift/media";
-import { useFirstTurnRun } from "@/components/loopforge/first-shift/useFirstTurnRun";
-import { initialState,project } from "@/lib/loopforge/first-turn/kernel";
 import { producerPlate } from "@/lib/loopforge/first-shift/producer-art";
 
 jest.mock("@/lib/loopforge/first-shift/themes", () => ({
   ...jest.requireActual("@/lib/loopforge/first-shift/themes"), prepareTheme: jest.fn(),
 }));
-jest.mock("@/components/loopforge/first-shift/useFirstTurnRun");
-jest.mock("@/components/loopforge/first-shift/TurnFloor",()=>({__esModule:true,default:()=>null}));
 jest.mock("@/components/loopforge/first-shift/PhaseInterlude",()=>({__esModule:true,default:()=>null}));
 jest.mock("@/components/media/AssetImage", () => ({ __esModule: true, default: () => <span /> }));
 const prepared = jest.mocked(prepareTheme);
-const send = jest.fn().mockResolvedValue(true), restart = jest.fn();
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = jest.fn().mockReturnValue(null);
   window.scrollTo = jest.fn();
@@ -31,7 +26,6 @@ beforeEach(() => {
   localStorage.clear(); saveGraphics(DEFAULT_GRAPHICS); jest.clearAllMocks();
   window.history.replaceState({}, "", "/stepanoskin/loopforge/play");
   prepared.mockImplementation(async (r, compact) => themeFiles(r, compact));
-  jest.mocked(useFirstTurnRun).mockReturnValue({ view: project(initialState(7)), pending: false, error: "", send, restart, recover: jest.fn(), download: jest.fn() });
 });
 function Harness() {
   const t = useConsoleTheme()!;
@@ -158,24 +152,6 @@ it("does not surface an older load failure after a newer console is fitted", asy
   expect(screen.getByLabelText("Active recipe")).toHaveTextContent("broadcast-control");
   expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).toEqual(recipeForConsole("broadcast-control"));
 });
-it("keeps an uncommitted dispatch choice through theme changes and a menu round-trip", async () => {
-  jest.mocked(useFirstTurnRun).mockReturnValue({ view: { ...project(initialState(7)), phase: "allocation", produced: 11, floor:{...initialState(7).floor,stage:"day"} }, pending: false, error: "", send, restart, recover: jest.fn(), download: jest.fn() });
-  render(<GameClient legacyReview media={firstShiftMedia()} />);
-  await waitFor(() => expect(screen.getByRole("button", { name: /Start shift/ })).toBeEnabled());
-  fireEvent.click(screen.getByRole("button", { name: /Start shift/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Split output" }));
-  fireEvent.click(screen.getByRole("button", { name: "Review dispatch order" }));
-  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-  fireEvent.click(screen.getByRole("button", { name: /Dispatch office/ }));
-  await screen.findByText("Dispatch office applied.");
-  fireEvent.click(screen.getByRole("button", { name: "Return to the console" }));
-  fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-  fireEvent.click(screen.getByRole("button", { name: /Resume shift/ }));
-  expect(screen.getByRole("group", { name: "Confirm permanent allocation" })).toBeVisible();
-  expect(send).not.toHaveBeenCalled(); expect(restart).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Seal dispatch order" }));
-  expect(send).toHaveBeenCalledWith({ type: "commit_output", retain: 5 });
-});
 it("keeps the selector unavailable while an order is in flight", async () => {
   render(<ThemeProvider><ThemeSettings disabled /></ThemeProvider>);
   await screen.findByText("Waiting for the current order to finish…");
@@ -186,34 +162,11 @@ it("migrates a saved legacy recipe without creating a run before Start shift", a
   localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(recipe));
   render(<GameClient media={firstShiftMedia()} />);
   await waitFor(() => expect(prepared).toHaveBeenCalledWith({ ...recipe, console: "obedience-organ" }, true));
-  expect(useFirstTurnRun).not.toHaveBeenCalled();
 });
 it("opens an explicit console link ahead of a stored preference without starting a run", async () => {
   localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(recipeForConsole("obedience-organ")));
   window.history.replaceState({}, "", "/stepanoskin/loopforge/play?console=broadcast-control");
   render(<GameClient media={firstShiftMedia()} />);
   await waitFor(() => expect(prepared).toHaveBeenCalledWith(recipeForConsole("broadcast-control"), true));
-  expect(useFirstTurnRun).not.toHaveBeenCalled();
 });
 
-it("shares saved graphics between menu and shift settings without restarting the run", async () => {
-  jest.mocked(useFirstTurnRun).mockReturnValue({ view: { ...project(initialState(7)), phase: "allocation" }, pending: false, error: "", send, restart, recover: jest.fn(), download: jest.fn() });
-  render(<GameClient legacyReview media={firstShiftMedia()} />);
-  await waitFor(() => expect(screen.getByRole("button", { name: /Start shift/ })).toBeEnabled());
-  fireEvent.click(screen.getByRole("button", { name: /Settings Graphics/ }));
-  fireEvent.change(screen.getByLabelText("Quality"), { target: { value: "performance" } });
-  expect(screen.getByLabelText("Render resolution")).toHaveValue("0.65");
-  expect(useFirstTurnRun).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Return to menu" }));
-  fireEvent.click(screen.getByRole("button", { name: /Start shift/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-  expect(screen.getByLabelText("Quality")).toHaveValue("performance");
-  fireEvent.change(screen.getByLabelText("Render resolution"), { target: { value: "0.75" } });
-  expect(JSON.parse(localStorage.getItem("loopforge.graphics.v1")!).resolution).toBe(.75);
-  fireEvent.click(screen.getByRole("button", { name: "Return to the console" }));
-  fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-  fireEvent.click(screen.getByRole("button", { name: /Settings Graphics/ }));
-  expect(screen.getByLabelText("Render resolution")).toHaveValue("0.75");
-  expect(restart).not.toHaveBeenCalled();
-  expect(send).not.toHaveBeenCalled();
-});

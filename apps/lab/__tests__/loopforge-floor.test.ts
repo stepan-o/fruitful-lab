@@ -3,7 +3,6 @@ import { BUILDING_AREA, BUILDING_BANDS, SERVICE_INFILL, SERVICE_BLOCKS, inBuildi
 import { portalRect, portalAt } from "@/lib/loopforge/spatial/floor";
 import { CONSTRUCTION_RESERVES, DELIVERY_AISLES, reservedArea } from "@/lib/loopforge/spatial/capacity";
 import { EQUIPMENT_STUDY, ROOM_STAGING } from "@/lib/loopforge/spatial/equipment";
-import { initialStudy } from "@/lib/loopforge/factory-study/kernel";
 
 describe("calibrated factory floor", () => {
   it("repacks nine metre-scale halls and fills the eastern rectangles", () => {
@@ -59,13 +58,12 @@ describe("calibrated factory floor", () => {
     expect(PORTALS).toHaveLength(14);
   });
   it("opens only Security and Conveyor on turn one and enforces access below the UI", () => {
-    const state = initialStudy(); expect(state.unlockedRooms).toEqual(["security", "conveyor"]);
-    expect(MANAGED_ROOMS.filter(r => accessible(r.id, state.unlockedRooms)).map(r => r.id)).toEqual(["security", "conveyor"]);
-    for (const r of MANAGED_ROOMS.filter(r => !accessible(r.id, state.unlockedRooms))) {
+    expect(INITIAL_UNLOCKED).toEqual(["security", "conveyor"]);
+    expect(MANAGED_ROOMS.filter(r => accessible(r.id, INITIAL_UNLOCKED)).map(r => r.id)).toEqual(["security", "conveyor"]);
+    for (const r of MANAGED_ROOMS.filter(r => !accessible(r.id, INITIAL_UNLOCKED))) {
       const destination = { x: r.rect.x + 1, y: r.rect.y + 1 };
-      expect(findTilePath({ x: 126, y: 120 }, destination, state.unlockedRooms)).toBeNull();
+      expect(findTilePath({ x: 126, y: 120 }, destination, INITIAL_UNLOCKED)).toBeNull();
     }
-    expect(state.installed).toEqual(["terminal", "gate", "drive"]);
   });
   it("connects Lobby → Dispatch → Security → Conveyor through actual thresholds", () => {
     const path = findTilePath({ x: 68, y: 104 }, { x: 126, y: 133 }, INITIAL_UNLOCKED)!;

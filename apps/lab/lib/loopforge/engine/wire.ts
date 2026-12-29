@@ -10,14 +10,14 @@ export type State = {
   events: Speech[];
 };
 import type { Actor as IntroActor, Item, Utterance } from "./kvp";
-import type { Floor } from "../shifts/playthrough";
+import type { Machine } from "./floor-view";
+export type Speech = Utterance & { kind: string; day: number; room: string };
 export type Actor = IntroActor & {
   duty: string;
   station: number;
   available: boolean;
   label: string;
 };
-export type Speech = Utterance & Floor["dialogue"][number];
 export type PublicWorld = {
   phase: "intro" | "console" | "call" | "floor";
   minute: number;
@@ -52,7 +52,7 @@ export type PublicWorld = {
     ratings: Record<string, number[]>;
     needs: number[][];
     bids: Record<string, string>;
-    machines: (Floor["machines"][number] & { cycleMs: number | null })[];
+    machines: Omit<Machine, "cycleSeconds">[];
     shot: "security" | "conveyor";
     shotSeq: number;
     opening: boolean;

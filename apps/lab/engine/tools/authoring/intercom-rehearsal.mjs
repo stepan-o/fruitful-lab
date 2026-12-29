@@ -1,4 +1,4 @@
-import {distance, length, plus, sample, WALK} from './model.mjs';
+import {distance, length, plus, sample, WALK} from '../../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
 import {atContact} from './intercom-layout.mjs';
 
 export const cues = {

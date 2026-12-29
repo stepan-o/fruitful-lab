@@ -63,10 +63,15 @@ def publish_studio(out):
     destination = out / STUDIO
     destination.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json",
-                 "legacy-plan.mjs", "truck-run.mjs", "truck-run-view.mjs", "run-geometry.mjs", "run-tuning.mjs",
-                 "intercoms.json", "intercom-layout.mjs", "intercom-rehearsal.mjs", "intercom-view.mjs",
-                 "day-one-shift.mjs", "day-one-score.mjs"):
+                 "legacy-plan.mjs", "truck-run-view.mjs", "intercoms.json", "intercom-view.mjs"):
         shutil.copyfile(ROOT / STUDIO / name, destination / name)
+    # Authoring sim lives in ENGINE; publish served copies with the shared model helper local.
+    authoring = ROOT.parents[2] / "apps/lab/engine/tools/authoring"
+    for name in ("truck-run.mjs", "run-geometry.mjs", "run-tuning.mjs", "intercom-layout.mjs",
+                 "intercom-rehearsal.mjs", "day-one-shift.mjs", "day-one-score.mjs"):
+        text = (authoring / name).read_text()
+        text = text.replace("../../../../../docs/loopforge/game-design/level-design-studio/model.mjs", "./model.mjs")
+        (destination / name).write_text(text)
     shutil.copyfile(ROOT.parent / "maps/factory-floor-plan.svg", destination / "approved-factory.svg")
     canonical = ROOT.parents[2] / "apps/lab/lib/loopforge/spatial/approved-factory.json"
     shutil.copyfile(canonical, destination / "approved-factory.json")

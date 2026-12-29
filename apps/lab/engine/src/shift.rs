@@ -8,17 +8,17 @@ static BOOK: LazyLock<Value> = LazyLock::new(|| {
 static SWAPPED: LazyLock<Vec<Vec<(String, String)>>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../content/swapped-opening.json")).unwrap()
 });
-const DESK: Point = [125300, 131250];
-const FOREMAN: Point = [126300, 142200];
+const DESK: Point = crate::campaign_anchors::P0;
+const FOREMAN: Point = crate::campaign_anchors::P1;
 const QUEUE: [Point; 8] = [
-    [126400, 128650],
-    [127700, 128000],
-    [126300, 127050],
-    [127700, 126350],
-    [126250, 125500],
-    [127700, 124800],
-    [126250, 123950],
-    [127700, 123200],
+    crate::campaign_anchors::P2,
+    crate::campaign_anchors::P3,
+    crate::campaign_anchors::P4,
+    crate::campaign_anchors::P5,
+    crate::campaign_anchors::P6,
+    crate::campaign_anchors::P7,
+    crate::campaign_anchors::P8,
+    crate::campaign_anchors::P9,
 ];
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Shift {
@@ -183,13 +183,10 @@ impl Shift {
             if id == "max" {
                 station(3)
             } else {
-                [122300 + slot % 5 * 1180, 140300 + slot / 5 * 1050]
+                [crate::campaign_anchors::QUEUE[0] + slot % 5 * crate::campaign_anchors::QUEUE_STEP[0], crate::campaign_anchors::QUEUE[1] + slot / 5 * crate::campaign_anchors::QUEUE_STEP[1]]
             }
         } else {
-            [
-                124400 + (idx as i32 % 4) * 1150,
-                140400 + (idx as i32 / 4) * 1200,
-            ]
+            [crate::campaign_anchors::LINE_QUEUE[0] + (idx as i32 % 4) * crate::campaign_anchors::LINE_STEP[0], crate::campaign_anchors::LINE_QUEUE[1] + (idx as i32 / 4) * crate::campaign_anchors::LINE_STEP[1]]
         });
     }
     fn arrived(&self, w: &World, id: &str) -> bool {
@@ -315,11 +312,11 @@ impl Shift {
             let a = w.actor("bob");
             a.duty = "detained".into();
             a.post = -1;
-            a.target = Some([122650, 131400]);
+            a.target = Some(crate::campaign_anchors::P10);
             self.say(w, "LIMEN", "No ID. Detained until the bell.")
         }
         self.next("visit");
-        w.actor("STILETTO").target = Some([129400, 132400]);
+        w.actor("STILETTO").target = Some(crate::campaign_anchors::P11);
     }
     fn lesson(&mut self, w: &mut World, kind: &str) {
         self.crew = self.entered.clone();
@@ -348,9 +345,9 @@ impl Shift {
             a.target = Some(if i < 8 {
                 QUEUE[i]
             } else if *id == "ed" {
-                [124650, 130100]
+                crate::campaign_anchors::P12
             } else {
-                [129350, 130400]
+                crate::campaign_anchors::P13
             });
         }
         w.actor("LIMEN").target = Some(if self.manual() { FOREMAN } else { DESK });
@@ -464,22 +461,22 @@ impl Shift {
                 self.stage = "work".into()
             }
             4 => self.cut("conveyor"),
-            6 => w.actor("max").target = Some([130800, 142200]),
+            6 => w.actor("max").target = Some(crate::campaign_anchors::P14),
             9 => {
                 for (i, id) in ["sam", "bob", "jo", "max"].iter().enumerate() {
                     post(w, id, i, self.t).expect("opening posts are reserved");
                 }
                 for (id, p) in [
-                    ("ed", [120650, 143900]),
-                    ("gus", [134950, 144000]),
-                    ("mae", [118600, 143200]),
-                    ("kit", [128800, 143300]),
-                    ("lou", [134000, 143100]),
-                    ("ben", [117500, 142000]),
+                    ("ed", crate::campaign_anchors::P15),
+                    ("gus", crate::campaign_anchors::P16),
+                    ("mae", crate::campaign_anchors::P17),
+                    ("kit", crate::campaign_anchors::P18),
+                    ("lou", crate::campaign_anchors::P19),
+                    ("ben", crate::campaign_anchors::P20),
                 ] {
                     w.actor(id).target = Some(p);
                 }
-                w.actor("STILETTO").target = Some([127100, 139200]);
+                w.actor("STILETTO").target = Some(crate::campaign_anchors::P21);
             }
             18 | 24 => self.due = self.t + 40,
             22 => w.actor("STILETTO").target = Some(DESK),
@@ -519,7 +516,7 @@ impl Shift {
             "demonstration" => {
                 self.cut("security");
                 self.next("card");
-                w.actor("bob").target = Some([126200, 130250])
+                w.actor("bob").target = Some(crate::campaign_anchors::P22)
             }
             "card" if self.case == "none" && self.t >= self.due => {
                 if w.agents["bob"].target.is_some() {
@@ -563,7 +560,7 @@ impl Shift {
             }
             "production" => {
                 self.cut("security");
-                w.actor("STILETTO").target = Some([129400, 132400]);
+                w.actor("STILETTO").target = Some(crate::campaign_anchors::P23);
                 self.next("return");
                 self.say(
                     w,

@@ -1,5 +1,5 @@
 import {DayOneCall, direction} from './intercom-rehearsal.mjs';
-import {distance, length, plus, sample, WALK} from './model.mjs';
+import {distance, length, plus, sample, WALK} from '../../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
 import {TruckRun, HZ, ticks, tuning} from './truck-run.mjs';
 import {shiftScore} from './day-one-score.mjs';
 

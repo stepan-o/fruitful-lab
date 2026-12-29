@@ -1,4 +1,4 @@
-import {beltPose, distance, floorClearance, length, plus} from './model.mjs';
+import {beltPose, distance, floorClearance, length, plus} from '../../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
 import {tuning} from './run-tuning.mjs';
 
 const HUMAN = .38;

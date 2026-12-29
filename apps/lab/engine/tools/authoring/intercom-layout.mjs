@@ -1,4 +1,4 @@
-import {derive, distance, floorClearance, length, plus, rect, sample, TRUCK_TIRE} from './model.mjs';
+import {derive, distance, floorClearance, length, plus, rect, sample, TRUCK_TIRE} from '../../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
 
 export const FACTORY = 'approved-factory/day-one-3';
 export const COMPACT = 'lattice-forge/compact';

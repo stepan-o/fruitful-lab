@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {beltPose, derive} from '../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
-import {COMPACT, measureLayout, stageDayOne} from '../../../../docs/loopforge/game-design/level-design-studio/intercom-layout.mjs';
-import {DayOneShift, crew} from '../../../../docs/loopforge/game-design/level-design-studio/day-one-shift.mjs';
-import {truckGeometry} from '../../../../docs/loopforge/game-design/level-design-studio/run-geometry.mjs';
+import {COMPACT, measureLayout, stageDayOne} from './authoring/intercom-layout.mjs';
+import {DayOneShift, crew} from './authoring/day-one-shift.mjs';
+import {truckGeometry} from './authoring/run-geometry.mjs';
 
 const read = url => JSON.parse(readFileSync(new URL(url, import.meta.url)));
 const studio = '../../../../docs/loopforge/game-design/level-design-studio/';

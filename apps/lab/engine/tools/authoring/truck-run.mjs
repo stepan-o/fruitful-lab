@@ -1,4 +1,4 @@
-import {beltPose, distance, length, plus} from './model.mjs';
+import {beltPose, distance, length, plus} from '../../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
 import {checkWorkingFloor, mix, motion, truckGeometry} from './run-geometry.mjs';
 import {HZ, ticks, tuning} from './run-tuning.mjs';
 

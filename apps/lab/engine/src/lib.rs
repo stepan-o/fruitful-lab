@@ -6,6 +6,7 @@ pub mod host;
 pub mod intro;
 pub mod line;
 pub mod migration;
+pub mod campaign_anchors;
 pub mod navigation;
 pub mod session;
 pub mod shift;

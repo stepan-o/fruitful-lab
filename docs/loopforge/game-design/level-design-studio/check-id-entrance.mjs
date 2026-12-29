@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {DayOneShift, crew} from './day-one-shift.mjs';
-import {COMPACT, measureLayout, pathClearance, stageDayOne} from './intercom-layout.mjs';
+import {DayOneShift, crew} from '../../../../apps/lab/engine/tools/authoring/day-one-shift.mjs';
+import {COMPACT, measureLayout, pathClearance, stageDayOne} from '../../../../apps/lab/engine/tools/authoring/intercom-layout.mjs';
 import {derive, distance} from './model.mjs';
-import {HZ} from './truck-run.mjs';
+import {HZ} from '../../../../apps/lab/engine/tools/authoring/truck-run.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
 const plan = read('./plan.json'), source = read('./intercoms.json');

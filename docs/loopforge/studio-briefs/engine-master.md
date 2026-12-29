@@ -53,6 +53,14 @@ Use *Designing Games* when an engineering choice affects agency, feedback, learn
 
 ## Current handoff
 
+### 29 December 2026 · One canonical viewer; campaign yard rebaseline parked
+
+Delivered on `studio/level-design-single-source`: the KVP live profile (`apps/lab/lib/loopforge/engine/kvp.ts`); retirement of the TS study simulations and the duplicate design playback (rehearsal page, canvas player, flow adapter, studio shift panel); app spatial modules generated from `approved-factory.json` with `--check` in `make loopforge-design-check`; one public playback route `/stepanoskin/loopforge/design/playback` with four pure presenters (art / overhead / plan / conveyor) × two modes (rehearsal / playthrough); a cross-view `step_hash` equality guard (`canonicalPlayback` in `engine/days-browser.cjs`, run by `engine/browser-test.cjs`); authoring sim relocated to `apps/lab/engine/tools/authoring` so `compile-days-one.mjs` imports locally; campaign authored points rebased by `tools/rebase-campaign-anchors.mjs`.
+
+Parked ENGINE work, with causes: (1) canonical tech doorway spans are misaligned with their room columns (Weaving's door sits over Brewery, Cortex's outside the shell); a skipped floor test documents it and it needs the owner's circulation decision. (2) The compact morning-walk yard queue and entrance are still authored at the old Security-south position while the canonical entrance is Lobby-south and the canonical shell has no yard apron, so `cargo test --test game` and the `parity.cjs` campaign-journal case stall before the Day 2 bell, and the ordinary entry below cannot currently reach it. Fix = rebase the compact yard choreography onto the canonical entrance, add a canonical yard apron zone, and rebake engine content with a documented approved cause.
+
+Evidence: `days-parity.cjs` 7247 / 31659 / 31906 native/Wasm frames green; `make loopforge-design-check` and `loopforge-browser-check` green; jest 537 passed / 1 skipped; `canonicalPlayback` guard green at a fixed seek point across all four presentations.
+
 ### 17 December 2026 · Rebuild the factory entrance in place
 
 Open [the ordinary game menu](/stepanoskin/loopforge/play) and choose **Enter factory**. The first live frame is LEVEL’s yard walk to Security. Play both pickups, dispatch the first four-brain load, send the optional truck after the first Logistics receipt, and request Medium. After blackout, start Day 2, acknowledge the quota, and post the supervisors. LIMEN at Security leads to the 4/60 call and the three approved rulings. STILETTO at Security puts LIMEN at the Conveyor receiver for inspection and reassignment. Continue through checkout, the Day 3 posting and the final bell.

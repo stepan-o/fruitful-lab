@@ -1,4 +1,4 @@
-import {plus} from './model.mjs';
+import {plus} from '../../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
 import {ticks} from './truck-run.mjs';
 
 export function* shiftScore(r) {

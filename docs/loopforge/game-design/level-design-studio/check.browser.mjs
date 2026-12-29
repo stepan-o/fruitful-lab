@@ -6,7 +6,7 @@ import {resolve, join, extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 import {conflicts, derive, readPlan} from './model.mjs';
-import {TruckRun,windows} from './truck-run.mjs';
+import {TruckRun,windows} from '../../../../apps/lab/engine/tools/authoring/truck-run.mjs';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.LOOPFORGE_PLAYWRIGHT ?? '/opt/loopforge-game/browser/node_modules/playwright');

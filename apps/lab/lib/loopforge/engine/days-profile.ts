@@ -211,3 +211,11 @@ export function decodeDaysRender(value: unknown): DaysRender {
   }
   return value as unknown as DaysRender;
 }
+
+// Presentation view-model for a conveyor machine (kept for presenters; the
+// kernel projection remains the single source of truth).
+export type Machine = {
+  name: string; title: string; crew: string[]; rate: number;
+  cycleMs: number | null; cycleSeconds: number | null;
+  carrier: string; hold: string; canClear: boolean; caller: string;
+};

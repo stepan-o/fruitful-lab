@@ -44,7 +44,8 @@ fn opportunity(g: &Game) -> Option<Value> {
         "next_morning" => "to_day",
         _ => "",
     };
-    let mut cmd = json!({"action":action,"opportunity_id":op["id"],"day":op["day"],"room":op["room"]});
+    let mut cmd =
+        json!({"action":action,"opportunity_id":op["id"],"day":op["day"],"room":op["room"]});
     if !field.is_empty() {
         cmd[field] = op["choices"][0].clone();
     }
@@ -132,7 +133,7 @@ fn idempotent_input_and_artifact_seek() {
     let records = send(
         &mut s,
         "REPLAY_SEEK",
-        json!({"tick":0,"policy":"SNAPSHOT_THEN_DIFFS"})
+        json!({"tick":0,"policy":"SNAPSHOT_THEN_DIFFS"}),
     );
     assert_eq!(records.len(), 1);
     assert!(s.pulse(500).is_empty());
@@ -150,7 +151,10 @@ fn idempotent_input_and_artifact_seek() {
     let restored = History::restore_days(save, &s.run, 0).unwrap();
     assert_eq!(restored.cursor, 0);
     assert_eq!(restored.head, at);
-    assert_eq!(restored.past(at).unwrap().project()["world"]["phase"], phase);
+    assert_eq!(
+        restored.past(at).unwrap().project()["world"]["phase"],
+        phase
+    );
 }
 #[test]
 fn evidence_and_priority_change_admission() {

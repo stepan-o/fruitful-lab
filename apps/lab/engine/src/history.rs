@@ -192,7 +192,6 @@ impl History {
         }
         Ok(h)
     }
-
 }
 pub fn difference(old: &Value, new: &Value, path: &mut Vec<Value>, ops: &mut Vec<Value>) {
     if old == new {

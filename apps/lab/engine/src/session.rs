@@ -303,7 +303,8 @@ impl Session {
                         )
                     }]);
                 }
-                let future: BTreeSet<_> = self.history
+                let future: BTreeSet<_> = self
+                    .history
                     .inputs
                     .range(self.history.cursor + 1..)
                     .map(|(_, input)| input.id.clone())

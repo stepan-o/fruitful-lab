@@ -1,67 +1,8 @@
-import { decode } from "./validate";
 import { canonical, subscription, validEnvelope, type Envelope } from "./kvp";
 
-export const schema = "loopforge_campaign_1";
 export { subscription };
-export type State = {
-  world: PublicWorld;
-  agents: Actor[];
-  items: Item[];
-  events: Speech[];
-};
-import type { Actor as IntroActor, Item, Utterance } from "./kvp";
-import type { Machine } from "./floor-view";
-export type Speech = Utterance & { kind: string; day: number; room: string };
-export type Actor = IntroActor & {
-  duty: string;
-  station: number;
-  available: boolean;
-  label: string;
-};
-export type PublicWorld = {
-  phase: "intro" | "console" | "call" | "floor";
-  minute: number;
-  layout: string;
-  quota: number;
-  topic: number;
-  clock_tick: number;
-  day_one_count: number;
-  rack: string[];
-  gate_mm: number;
-  jammed: boolean;
-  outputs: number;
-  edited_ms: number;
-  confirmed: number;
-  order: null | { station: string; text: string };
-  floor?: {
-    stage: string;
-    start: number;
-    lead: string;
-    bell: number;
-    lesson: string;
-    held: boolean;
-    posts: string[];
-    crew: string[];
-    manual: boolean;
-    closed: boolean;
-    dayCount: number;
-    status: string;
-    deadline: number;
-    waiting: string[];
-    coverage: string[];
-    ratings: Record<string, number[]>;
-    needs: number[][];
-    bids: Record<string, string>;
-    machines: Omit<Machine, "cycleSeconds">[];
-    shot: "security" | "conveyor";
-    shotSeq: number;
-    opening: boolean;
-    stroke: number;
-  };
-};
-export type Frame<S = State> = { tick: number; hash: string; state: S };
+export type Frame<S = unknown> = { tick: number; hash: string; state: S };
 export type Codec<S> = { schema: string; decode: (input: unknown) => S; anchors?: Record<string, unknown>; render?: unknown };
-const ordinary: Codec<State> = { schema, decode: (state) => decode(state as State) };
 export async function sha(text: string) {
   const bytes = await crypto.subtle.digest(
     "SHA-256",
@@ -109,9 +50,6 @@ function patch(root: unknown, entry: Op, depth = 0): unknown {
   } else throw Error("Invalid patch value");
   return copy;
 }
-export async function read(before: Frame | null, e: Envelope): Promise<Frame> {
-  return readAs(before, e, ordinary);
-}
 export async function readAs<S>(before: Frame<S> | null, e: Envelope, codec: Codec<S>): Promise<Frame<S>> {
   const p = e.payload;
   if (
@@ -139,7 +77,7 @@ export async function readAs<S>(before: Frame<S> | null, e: Envelope, codec: Cod
     );
   } else throw Error("Tick gap");
   const state = codec.decode(raw);
-  const channels = raw as State;
+  const channels = raw as { world?: unknown; agents?: unknown; items?: unknown; events?: unknown };
   if (
     !Number.isSafeInteger(tick) ||
     tick < 0 ||
@@ -152,13 +90,6 @@ export async function readAs<S>(before: Frame<S> | null, e: Envelope, codec: Cod
   return { tick, state, hash: p.step_hash as string };
 }
 type Pointer = { url: string; sha256: string };
-export async function fetchReplay(
-  p: Record<string, unknown>,
-  artifact: (url: string) => string,
-) {
-  return fetchReplayAs(p, artifact, ordinary);
-}
-
 export async function fetchReplayAs<S>(
   p: Record<string, unknown>,
   artifact: (url: string) => string,

@@ -31,7 +31,10 @@ fn field(action: &str) -> &'static str {
 
 fn answer(g: &mut Game) -> bool {
     let project = g.project();
-    let opportunities = project["world"]["opportunities"].as_array().unwrap().clone();
+    let opportunities = project["world"]["opportunities"]
+        .as_array()
+        .unwrap()
+        .clone();
     let Some(op) = opportunities
         .iter()
         .find(|o| o["action"] != "reassign")

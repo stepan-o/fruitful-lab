@@ -81,12 +81,17 @@ function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry?: string;
   const hl = Math.hypot(heading[0], heading[1]) || 1;
   const hx = heading[0] / hl, hy = heading[1] / hl;
   const bias = hx * .11;
-  const move = a.walking;
+  // The intro march moves agents via authored opening frames (empty path), so walking
+  // alone is false there; duty "walking" covers it. Old panel just swung legs side to side.
+  const move = a.walking || a.duty === "walking";
   const phase = (a.id.charCodeAt(0) + (a.id.charCodeAt(1) || 0)) % 7;
   // Simplistic walking/interaction motion from the old panel: stride + tool reach when
   // active, idle sway / blink / carry sway when standing, so queued robots still read alive.
   const bob = move ? Math.sin(t * 12) * .04 : Math.sin(t * 2 + phase) * .015;
-  const stride = move ? Math.sin(t * 11) * .21 : 0;
+  const swing = move ? Math.sin(t * 11) : 0;
+  const stride = swing * .26;
+  const liftL = move ? Math.max(0, swing) * .07 : 0;
+  const liftR = move ? Math.max(0, -swing) * .07 : 0;
   const blink = Math.sin(t * 1.3 + phase * 7) > .985;
   const sway = carry ? Math.sin(t * 3 + phase) * .03 : 0;
   const torso = -top * .61;
@@ -100,7 +105,7 @@ function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry?: string;
   return <g transform={`translate(${p[0]},${p[1]})`}>
     <ellipse rx={.47} ry={.18} fill="#00000055"/>
     <g transform={`translate(0,${bob})`}>
-      <path d={`M${-body * .33},${torso + .26} L-.25,-.3 L${-.19 + stride},-.03 M${body * .33},${torso + .26} L.25,-.3 L${.19 - stride},-.03`} stroke="#b1cccd" strokeWidth={.12} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      <path d={`M${-body * .33},${torso + .26} L-.25,-.3 L${-.19 + stride},${-.03 - liftL} M${body * .33},${torso + .26} L.25,-.3 L${.19 - stride},${-.03 - liftR}`} stroke="#b1cccd" strokeWidth={.12} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       <path d={`M${-body * .78},${torso - .2} H${body * .78} L${body * .48},${torso + .24} H${-body * .48}Z`} fill={accent} stroke="#111b19" strokeWidth={.05}/>
       {profile.neck && <line x1={bias} y1={torso - .10} x2={bias} y2={-top + .12} stroke="#b1cccd" strokeWidth={.12} strokeLinecap="round"/>}
       <path d={`M${-body * .76},${torso - .09} L${left[0]},${left[1]} M${body * .76},${torso - .09} L${carry ? hand[0] + .24 : arm[0]},${carry ? hand[1] : arm[1]}`} stroke="#b1cccd" strokeWidth={.12} strokeLinecap="round" strokeLinejoin="round" fill="none"/>

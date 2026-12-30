@@ -109,6 +109,7 @@ const F = {
     security: [.32, .38, .43, .72], conveyor: [.10, .16, .38, .38], brewery: [.30, .15, .31, .26],
     weaving: [.48, .10, .34, .30], theatre: [.42, .27, .31, .27], cortex: [.03, .30, .39, .32],
     lobby: [.65, .02, .36, .60], dispatch: [.15, .37, .75, .42], shipping: [.30, .38, .46, .27],
+    concourse: [.10, .20, .80, .60], 'pipe-gallery': [.02, .20, .96, .60],
   },
   // Reserves, aisles and staging sit in the canonical rooms' clear areas: the Conveyor
   // starter line occupies the north-east cluster, so its plots take the west band, the

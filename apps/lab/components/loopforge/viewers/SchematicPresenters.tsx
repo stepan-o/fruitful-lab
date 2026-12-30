@@ -9,7 +9,7 @@ import geom from "@/lib/loopforge/intro/geometry.json";
 import canonical from "@/lib/loopforge/spatial/approved-factory.json";
 import {GALLERIES, PORTALS, ZONES, portalRect} from "@/lib/loopforge/spatial/floor";
 
-type Props = {frame: Frame<DaysState>; render: DaysRender; captioned: boolean};
+type Props = {frame: Frame<DaysState>; render: DaysRender; captioned: boolean; onReady?: () => void};
 const conveyor = geom.zones.find(z => z.id === "conveyor")!;
 const OX = Math.min(...conveyor.polygon.map(p => p[0])), OY = Math.min(...conveyor.polygon.map(p => p[1]));
 const m = (x: number, y: number): [number, number] => [x / 1000 + OX, y / 1000 + OY];
@@ -76,7 +76,8 @@ function viewBounds(frame: Frame<DaysState>) {
 }
 
 /** Overhead schematic: the whole canonical floor, live cast and captions. */
-export function OverheadPresenter({frame, render, captioned}: Props) {
+export function OverheadPresenter({frame, render, captioned, onReady}: Props) {
+  useEffect(() => { onReady?.(); }, [onReady]);
   const ref = useCanvas((ctx, w, h) => {
     const {s, ox, oy} = fit(w, h, viewBounds(frame));
     const X = (x: number) => ox + x * s, Y = (y: number) => oy + y * s;
@@ -142,7 +143,8 @@ export function OverheadPresenter({frame, render, captioned}: Props) {
 }
 
 /** Measured plan: canonical rooms, thresholds and dimensions with the live cast overlaid. */
-export function PlanPresenter({frame, captioned}: Props) {
+export function PlanPresenter({frame, captioned, onReady}: Props) {
+  useEffect(() => { onReady?.(); }, [onReady]);
   const b = viewBounds(frame);
   const lines = captions(frame);
   return <div style={{position: "relative", width: "100%", height: "100%"}}>
@@ -180,7 +182,8 @@ export function PlanPresenter({frame, captioned}: Props) {
 }
 
 /** Conveyor study schematic: the compact line, its crew posts, drive order and truck. */
-export function ConveyorPresenter({frame, render, captioned}: Props) {
+export function ConveyorPresenter({frame, render, captioned, onReady}: Props) {
+  useEffect(() => { onReady?.(); }, [onReady]);
   // The conveyor study lives in the compact choreography frame; no canonical anchor here.
   const boxes = Object.entries(render.geometry.fixtures);
   const xs = boxes.flatMap(([, b]) => [b.x, b.x + b.w]), ys = boxes.flatMap(([, b]) => [b.y, b.y + b.h]);

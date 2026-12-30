@@ -452,9 +452,9 @@ function GameSession({media, design = false}: Props) {
       chooseRoom={room => {if (w) setCamera({day: w.day, room});}} intent={intent}
       tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={firstPaint} interactive={interactive}/>}
     {visible && presentation !== "art" && <main style={{position: "relative", width: "100%", height: "100%", minHeight: 480}} aria-label={`${presentation} presentation`}>
-      {presentation === "overhead" && <OverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned}/>}
-      {presentation === "plan" && <PlanPresenter frame={visible.frame} render={visible.render} captioned={captioned}/>}
-      {presentation === "conveyor" && <ConveyorPresenter frame={visible.frame} render={visible.render} captioned={captioned}/>}
+      {presentation === "overhead" && <OverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+      {presentation === "plan" && <PlanPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+      {presentation === "conveyor" && <ConveyorPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
     </main>}
     <dialog ref={dialog} className={s.menuDialog} onClose={closeSettings} aria-labelledby="menu-settings-title"
       onClick={e => {if (e.target === dialog.current) closeSettings();}}>

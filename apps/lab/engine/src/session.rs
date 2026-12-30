@@ -352,7 +352,7 @@ impl Session {
                                 Ok(())
                             }
                             "RATE" => match payload["rate_milli"].as_u64() {
-                                Some(n @ (500 | 1000 | 2000)) => {
+                                Some(n @ (500 | 1000 | 2000 | 4000)) => {
                                     self.rate = n as u32 / 500;
                                     Ok(())
                                 }

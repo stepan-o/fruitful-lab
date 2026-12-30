@@ -12,7 +12,7 @@
  * world.phase instead of the retired TruckRun snapshot; wash timers use operation_ticks.
  * The static compact `truck` fixture is NOT scenery: the truck is dynamic (world.truck) and
  * anchors at the WEST gate (dispatch-conveyor span), never at the Security inspection hinge. */
-import {useEffect, type CSSProperties} from "react";
+import {useEffect, useRef, type CSSProperties} from "react";
 import type {DaysAgent, DaysRender, DaysState} from "@/lib/loopforge/engine/days-profile";
 import geom from "@/lib/loopforge/intro/geometry.json";
 import canonical from "@/lib/loopforge/spatial/approved-factory.json";
@@ -73,7 +73,7 @@ const SIL: Record<string, {body: number; head: number; top: number; jaw?: boolea
 
 /** Procedural robot sprite ported from drawing.mjs robot(): shadow, legs with stride, torso,
  * arms (carry / tool reach), head with jaw/cap/crest/eyes/visor, supervisor shoulders+blade. */
-function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry?: string; labelAt: [number, number]}) {
+function Robot({a, t, carry, move, labelAt}: {a: DaysAgent; t: number; carry?: string; move: boolean; labelAt: [number, number]}) {
   const profile = SIL[a.id] ?? {body: .4, head: .3, top: 1.2, eyes: true};
   const {body, head} = profile;
   const top = profile.top;
@@ -81,9 +81,6 @@ function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry?: string;
   const hl = Math.hypot(heading[0], heading[1]) || 1;
   const hx = heading[0] / hl, hy = heading[1] / hl;
   const bias = hx * .11;
-  // The intro march moves agents via authored opening frames (empty path), so walking
-  // alone is false there; duty "walking" covers it. Old panel just swung legs side to side.
-  const move = a.walking || a.duty === "walking";
   const phase = (a.id.charCodeAt(0) + (a.id.charCodeAt(1) || 0)) % 7;
   // Simplistic walking/interaction motion from the old panel: stride + tool reach when
   // active, idle sway / blink / carry sway when standing, so queued robots still read alive.
@@ -146,6 +143,19 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
   const cam = shotCamera(frame.state, w);
   const b = {x: cam.centre[0] - cam.span[0] / 2, y: cam.centre[1] - cam.span[1] / 2, w: cam.span[0], h: cam.span[1]};
   const t = frame.tick / 20;
+  // Motion from actual frame-to-frame displacement: the intro march moves agents via
+  // authored opening frames (empty path, duty not "walking"), so flags alone miss it.
+  const prevPos = useRef<Map<string, [number, number]>>(new Map());
+  const moved = new Set<string>();
+  for (const a of frame.state.agents) {
+    const prev = prevPos.current.get(a.id);
+    if (prev && Math.abs(prev[0] - a.x_mm) + Math.abs(prev[1] - a.y_mm) > 0.5) moved.add(a.id);
+  }
+  // Update the reference AFTER commit: writing it during render would make StrictMode's
+  // second (committed) pass see prev == cur and drop the motion.
+  useEffect(() => {
+    for (const a of frame.state.agents) prevPos.current.set(a.id, [a.x_mm, a.y_mm]);
+  }, [frame.tick]);
   const lines = w.captions.filter(c => c.presentation_tick <= w.presentation_tick && w.presentation_tick < c.presentation_tick + c.duration_ticks);
   const register = canonical.anchors.find(a => a.name === "Register clerk")?.floor ?? [28.2875, 40.4375];
   const hinge = geom.gate.hinge;
@@ -230,7 +240,7 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
       })}
       {/* crew robot sprites, sorted north-first, staggered labels */}
       {[...frame.state.agents].sort((a, b2) => a.y_mm - b2.y_mm).map((a, i) =>
-        <Robot key={a.id} a={a} t={t} carry={frame.state.items.find(it => it.holder_id === a.id)?.kind} labelAt={[0, i % 2 ? 1.5 : .95]}/>)}
+        <Robot key={a.id} a={a} t={t} move={a.walking || a.duty === "walking" || moved.has(a.id)} carry={frame.state.items.find(it => it.holder_id === a.id)?.kind} labelAt={[0, i % 2 ? 1.5 : .95]}/>)}
     </svg>
     {/* shot strip */}
     <div style={{padding: "6px 14px", background: "#1a2622", color: "#b6c6ad", fontSize: 12}}>

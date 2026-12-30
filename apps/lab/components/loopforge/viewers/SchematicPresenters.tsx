@@ -6,20 +6,22 @@ import {useEffect, useRef, useState} from "react";
 import type {DaysRender, DaysState} from "@/lib/loopforge/engine/days-profile";
 import type {Frame} from "@/lib/loopforge/engine/wire";
 import geom from "@/lib/loopforge/intro/geometry.json";
+import canonical from "@/lib/loopforge/spatial/approved-factory.json";
 import {GALLERIES, PORTALS, ZONES, portalRect} from "@/lib/loopforge/spatial/floor";
 
 type Props = {frame: Frame<DaysState>; render: DaysRender; captioned: boolean};
 const conveyor = geom.zones.find(z => z.id === "conveyor")!;
 const OX = Math.min(...conveyor.polygon.map(p => p[0])), OY = Math.min(...conveyor.polygon.map(p => p[1]));
 const m = (x: number, y: number): [number, number] => [x / 1000 + OX, y / 1000 + OY];
+// Generated spatial tiles are relative to the canonical shell origin; walls, fixtures and
+// the kernel cast are absolute metres. Convert tiles back to absolute metres everywhere.
+const GOX = Math.min(...geom.zones.flatMap(z => z.polygon.map(p => p[0])));
+const GOY = Math.min(...geom.zones.flatMap(z => z.polygon.map(p => p[1])));
 const BOUNDS = (() => {
-  const rects = [...ZONES.map(z => z.rect), ...GALLERIES];
-  const x = Math.min(...rects.map(r => r.x)) / 8, y = Math.min(...rects.map(r => r.y)) / 8;
-  return {
-    x, y,
-    w: Math.max(...rects.map(r => r.x + r.w)) / 8 - x,
-    h: Math.max(...rects.map(r => r.y + r.h)) / 8 - y,
-  };
+  const pts = geom.zones.flatMap(z => z.polygon)
+    .concat(canonical.galleries.flatMap(g => [[g.x, g.y], [g.x + g.w, g.y + g.h]]));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return {x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)};
 })();
 const ROOM_FILL: Record<string, string> = {security: "#273d3e", conveyor: "#413a31", lobby: "#36403a"};
 const CAST: Record<string, string> = {
@@ -65,7 +67,7 @@ export function OverheadPresenter({frame, render, captioned}: Props) {
     const X = (x: number) => ox + x * s, Y = (y: number) => oy + y * s;
     ctx.fillStyle = "#142824"; ctx.fillRect(0, 0, w, h);
     for (const z of ZONES) {
-      const r = {x: z.rect.x / 8, y: z.rect.y / 8, w: z.rect.w / 8, h: z.rect.h / 8};
+      const r = {x: z.rect.x / 8 + GOX, y: z.rect.y / 8 + GOY, w: z.rect.w / 8, h: z.rect.h / 8};
       ctx.fillStyle = ROOM_FILL[z.id] ?? "#293633";
       ctx.fillRect(X(r.x), Y(r.y), r.w * s, r.h * s);
       ctx.fillStyle = "#b6c6ad"; ctx.font = `${Math.max(9, 1.1 * s)}px sans-serif`;
@@ -73,20 +75,29 @@ export function OverheadPresenter({frame, render, captioned}: Props) {
     }
     for (const g of GALLERIES) {
       ctx.fillStyle = "#465548";
-      ctx.fillRect(X(g.x / 8), Y(g.y / 8), g.w / 8 * s, g.h / 8 * s);
+      ctx.fillRect(X(g.x / 8 + GOX), Y(g.y / 8 + GOY), g.w / 8 * s, g.h / 8 * s);
     }
+    // Walls: the canonical boundary bands, drawn as thin lines so rooms read as rooms.
+    ctx.strokeStyle = "#a6b2a1"; ctx.lineWidth = Math.max(1, .1 * s);
+    for (const w of geom.walls) {
+      ctx.strokeRect(X(w.x), Y(w.y), Math.max(w.w * s, 1), Math.max(w.h * s, 1));
+    }
+    // Doorway gaps: highlight only openings whose span lies inside the shell.
     for (const p of PORTALS) {
       const r = portalRect(p);
-      ctx.fillStyle = "#727766";
-      ctx.fillRect(X(r.x / 8), Y(r.y / 8), r.w / 8 * s, r.h / 8 * s);
+      const mx = (r.x + r.w / 2) / 8 + GOX, my = (r.y + r.h / 2) / 8 + GOY;
+      if (mx < BOUNDS.x || mx > BOUNDS.x + BOUNDS.w || my < BOUNDS.y || my > BOUNDS.y + BOUNDS.h) continue;
+      ctx.fillStyle = "#c3a67a";
+      ctx.fillRect(X(r.x / 8 + GOX), Y(r.y / 8 + GOY), r.w / 8 * s, r.h / 8 * s);
     }
     for (const {id, kind, rect: box} of geom.fixtures) {
-      ctx.fillStyle = "#59675c"; ctx.strokeStyle = "#829381"; ctx.lineWidth = 1;
+      ctx.fillStyle = kind === "machine" ? "#6b7a6e" : "#59675c";
+      ctx.strokeStyle = "#829381"; ctx.lineWidth = 1;
       ctx.fillRect(X(box.x), Y(box.y), box.w * s, box.h * s);
       ctx.strokeRect(X(box.x), Y(box.y), box.w * s, box.h * s);
       if (kind !== "machine") continue;
-      ctx.fillStyle = "#d9c796"; ctx.font = `${Math.max(8, .8 * s)}px monospace`;
-      ctx.fillText(id.toUpperCase(), X(box.x), Y(box.y) + box.h * s + .9 * s);
+      ctx.fillStyle = "#d9c796"; ctx.font = `${Math.max(8, .7 * s)}px monospace`;
+      ctx.fillText(id.toUpperCase(), X(box.x), Y(box.y) - .35 * s);
     }
     for (const item of frame.state.items) {
       if (item.x_mm === undefined || item.y_mm === undefined) continue;
@@ -94,13 +105,15 @@ export function OverheadPresenter({frame, render, captioned}: Props) {
       ctx.fillStyle = item.kind === "card" ? "#e3bc61" : "#e08585";
       ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(2, .22 * s), 0, Math.PI * 2); ctx.fill();
     }
-    for (const a of frame.state.agents) {
+    frame.state.agents.forEach((a, i) => {
       const p = m(a.x_mm, a.y_mm);
       ctx.fillStyle = CAST[a.id] ?? "#cfd8cf";
-      ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(3, .34 * s), 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#e8efe6"; ctx.font = `${Math.max(8, .8 * s)}px monospace`;
-      ctx.fillText(a.id, X(p[0]) + .5 * s, Y(p[1]) - .4 * s);
-    }
+      ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(3, .3 * s), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e8efe6"; ctx.font = `${Math.max(8, .75 * s)}px monospace`;
+      // Stagger labels above/below so a queued column stays readable.
+      const dy = i % 2 ? 1.1 : -.6;
+      ctx.fillText(a.id, X(p[0]) + .45 * s, Y(p[1]) + dy * s);
+    });
   }, [frame, render]);
   const lines = captions(frame);
   return <div style={{position: "relative", width: "100%", height: "100%"}}>
@@ -119,24 +132,27 @@ export function PlanPresenter({frame, captioned}: Props) {
   const lines = captions(frame);
   return <div style={{position: "relative", width: "100%", height: "100%"}}>
     <svg viewBox={`${b.x - 2} ${b.y - 2} ${b.w + 4} ${b.h + 4}`} style={{width: "100%", height: "100%", display: "block", background: "#142824"}} role="img" aria-label="Measured canonical floor plan">
-      {GALLERIES.map((g, i) => <rect key={i} x={g.x / 8} y={g.y / 8} width={g.w / 8} height={g.h / 8} fill="#465548"/>)}
+      {GALLERIES.map((g, i) => <rect key={i} x={g.x / 8 + GOX} y={g.y / 8 + GOY} width={g.w / 8} height={g.h / 8} fill="#465548"/>)}
       {ZONES.map(z => {
-        const r = {x: z.rect.x / 8, y: z.rect.y / 8, w: z.rect.w / 8, h: z.rect.h / 8};
+        const r = {x: z.rect.x / 8 + GOX, y: z.rect.y / 8 + GOY, w: z.rect.w / 8, h: z.rect.h / 8};
         return <g key={z.id}>
           <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={ROOM_FILL[z.id] ?? "#293633"} stroke="#8aab89" strokeWidth={.12}/>
           <text x={r.x + .8} y={r.y + 2} fill="#d9c796" fontSize={1.5} fontFamily="monospace">{z.short.toUpperCase()}</text>
           <text x={r.x + .8} y={r.y + 3.6} fill="#829283" fontSize={1.1} fontFamily="monospace">{r.w.toFixed(1)} × {r.h.toFixed(1)} m</text>
         </g>;
       })}
+      {geom.walls.map((w, i) => <rect key={i} x={w.x} y={w.y} width={Math.max(w.w, .12)} height={Math.max(w.h, .12)} fill="#a6b2a1"/>)}
       {PORTALS.map(p => {
         const r = portalRect(p);
-        return <rect key={p.id} x={r.x / 8} y={r.y / 8} width={r.w / 8} height={r.h / 8} fill="#c3a67a"/>;
+        const mx = (r.x + r.w / 2) / 8 + GOX, my = (r.y + r.h / 2) / 8 + GOY;
+        if (mx < b.x || mx > b.x + b.w || my < b.y || my > b.y + b.h) return null;
+        return <rect key={p.id} x={r.x / 8 + GOX} y={r.y / 8 + GOY} width={r.w / 8} height={r.h / 8} fill="#c3a67a"/>;
       })}
-      {frame.state.agents.map(a => {
+      {frame.state.agents.map((a, i) => {
         const p = m(a.x_mm, a.y_mm);
         return <g key={a.id}>
           <circle cx={p[0]} cy={p[1]} r={.4} fill={CAST[a.id] ?? "#cfd8cf"}/>
-          <text x={p[0] + .6} y={p[1] - .5} fill="#e8efe6" fontSize={1.1} fontFamily="monospace">{a.id}</text>
+          <text x={p[0] + .6} y={p[1] + (i % 2 ? 1.4 : -.7)} fill="#e8efe6" fontSize={1.1} fontFamily="monospace">{a.id}</text>
         </g>;
       })}
     </svg>

@@ -63,10 +63,22 @@ function fit(w: number, h: number, b: {x: number; y: number; w: number; h: numbe
   return {s, ox: (w - b.w * s) / 2 - b.x * s, oy: (h - b.h * s) / 2 - b.y * s};
 }
 
+/** View bounds: the shell plus wherever the live cast currently is (yard march included). */
+function viewBounds(frame: Frame<DaysState>) {
+  let {x, y, w, h} = BOUNDS;
+  let x1 = x + w, y1 = y + h;
+  for (const a of frame.state.agents) {
+    const p = m(a.x_mm, a.y_mm);
+    x = Math.min(x, p[0] - 2); y = Math.min(y, p[1] - 2);
+    x1 = Math.max(x1, p[0] + 2); y1 = Math.max(y1, p[1] + 2);
+  }
+  return {x, y, w: x1 - x, h: y1 - y};
+}
+
 /** Overhead schematic: the whole canonical floor, live cast and captions. */
 export function OverheadPresenter({frame, render, captioned}: Props) {
   const ref = useCanvas((ctx, w, h) => {
-    const {s, ox, oy} = fit(w, h, BOUNDS);
+    const {s, ox, oy} = fit(w, h, viewBounds(frame));
     const X = (x: number) => ox + x * s, Y = (y: number) => oy + y * s;
     ctx.fillStyle = "#142824"; ctx.fillRect(0, 0, w, h);
     for (const z of ZONES) {
@@ -131,7 +143,7 @@ export function OverheadPresenter({frame, render, captioned}: Props) {
 
 /** Measured plan: canonical rooms, thresholds and dimensions with the live cast overlaid. */
 export function PlanPresenter({frame, captioned}: Props) {
-  const b = BOUNDS;
+  const b = viewBounds(frame);
   const lines = captions(frame);
   return <div style={{position: "relative", width: "100%", height: "100%"}}>
     <svg viewBox={`${b.x - 2} ${b.y - 2} ${b.w + 4} ${b.h + 4}`} style={{width: "100%", height: "100%", display: "block", background: "#142824"}} role="img" aria-label="Measured canonical floor plan">

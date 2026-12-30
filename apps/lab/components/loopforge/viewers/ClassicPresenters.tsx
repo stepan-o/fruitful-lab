@@ -48,6 +48,28 @@ const BOUNDS = (() => {
   return {x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)};
 })();
 
+/** Shared camera: kernel shot framing when present, else whole-factory fit.
+ * Studio uses the same centre/span so both presentations zoom identically. */
+export function shotCamera(state: DaysState, world: DaysState["world"]): {centre: [number, number]; span: [number, number]} {
+  let centre: [number, number] = [BOUNDS.x + BOUNDS.w / 2, BOUNDS.y + BOUNDS.h / 2];
+  let span: [number, number] = [BOUNDS.w + 4, BOUNDS.h + 4];
+  const shot = world.shot;
+  if (shot && shot.targets.length) {
+    const pts = shot.targets.map(t => {
+      if (typeof t === "string") {
+        const a = state.agents.find(x => x.id === t);
+        return a ? m(a.x_mm, a.y_mm) : centre;
+      }
+      return m(t[0], t[1]);
+    });
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    centre = [(Math.min(...xs) + Math.max(...xs)) / 2 + shot.offset_mm[0] / 1000,
+      (Math.min(...ys) + Math.max(...ys)) / 2 + shot.offset_mm[1] / 1000];
+    span = [Math.max(14, Math.max(...xs) - Math.min(...xs) + 8), Math.max(11, Math.max(...ys) - Math.min(...ys) + 7)];
+  }
+  return {centre, span};
+}
+
 function useCanvas(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, deps: unknown[]) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({w: 0, h: 0});
@@ -75,23 +97,7 @@ export function ClassicOverheadPresenter({frame, captioned, onReady}: Props) {
   const state = frame.state;
   const world = state.world;
   const ref = useCanvas((ctx, width, height) => {
-    // Camera: kernel shot framing when present, else whole-factory fit.
-    let centre: [number, number] = [BOUNDS.x + BOUNDS.w / 2, BOUNDS.y + BOUNDS.h / 2];
-    let span: [number, number] = [BOUNDS.w + 4, BOUNDS.h + 4];
-    const shot = world.shot;
-    if (shot && shot.targets.length) {
-      const pts = shot.targets.map(t => {
-        if (typeof t === "string") {
-          const a = state.agents.find(x => x.id === t);
-          return a ? m(a.x_mm, a.y_mm) : centre;
-        }
-        return m(t[0], t[1]);
-      });
-      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-      centre = [(Math.min(...xs) + Math.max(...xs)) / 2 + shot.offset_mm[0] / 1000,
-        (Math.min(...ys) + Math.max(...ys)) / 2 + shot.offset_mm[1] / 1000];
-      span = [Math.max(14, Math.max(...xs) - Math.min(...xs) + 8), Math.max(11, Math.max(...ys) - Math.min(...ys) + 7)];
-    }
+    const {centre, span} = shotCamera(state, world);
     const scale = Math.min(width / span[0], height / span[1]);
     const project = ([x, y]: [number, number]): [number, number] =>
       [(x - centre[0]) * scale + width / 2, (y - centre[1]) * scale + height / 2];

@@ -17,6 +17,7 @@ import type {DaysAgent, DaysRender, DaysState} from "@/lib/loopforge/engine/days
 import geom from "@/lib/loopforge/intro/geometry.json";
 import canonical from "@/lib/loopforge/spatial/approved-factory.json";
 import {GALLERIES, PORTALS, portalRect} from "@/lib/loopforge/spatial/floor";
+import {shotCamera} from "./ClassicPresenters";
 
 type Props = {frame: {tick: number; state: DaysState}; render: DaysRender; captioned: boolean; onReady?: () => void};
 
@@ -54,17 +55,6 @@ const SHOT_FALLBACK: Record<string, string> = {
   checkout: "Security · checkout",
   complete: "Day 1 · the bell",
 };
-
-function viewBounds(frame: Props["frame"]) {
-  let {x, y, w, h} = BOUNDS;
-  let x1 = x + w, y1 = y + h;
-  for (const a of frame.state.agents) {
-    const p = m(a.x_mm, a.y_mm);
-    x = Math.min(x, p[0] - 2); y = Math.min(y, p[1] - 2);
-    x1 = Math.max(x1, p[0] + 2); y1 = Math.max(y1, p[1] + 2);
-  }
-  return {x, y, w: x1 - x, h: y1 - y};
-}
 
 const SIL: Record<string, {body: number; head: number; top: number; jaw?: boolean; neck?: boolean; eyes?: boolean; cap?: boolean; crest?: boolean; supervisor?: boolean}> = {
   max: {body: .52, head: .37, top: 1.42, jaw: true},
@@ -134,8 +124,10 @@ function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry: boolean;
 
 export function StudioPresenter({frame, render, captioned, onReady}: Props) {
   useEffect(() => { onReady?.(); }, [onReady]);
-  const b = viewBounds(frame);
   const w = frame.state.world;
+  // Same camera as Classic: kernel shot framing when present, else whole-factory fit.
+  const cam = shotCamera(frame.state, w);
+  const b = {x: cam.centre[0] - cam.span[0] / 2, y: cam.centre[1] - cam.span[1] / 2, w: cam.span[0], h: cam.span[1]};
   const t = frame.tick / 20;
   const lines = w.captions.filter(c => c.presentation_tick <= w.presentation_tick && w.presentation_tick < c.presentation_tick + c.duration_ticks);
   const register = canonical.anchors.find(a => a.name === "Register clerk")?.floor ?? [28.2875, 40.4375];
@@ -170,8 +162,8 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
       <span style={{fontWeight: 700}}>Lattice Forge</span>
       <span style={{color: "#829283"}}>20 × 18 m · North up</span>
     </div>
-    <svg viewBox={`${b.x - 2} ${b.y - 2} ${b.w + 4} ${b.h + 4}`} style={{flex: 1, minHeight: 240, width: "100%", display: "block", background: "#142824"}} role="img" aria-label="Studio shift view of the canonical factory">
-      <rect x={b.x - 2} y={b.y - 2} width={b.w + 4} height={b.h + 4} fill="#142824"/>
+    <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} style={{flex: 1, minHeight: 240, width: "100%", display: "block", background: "#142824"}} role="img" aria-label="Studio shift view of the canonical factory">
+      <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="#142824"/>
       {geom.zones.map(z => <path key={z.id} d={z.polygon.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ") + "Z"} fill={ZONE_FILL[z.id] ?? "#293633"}/>)}
       {GALLERIES.map((g, i) => <rect key={i} x={g.x / 8 + GOX} y={g.y / 8 + GOY} width={g.w / 8} height={g.h / 8} fill="#465548"/>)}
       {["L2", "L3", "D1", "D2", "D3"].flatMap(id => ((geom.roomObjects as Record<string, {x: number; y: number; w: number; h: number}[]>)[id] ?? []).map((r, i) =>

@@ -73,7 +73,7 @@ const SIL: Record<string, {body: number; head: number; top: number; jaw?: boolea
 
 /** Procedural robot sprite ported from drawing.mjs robot(): shadow, legs with stride, torso,
  * arms (carry / tool reach), head with jaw/cap/crest/eyes/visor, supervisor shoulders+blade. */
-function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry: boolean; labelAt: [number, number]}) {
+function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry?: string; labelAt: [number, number]}) {
   const profile = SIL[a.id] ?? {body: .4, head: .3, top: 1.2, eyes: true};
   const {body, head} = profile;
   const top = profile.top;
@@ -113,9 +113,14 @@ function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry: boolean;
         <line x1={-.57} y1={torso + .33} x2={-.8} y2={torso + .62} stroke="#e08585" strokeWidth={.07}/>
         <line x1={.57} y1={torso + .33} x2={.8} y2={torso + .62} stroke="#e08585" strokeWidth={.07}/>
       </>}
+      {/* Carried item by kind: ID cards are small gold cards, not brain cradles. */}
       {carry && <g transform={`translate(${hand[0]},${hand[1]}) scale(.64)`}>
-        <path d="M-.68,-.22 H.68 L.50,.46 H-.50Z" fill="#59675c" stroke="#829381" strokeWidth={.06}/>
-        <path d="M-.34,.17 L-.42,-.05 L-.21,-.29 H.22 L.43,-.06 L.34,.17Z" fill="#acadd1"/>
+        {carry === "card"
+          ? <rect x={-.3} y={-.22} width={.6} height={.42} rx={.05} fill="#e3bc61" stroke="#111b19" strokeWidth={.05}/>
+          : <>
+              <path d="M-.68,-.22 H.68 L.50,.46 H-.50Z" fill="#59675c" stroke="#829381" strokeWidth={.06}/>
+              <path d="M-.34,.17 L-.42,-.05 L-.21,-.29 H.22 L.43,-.06 L.34,.17Z" fill={carry === "cortex" ? "#acadd1" : "#e08585"}/>
+            </>}
       </g>}
     </g>
     <text x={labelAt[0]} y={labelAt[1]} fill="#e8efe6" fontSize={.8} fontFamily="monospace" textAnchor="middle">{a.id}</text>
@@ -213,7 +218,7 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
       })}
       {/* crew robot sprites, sorted north-first, staggered labels */}
       {[...frame.state.agents].sort((a, b2) => a.y_mm - b2.y_mm).map((a, i) =>
-        <Robot key={a.id} a={a} t={t} carry={frame.state.items.some(it => it.holder_id === a.id)} labelAt={[0, i % 2 ? 1.5 : .95]}/>)}
+        <Robot key={a.id} a={a} t={t} carry={frame.state.items.find(it => it.holder_id === a.id)?.kind} labelAt={[0, i % 2 ? 1.5 : .95]}/>)}
     </svg>
     {/* shot strip */}
     <div style={{padding: "6px 14px", background: "#1a2622", color: "#b6c6ad", fontSize: 12}}>

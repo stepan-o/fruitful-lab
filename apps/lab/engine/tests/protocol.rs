@@ -1,7 +1,9 @@
 use loopforge_engine::{
     bdi::{Desire, Evidence},
-    history::{hash, History, Journal},
+    history::{hash, History},
+    run::Game,
     session::{envelope, Session, SCHEMA},
+    world::Actor,
 };
 use serde_json::{json, Value};
 fn send(s: &mut Session, k: &str, p: Value) -> Vec<Value> {
@@ -24,6 +26,38 @@ fn join(s: &mut Session, channels: Value) -> Vec<Value> {
         "SUBSCRIBE",
         json!({"stream":"LIVE","compression":"NONE","snapshot_policy":"ON_JOIN","diff_policy":"DIFF_ONLY","channels":channels}),
     )
+}
+fn opportunity(g: &Game) -> Option<Value> {
+    let project = g.project();
+    let op = project["world"]["opportunities"]
+        .as_array()?
+        .iter()
+        .find(|o| o["action"] != "reassign")?
+        .clone();
+    let action = op["action"].as_str()?.to_string();
+    let field = match action.as_str() {
+        "dispatch" => "load",
+        "request_speed" => "speed",
+        "appoint" => "security",
+        "rule" | "checkout_rule" => "choice",
+        "inspect" => "post",
+        "next_morning" => "to_day",
+        _ => "",
+    };
+    let mut cmd = json!({"action":action,"opportunity_id":op["id"],"day":op["day"],"room":op["room"]});
+    if !field.is_empty() {
+        cmd[field] = op["choices"][0].clone();
+    }
+    Some(cmd)
+}
+fn advance_to_opportunity(s: &mut Session) -> Value {
+    for _ in 0..4000 {
+        if let Some(cmd) = opportunity(&s.history.game) {
+            return cmd;
+        }
+        s.history.step();
+    }
+    panic!("no opportunity reached")
 }
 #[test]
 fn negotiation_and_resync() {
@@ -70,7 +104,9 @@ fn idempotent_input_and_artifact_seek() {
     let mut s = session();
     let joined = join(&mut s, json!(["WORLD", "AGENTS", "ITEMS", "EVENTS"]));
     s.applied(0, joined[1]["payload"]["step_hash"].as_str().unwrap());
-    let cmd = json!({"client_cmd_id":"skip-1","tick_target":1,"cmd":{"type":"WORLD_NUDGE","payload":{"action":"skip"}}});
+    let nudge = advance_to_opportunity(&mut s);
+    let at = s.history.cursor + 1;
+    let cmd = json!({"client_cmd_id":"nudge-1","tick_target":at,"cmd":{"type":"WORLD_NUDGE","payload":nudge}});
     let first = send(&mut s, "INPUT_COMMAND", cmd.clone());
     assert_eq!(first[0]["msg_type"], "COMMAND_ACCEPTED");
     assert_eq!(send(&mut s, "INPUT_COMMAND", cmd.clone()).len(), 1);
@@ -78,29 +114,29 @@ fn idempotent_input_and_artifact_seek() {
     let dest = send(
         &mut s,
         "REPLAY_BEGIN",
-        json!({"run_id":run,"start_tick":0,"end_tick":2,"delivery":"ARTIFACTS"}),
+        json!({"run_id":run,"start_tick":0,"end_tick":at+1,"delivery":"ARTIFACTS"}),
     );
     assert_eq!(dest[0]["msg_type"], "REPLAY_READY");
     let pointer = &dest[0]["payload"]["artifacts_manifest_url"];
     let manifest: Value = serde_json::from_str(&s.artifacts[pointer.as_str().unwrap()]).unwrap();
-    assert_eq!(manifest["available_end_tick"], 2);
+    assert_eq!(manifest["available_end_tick"], at + 1);
     assert_eq!(manifest["integrity"]["hash_alg"], "SHA-256");
     assert_eq!(
         send(
             &mut s,
             "REPLAY_SEEK",
-            json!({"tick":2,"policy":"SNAPSHOT_THEN_DIFFS"})
+            json!({"tick":at+1,"policy":"SNAPSHOT_THEN_DIFFS"})
         )[0]["msg_type"],
         "ERROR"
     );
     let records = send(
         &mut s,
         "REPLAY_SEEK",
-        json!({"tick":0,"policy":"SNAPSHOT_THEN_DIFFS"}),
+        json!({"tick":0,"policy":"SNAPSHOT_THEN_DIFFS"})
     );
     assert_eq!(records.len(), 1);
     assert!(s.pulse(500).is_empty());
-    assert_eq!(s.history.game.phase, "intro");
+    let phase = s.history.game.project()["world"]["phase"].clone();
     assert_eq!(
         send(
             &mut s,
@@ -110,17 +146,15 @@ fn idempotent_input_and_artifact_seek() {
         .len(),
         1
     );
-    let restored =
-        History::restore(serde_json::from_value::<Journal>(s.history.save(&s.run)).unwrap())
-            .unwrap();
+    let save = s.history.save(&s.run);
+    let restored = History::restore_days(save, &s.run, 0).unwrap();
     assert_eq!(restored.cursor, 0);
-    assert_eq!(restored.head, 1);
-    assert_eq!(restored.past(1).unwrap().phase, "console");
+    assert_eq!(restored.head, at);
+    assert_eq!(restored.past(at).unwrap().project()["world"]["phase"], phase);
 }
 #[test]
 fn evidence_and_priority_change_admission() {
-    let mut s = session();
-    let actor = s.history.game.world.actor("ed");
+    let mut actor = Actor::at([0, 0], "security");
     actor.believe("card", json!(true), "saw at boot", 7);
     let opts = [
         Desire {
@@ -144,18 +178,21 @@ fn evidence_and_priority_change_admission() {
     actor.believe("card", json!(true), "rumor", 8);
     assert_eq!(actor.consider("body", &opts).unwrap().plan, "watch");
 }
-
 #[test]
-fn one_day_orders_replace_the_superseded_future() {
+fn branching_inputs_replace_the_superseded_future() {
     let mut h = History::default();
-    h.input("skip", json!({"action":"skip"})).unwrap();
-    h.input("call", json!({"action":"answer"})).unwrap();
-    h.input("topic", json!({"action":"topic","target":"1"}))
-        .unwrap();
-    h.seek(2).unwrap();
-    h.input("leave", json!({"action":"close"})).unwrap();
-    assert_eq!(h.game.phase, "console");
-    assert_eq!(h.inputs.len(), 3);
-    assert_eq!(h.inputs[&3].id, "leave");
-    assert_eq!(h.past(3).unwrap().topic, 0);
+    let first = loop {
+        if let Some(cmd) = opportunity(&h.game) {
+            break cmd;
+        }
+        assert!(h.step());
+    };
+    let at = h.cursor + 1;
+    h.input("first", first.clone()).unwrap();
+    assert!(h.step());
+    h.seek(at - 1).unwrap();
+    h.input("branch", first).unwrap();
+    assert_eq!(h.inputs.len(), 1);
+    assert_eq!(h.inputs[&at].id, "branch");
+    assert_eq!(h.head, at);
 }

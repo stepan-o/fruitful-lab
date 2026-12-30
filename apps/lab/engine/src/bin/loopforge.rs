@@ -2,14 +2,12 @@ use loopforge_engine::host::invoke;
 use serde_json::{json, Value};
 use std::io::{self, BufRead};
 fn export(journal: &str, out: &str) -> Result<(), Box<dyn std::error::Error>> {
-    use loopforge_engine::{
-        history::{History, Journal},
-        session::Session,
-    };
+    use loopforge_engine::{history::History, session::Session};
     use std::{fs, path::Path};
-    let j: Journal = serde_json::from_reader(fs::File::open(journal)?)?;
-    let run = j.run_id.clone();
-    let mut session = Session::new(run, History::restore(j)?);
+    let save: Value = serde_json::from_reader(fs::File::open(journal)?)?;
+    let run = save["run_id"].as_str().unwrap_or_default().to_string();
+    let seed = save["seed"].as_u64().unwrap_or_default() as u32;
+    let mut session = Session::new(run.clone(), History::restore_days(save, &run, seed)?);
     let files = session.offline()?;
     fs::create_dir(out)?;
     for (name, text) in files {

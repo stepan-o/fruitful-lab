@@ -1,4 +1,4 @@
-use crate::{campaign::Game, days};
+use crate::{days, run::Game};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -113,27 +113,18 @@ impl History {
         Ok(())
     }
     pub fn save(&self, id: &str) -> Value {
-        if let Some(episode) = &self.game.days {
-            let mut journal = json!({
-                "version":3,"run_id":id,"run":id,"build":days::build(),"profile":days::PROFILE,
-                "schema_version":days::SCHEMA,"content":days::CONTENT,"preset":days::PRESET,
-                "tuning":episode.effective_tuning(),"seed":episode.seed(),
-                "run_anchors":{"run_id":id,"world_id":days::WORLD_ID,"schema_version":days::SCHEMA,
-                    "seed":episode.seed(),"tick_rate_hz":20,"time_origin_ms":0},"cursor":self.cursor,"head":self.head,
-                "inputs":self.inputs,"step_hash":hash(&self.game.project()),
-                "head_hash":hash(&self.past(self.head).unwrap().project())
-            });
-            journal["journal_sha256"] = json!(hash(&journal));
-            return journal;
-        }
-        json!(Journal {
-            version: 2,
-            run_id: id.into(),
-            cursor: self.cursor,
-            head: self.head,
-            inputs: self.inputs.clone(),
-            step_hash: hash(&self.game.project())
-        })
+        let episode = &self.game.days;
+        let mut journal = json!({
+            "version":3,"run_id":id,"run":id,"build":days::build(),"profile":days::PROFILE,
+            "schema_version":days::SCHEMA,"content":days::CONTENT,"preset":days::PRESET,
+            "tuning":episode.effective_tuning(),"seed":episode.seed(),
+            "run_anchors":{"run_id":id,"world_id":days::WORLD_ID,"schema_version":days::SCHEMA,
+                "seed":episode.seed(),"tick_rate_hz":20,"time_origin_ms":0},"cursor":self.cursor,"head":self.head,
+            "inputs":self.inputs,"step_hash":hash(&self.game.project()),
+            "head_hash":hash(&self.past(self.head).unwrap().project())
+        });
+        journal["journal_sha256"] = json!(hash(&journal));
+        journal
     }
     pub fn restore_days(mut save: Value, id: &str, seed: u32) -> Result<Self, &'static str> {
         if save["version"] != 3
@@ -182,7 +173,7 @@ impl History {
         {
             return Err("Invalid playtest journal");
         }
-        let mut h = Self::from_game(Game::review(seed));
+        let mut h = Self::from_game(Game::new(seed));
         h.inputs = j.inputs;
         while h.cursor < j.head {
             if !h.step() {
@@ -193,7 +184,7 @@ impl History {
             return Err("Saved playtest head differs");
         }
         h.seek(j.cursor)?;
-        if tuning != h.game.days.as_ref().unwrap().effective_tuning() {
+        if tuning != h.game.days.effective_tuning() {
             return Err("Saved playtest tuning differs");
         }
         if j.step_hash != hash(&h.game.project()) {
@@ -202,32 +193,6 @@ impl History {
         Ok(h)
     }
 
-    pub fn restore(j: Journal) -> Result<Self, &'static str> {
-        if !matches!(j.version, 1 | 2)
-            || j.cursor > j.head
-            || j.head > LIMIT
-            || j.inputs.len() > 10000
-            || j.inputs.keys().any(|t| *t == 0 || *t > j.head)
-        {
-            return Err("Invalid journal");
-        }
-        let mut h = Self {
-            inputs: j.inputs,
-            ..Self::default()
-        };
-        while h.cursor < j.head {
-            if !h.step() {
-                return Err("Invalid command history");
-            }
-        }
-        h.seek(j.cursor)?;
-        // Version 1 hashed the live projection at the saved cursor.
-        let projection = h.game.project_with_case_history(j.version == 2);
-        if hash(&projection) != j.step_hash {
-            return Err("Saved run hash differs");
-        }
-        Ok(h)
-    }
 }
 pub fn difference(old: &Value, new: &Value, path: &mut Vec<Value>, ops: &mut Vec<Value>) {
     if old == new {

@@ -29,12 +29,9 @@ fn main() {
         "rust-toolchain.toml",
         "content/days-compact-render.json",
         "content/days-one-score.json",
-        "content/day-one.json",
-        // Embedded app-side sources: without these, cargo keeps a stale score/geometry
+        // Embedded app-side geometry: without this, cargo keeps a stale bake
         // whenever the canonical design changes but engine src does not.
-        "../lib/loopforge/intro/score.json",
         "../lib/loopforge/intro/geometry.json",
-        "../lib/loopforge/shifts/manuscript.json",
     ] {
         add_tree(&mut input, Path::new(file));
     }

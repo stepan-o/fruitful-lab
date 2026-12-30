@@ -15,8 +15,11 @@ const OX = Math.min(...conveyor.polygon.map(p => p[0])), OY = Math.min(...convey
 const m = (x: number, y: number): [number, number] => [x / 1000 + OX, y / 1000 + OY];
 // Generated spatial tiles are relative to the canonical shell origin; walls, fixtures and
 // the kernel cast are absolute metres. Convert tiles back to absolute metres everywhere.
-const GOX = Math.min(...geom.zones.flatMap(z => z.polygon.map(p => p[0])));
-const GOY = Math.min(...geom.zones.flatMap(z => z.polygon.map(p => p[1])));
+// The generator's tile origin spans zones AND galleries; match it exactly.
+const ORIGIN_PTS = geom.zones.flatMap(z => z.polygon)
+  .concat(canonical.galleries.flatMap(g => [[g.x, g.y], [g.x + g.w, g.y + g.h]]));
+const GOX = Math.min(...ORIGIN_PTS.map(p => p[0]));
+const GOY = Math.min(...ORIGIN_PTS.map(p => p[1]));
 const BOUNDS = (() => {
   const pts = geom.zones.flatMap(z => z.polygon)
     .concat(canonical.galleries.flatMap(g => [[g.x, g.y], [g.x + g.w, g.y + g.h]]));

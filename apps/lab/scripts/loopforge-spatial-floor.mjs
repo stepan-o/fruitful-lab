@@ -33,11 +33,11 @@ const widthFor = kind => kind === 'freight' ? 16 : kind === 'wicket' ? 8 : 6;
 const PORTALS = [];
 const add = (id, a, b, s, e, width) => PORTALS.push({id, a, b, ...spanTiles(s, e), width});
 // dispatch-conveyor is the west truck shutter (Conveyor↔yard), not a room door.
-for (const id of ['lobby-dispatch', 'dispatch-security', 'security-conveyor', 'security-theatre', 'forge-theatre', 'forge-logistics-freight', 'theatre-logistics-freight', 'theatre-logistics-wicket']) {
+for (const id of ['lobby-dispatch', 'dispatch-security', 'security-conveyor', 'security-theatre', 'security-concourse', 'forge-theatre', 'forge-logistics-freight', 'theatre-logistics-freight', 'theatre-logistics-wicket']) {
   const p = portal(id);
   const [a, b] = {
     'lobby-dispatch': ['lobby', 'dispatch'], 'dispatch-security': ['dispatch', 'security'],
-    'security-conveyor': ['security', 'conveyor'],
+    'security-conveyor': ['security', 'conveyor'], 'security-concourse': ['security', 'concourse'],
     'security-theatre': ['security', 'theatre'], 'forge-theatre': ['conveyor', 'theatre'],
     'forge-logistics-freight': ['conveyor', 'shipping'], 'theatre-logistics-freight': ['theatre', 'shipping'],
     'theatre-logistics-wicket': ['theatre', 'shipping'],
@@ -45,10 +45,13 @@ for (const id of ['lobby-dispatch', 'dispatch-security', 'security-conveyor', 's
   add(id, a, b, p.span[0], p.span[1], id === 'security-theatre' ? 8 : widthFor(p.kind));
 }
 for (const room of ['weaving', 'brewery', 'cortex']) {
-  // Aligned horizontal doorway pairs across the pipe gallery: one navigable opening,
-  // extended half a width into each room so the threshold tiles belong to the passage.
-  const outer = portal(`security-${room}`), inner = portal(`${room}-inner`);
-  add(`security-${room}`, 'security', room,
+  // Aligned horizontal doorway pairs across the pipe gallery at the room's centre x:
+  // one navigable opening, extended half a width into each side so threshold tiles
+  // belong to the passage. Weaving is reached from Lobby, Brewery from Security,
+  // Cortex from the east staff concourse.
+  const south = {weaving: 'lobby', brewery: 'security', cortex: 'concourse'}[room];
+  const outer = portal(`${south}-${room}`), inner = portal(`${room}-inner`);
+  add(`${south}-${room}`, south, room,
     [outer.span[0][0], outer.span[0][1] + .375], [inner.span[0][0], inner.span[0][1] - .375], 6);
 }
 
@@ -211,7 +214,10 @@ export type Tile = Readonly<{ x: number; y: number }>;
 export type Rect = Readonly<{ x: number; y: number; w: number; h: number }>;
 export type FloorZone = Readonly<{ id: ZoneId; name: string; short: string; number: string; kind: "managed" | "support"; rect: Rect }>;
 export const ZONES: readonly FloorZone[] = ${j(zones)};
-export const GALLERIES: readonly Rect[] = ${j(canonical.galleries.map(rect))};
+export const GALLERIES: readonly Rect[] = ${j(canonical.galleries.filter(g => !canonical.zones.some(z => {
+  const b = bounds(z.polygon);
+  return Math.abs(b.x - g.x) < 1e-6 && Math.abs(b.y - g.y) < 1e-6 && Math.abs(b.w - g.w) < 1e-6 && Math.abs(b.h - g.h) < 1e-6;
+})).map(rect))};
 export const MANAGED_ROOMS = [...ZONES.filter(z => z.kind === "managed")].sort((a, b) => a.number.localeCompare(b.number));
 export const INITIAL_UNLOCKED: readonly ManagedRoomId[] = ["security", "conveyor"];
 export function zone(id: ZoneId): FloorZone { return ZONES.find(z => z.id === id)!; }

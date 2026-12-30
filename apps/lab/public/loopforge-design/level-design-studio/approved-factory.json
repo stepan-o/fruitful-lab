@@ -234,6 +234,56 @@
    ],
    "name": "Cortex Assembly",
    "number": "06"
+  },
+  {
+   "id": "concourse",
+   "short": "Staff concourse",
+   "name": "Cleared staff concourse",
+   "number": "10",
+   "kind": "support",
+   "polygon": [
+    [
+     38.6875,
+     33.4375
+    ],
+    [
+     53.6875,
+     33.4375
+    ],
+    [
+     53.6875,
+     37.4375
+    ],
+    [
+     38.6875,
+     37.4375
+    ]
+   ]
+  },
+  {
+   "id": "pipe-gallery",
+   "short": "Pipe gallery",
+   "name": "Pipe gallery",
+   "number": "11",
+   "kind": "support",
+   "polygon": [
+    [
+     3.6875,
+     29.4375
+    ],
+    [
+     53.6875,
+     29.4375
+    ],
+    [
+     53.6875,
+     33.4375
+    ],
+    [
+     3.6875,
+     33.4375
+    ]
+   ]
   }
  ],
  "galleries": [
@@ -434,46 +484,16 @@
    "initialAccess": "open"
   },
   {
-   "id": "security-weaving",
-   "kind": "staff",
-   "span": [
-    [
-     29.2083,
-     33.4375
-    ],
-    [
-     32.2083,
-     33.4375
-    ]
-   ],
-   "initialAccess": "locked"
-  },
-  {
    "id": "weaving-inner",
    "kind": "staff",
    "span": [
     [
-     29.2083,
+     10.52085,
      29.4375
     ],
     [
-     32.2083,
+     13.52085,
      29.4375
-    ]
-   ],
-   "initialAccess": "locked"
-  },
-  {
-   "id": "security-brewery",
-   "kind": "staff",
-   "span": [
-    [
-     45.875,
-     33.4375
-    ],
-    [
-     48.875,
-     33.4375
     ]
    ],
    "initialAccess": "locked"
@@ -483,27 +503,12 @@
    "kind": "staff",
    "span": [
     [
-     45.875,
+     27.1875,
      29.4375
     ],
     [
-     48.875,
+     30.1875,
      29.4375
-    ]
-   ],
-   "initialAccess": "locked"
-  },
-  {
-   "id": "security-cortex",
-   "kind": "staff",
-   "span": [
-    [
-     62.5417,
-     33.4375
-    ],
-    [
-     65.5417,
-     33.4375
     ]
    ],
    "initialAccess": "locked"
@@ -513,11 +518,11 @@
    "kind": "staff",
    "span": [
     [
-     62.5417,
+     43.854150000000004,
      29.4375
     ],
     [
-     65.5417,
+     46.854150000000004,
      29.4375
     ]
    ],
@@ -549,6 +554,66 @@
     [
      46.1875,
      54.2375
+    ]
+   ],
+   "initialAccess": "open"
+  },
+  {
+   "id": "lobby-weaving",
+   "kind": "staff",
+   "span": [
+    [
+     10.52085,
+     33.4375
+    ],
+    [
+     13.52085,
+     33.4375
+    ]
+   ],
+   "initialAccess": "locked"
+  },
+  {
+   "id": "security-brewery",
+   "kind": "staff",
+   "span": [
+    [
+     27.1875,
+     33.4375
+    ],
+    [
+     30.1875,
+     33.4375
+    ]
+   ],
+   "initialAccess": "locked"
+  },
+  {
+   "id": "concourse-cortex",
+   "kind": "staff",
+   "span": [
+    [
+     43.854150000000004,
+     33.4375
+    ],
+    [
+     46.854150000000004,
+     33.4375
+    ]
+   ],
+   "initialAccess": "locked"
+  },
+  {
+   "id": "security-concourse",
+   "kind": "staff",
+   "span": [
+    [
+     38.6875,
+     33.4375
+    ],
+    [
+     38.6875,
+     37.4375
     ]
    ],
    "initialAccess": "open"

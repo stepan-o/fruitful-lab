@@ -19,14 +19,14 @@ const canonicalRect = (id: string) => {
 };
 const stand = (room: string) => tile(canonical.standing[room as keyof typeof canonical.standing]);
 const PORTAL_IDS = [
-  'lobby-dispatch', 'dispatch-security', 'security-conveyor', 'security-theatre',
+  'lobby-dispatch', 'dispatch-security', 'security-conveyor', 'security-theatre', 'security-concourse',
   'forge-theatre', 'forge-logistics-freight', 'theatre-logistics-freight', 'theatre-logistics-wicket',
-  'security-weaving', 'security-brewery', 'security-cortex',
+  'lobby-weaving', 'security-brewery', 'concourse-cortex',
 ];
 
 describe("calibrated factory floor", () => {
-  it("repacks nine metre-scale halls exactly as the canonical geometry defines them", () => {
-    expect(ZONES).toHaveLength(9); expect(MANAGED_ROOMS).toHaveLength(6);
+  it("repacks the metre-scale halls exactly as the canonical geometry defines them", () => {
+    expect(ZONES).toHaveLength(canonical.zones.length); expect(MANAGED_ROOMS).toHaveLength(6);
     for (const z of ZONES) expect(z.rect).toEqual(canonicalRect(z.id));
     expect(FLOOR_SIZE).toEqual({
       width: Math.max(...ZONES.map(z => z.rect.x + z.rect.w), ...canonical.galleries.map(g => tile([g.x + g.w, g.y]).x)),
@@ -42,7 +42,7 @@ describe("calibrated factory floor", () => {
       }
     }
     // Every room opening straddles its threshold: its tiles reach into both admitted rooms.
-    for (const p of PORTALS.filter(p => !p.id.startsWith('security-weaving') && !p.id.startsWith('security-brewery') && !p.id.startsWith('security-cortex'))) {
+    for (const p of PORTALS) {
       const r = portalRect(p), ids = new Set<string>();
       for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
         const z = zoneAt({ x, y }); if (z) ids.add(z.id);
@@ -51,7 +51,7 @@ describe("calibrated factory floor", () => {
     }
     // Tech pairs stay aligned across the pipe gallery (same x for outer and inner door).
     for (const room of ['weaving', 'brewery', 'cortex']) {
-      const p = PORTALS.find(q => q.id === `security-${room}`)!;
+      const p = PORTALS.find(q => q.id.endsWith(`-${room}`) && q.b === room)!;
       expect(p.start.x).toBe(p.end.x);
       const r = portalRect(p);
       expect(r.y).toBeLessThan(136); expect(r.y + r.h).toBeGreaterThan(158);
@@ -81,7 +81,7 @@ describe("calibrated factory floor", () => {
     };
     expect(flood(ZONES[0].rect, true)).toBe(BUILDING_AREA);
     expect(flood({ x: 0, y: FLOOR_SIZE.height }, false)).toBe((FLOOR_SIZE.width + 1) * (FLOOR_SIZE.height + 1) - BUILDING_AREA); // No enclosed voids.
-    for (const p of PORTALS.filter(p => !/^security-(weaving|brewery|cortex)$/.test(p.id))) {
+    for (const p of PORTALS) {
       const r = portalRect(p);
       for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
         expect(inBuilding({ x, y })).toBe(true); expect(SERVICE_BLOCKS.some(b => contains(b, { x, y }))).toBe(false);
@@ -110,10 +110,11 @@ describe("calibrated factory floor", () => {
     expect(canStep(mid, { x: mx, y: y + 1 }, INITIAL_UNLOCKED)).toBe(true);
     expect(canStep({ x: mx, y: y - 1 }, { x: mx + 1, y }, INITIAL_UNLOCKED)).toBe(false); // No diagonals.
   });
-  it.skip("reaches each tech room through its own aligned doorway pair (canonical spans pending owner circulation decision)", () => {
+  it("reaches each tech room through its own aligned doorway pair", () => {
     const all = MANAGED_ROOMS.map(r => r.id) as typeof INITIAL_UNLOCKED;
     for (const room of ['weaving', 'brewery', 'cortex']) {
-      const p = PORTALS.find(q => q.id === `security-${room}`)!;
+      const p = PORTALS.find(q => q.id.endsWith(`-${room}`) && q.b === room)!;
+      expect(p.start.x).toBe(p.end.x);
       expect(zoneAt(p.start)?.id).toBe(p.a);
       expect(zoneAt(p.end)?.id).toBe(p.b);
       expect(findTilePath(p.start, p.end, all)).not.toBeNull();

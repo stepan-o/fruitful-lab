@@ -63,10 +63,12 @@ const gate=middle('inspection-gate'), apron=[gate[0],(gate[1]+middle('security-c
 const secGate=middle('security-conveyor');
 const eastAisle=design.partitions[1][0][0]+7*u, crossY=middle('security-theatre')[1]-7*u;
 const staff={};
+const southOf={weaving:'lobby',brewery:'security',cortex:'concourse',theatre:'security',conveyor:'security'};
 for(const id of ['weaving','brewery','cortex','theatre','conveyor']){
-  const opening=middle('security-'+id);
+  const opening=middle(southOf[id]+'-'+id);
+  const aisleX=id==='weaving'?west[0]:eastAisle;
   staff[id]=id==='conveyor'?[gate,apron,opening,[opening[0],opening[1]+2*u]]:
-    [gate,apron,[eastAisle,apron[1]],[eastAisle,crossY],[opening[0],crossY],opening,
+    [gate,apron,[aisleX,apron[1]],[aisleX,crossY],[opening[0],crossY],opening,
       ...(id==='theatre'?[[opening[0],opening[1]+3*u]]:[middle(id+'-inner'),[opening[0],middle(id+'-inner')[1]-3*u]])];
 }
 const arrivalRoute=[yard,[yard[0],west[1]],west,[east[0],west[1]],east,[gate[0],east[1]],gate,apron,secGate];
@@ -85,7 +87,7 @@ for(const r of design.galleries){
 }
 parts.push(pathLine([supply.x+supply.w-1,returnGallery.y+1],[supply.x+supply.w-1,supply.y+supply.h*.55],'#a2b099',F(.48)));
 for(const id of ['weaving','brewery','cortex']){
-  const [a,b]=portal('security-'+id).span;
+  const [a,b]=portal(southOf[id]+'-'+id).span;
   const y=middle(id+'-inner')[1];
   for(const [x] of [a,b])parts.push(pathLine([x,y],[x,a[1]],'#bbccba',F(.27)));
 }

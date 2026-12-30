@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { ConveyorPresenter, OverheadPresenter, PlanPresenter } from "../viewers/SchematicPresenters";
+import { ClassicOverheadPresenter } from "../viewers/ClassicPresenters";
+import { StudioPresenter } from "../viewers/StudioPresenter";
 import type { Frame } from "../../../lib/loopforge/engine/wire";
 import { daysSave, daysSchema, type DaysRender, type DaysState, type EffectiveTuning, type Opportunity } from "../../../lib/loopforge/engine/days-profile";
 import { readSlots, replayPoints, savesKey, trimSlot, type ReplayPoint, type Slot } from "../../../lib/loopforge/engine/campaign-saves";
@@ -23,8 +25,8 @@ import s from "./themes.module.css";
 const CampaignIntro = dynamic(() => import("../intro/CampaignIntro"), {ssr: false});
 
 type Props = { media: Media; design?: boolean };
-type Presentation = "art" | "overhead" | "plan" | "conveyor";
-const PRESENTATIONS: readonly Presentation[] = ["art", "overhead", "plan", "conveyor"];
+type Presentation = "art" | "overhead" | "plan" | "conveyor" | "classic" | "studio";
+const PRESENTATIONS: readonly Presentation[] = ["art", "overhead", "plan", "conveyor", "classic", "studio"];
 type VerifiedView = { frame: Frame<DaysState>; render: DaysRender };
 type Command = { id: string; action: string; day: number; nextDay?: number; resume: boolean };
 
@@ -455,6 +457,8 @@ function GameSession({media, design = false}: Props) {
       {presentation === "overhead" && <OverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
       {presentation === "plan" && <PlanPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
       {presentation === "conveyor" && <ConveyorPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+      {presentation === "classic" && <ClassicOverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+      {presentation === "studio" && <StudioPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
     </main>}
     <dialog ref={dialog} className={s.menuDialog} onClose={closeSettings} aria-labelledby="menu-settings-title"
       onClick={e => {if (e.target === dialog.current) closeSettings();}}>

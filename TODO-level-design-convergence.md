@@ -64,3 +64,6 @@ BOTH scales are load-bearing; neither can be scaled/shrunk:
 ## Status 2026-12-29 (single canonical viewer bundle, PR #250)
 Delivered: KVP live profile; TS study sims + duplicate design playback retired; spatial modules generated from canonical with --check; unified playback route with art/overhead/plan/conveyor × rehearsal/playthrough; cross-view step_hash guard in engine browser check; authoring sim in engine/tools/authoring; campaign point rebase generator.
 Parked: canonical tech doorway span alignment (owner circulation decision; skipped floor test); compact yard queue/entrance rebaseline + canonical yard apron (blocks cargo test --test game, parity.cjs campaign case, Day-2 bell journey). See ENGINE MASTER Current handoff 29 Dec 2026.
+
+## Status 2026-12-30 (single canonical viewer bundle, PR #250)
+Legacy campaign session RETIRED (07ee2570): one days simulation behind KVP; BDI preserved as the Days 2+ admission foundation (bdi.rs + Actor beliefs/commitments; days agents carry mind: Actor). Unattended Day-1 bell now passes via a deterministic opportunity policy (cargo test --test game); days-parity 7247/31659, days-music, socket-test, jest 538/538, tsc clean. Classic canvas overhead presenter ("Classic") landed; Studio SVG presenter ("Studio") in flight. All styles available in the board #floor-layout embed via the unified viewer toggle.

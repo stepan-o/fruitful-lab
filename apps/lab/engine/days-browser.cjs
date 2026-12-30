@@ -370,7 +370,7 @@ async function canonicalPlayback({
     await page.getByRole("button", {name: /Enter factory/}).click();
     await page.waitForSelector("[data-step-hash]", {timeout: 60000});
     const hashes = {};
-    for (const view of ["overhead", "plan", "conveyor", "art"]) {
+    for (const view of ["overhead", "plan", "conveyor", "classic", "studio", "art"]) {
       await page.getByRole("group", {name: "Floor presentation"}).getByRole("button", {name: view, exact: true}).click();
       await page.waitForTimeout(500);
       for (let i = 0; i < 6; i++) {

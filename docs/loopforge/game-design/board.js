@@ -126,6 +126,9 @@
 
     const frame = document.createElement('iframe');
     frame.title = link.textContent;
+    // The embedded viewer is viewport-relative; without a real initial height the
+    // ResizeObserver feedback loop collapses the frame to its toolbar.
+    frame.style.height = '720px';
     frame.addEventListener('load', () => {
       const doc = frame.contentDocument;
       const main = doc?.querySelector('main');
@@ -135,7 +138,7 @@
       }
       floorObserver = new ResizeObserver(() => {
         const height = Math.ceil(main.getBoundingClientRect().height);
-        if (height) frame.style.height = height + 'px';
+        if (height) frame.style.height = Math.max(480, height) + 'px';
       });
       floorObserver.observe(main);
     });

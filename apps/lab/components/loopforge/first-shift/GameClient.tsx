@@ -38,14 +38,15 @@ function shiftTime(ticks: number) {
 }
 
 function GameSession({media, design = false}: Props) {
-  const [presentation, setPresentation] = useState<Presentation>(() => {
-    const query = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("view");
-    return PRESENTATIONS.includes(query as Presentation) ? query as Presentation : design ? "overhead" : "art";
-  });
-  const [interactive, setInteractive] = useState(() => {
-    const mode = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("mode");
-    return mode ? mode === "playthrough" : !design;
-  });
+  const [presentation, setPresentation] = useState<Presentation>(design ? "overhead" : "art");
+  const [interactive, setInteractive] = useState(!design);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get("view");
+    if (PRESENTATIONS.includes(view as Presentation)) setPresentation(view as Presentation);
+    const mode = params.get("mode");
+    if (mode) setInteractive(mode === "playthrough");
+  }, []);
   const [hydrated, setHydrated] = useState(false);
   const [view, setView] = useState<VerifiedView | null>(null);
   const [menu, setMenu] = useState(true);
@@ -92,6 +93,11 @@ function GameSession({media, design = false}: Props) {
   const point = points.includes(replayPoint) ? replayPoint : points[0];
   const hasResume = !!selectedSlot || !!view;
   const busy = starting || seeking || saving;
+  useEffect(() => {
+    if (hydrated && !busy && menu && new URLSearchParams(window.location.search).get("enter") === "1") enter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, busy, menu]);
+
 
   function send(type: string, data: object = {}) {
     worker.current?.postMessage({type, ...data});

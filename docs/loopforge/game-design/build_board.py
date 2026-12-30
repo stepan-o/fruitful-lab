@@ -455,7 +455,7 @@ intro = (f'<header class="section-head"><span class="kicker">Approved script and
          f'<h2>{e(intro_title)}</h2><a class="link-button" href="/stepanoskin/loopforge/play/day-one" target="_top">Play the live Day One intro →</a> <a class="link-button" href="#floor-layout">2D floor &amp; approved layout →</a> <a class="link-button" href="#day-one-art-calibration">Day One art calibration →</a></header><div class="day-one-script">{intro_body}</div>')
 floor_title = '2D floor & approved layout'
 floor_heading = f'<header class="section-head"><h2>{e(floor_title)}</h2></header>'
-rehearsal_url = '/stepanoskin/loopforge/design/playback?view=overhead'
+rehearsal_url = '/stepanoskin/loopforge/design/playback?view=overhead&enter=1'
 proposal_url = '/loopforge-design/factory-layout-proposal.html'
 recording_url = '/loopforge-design/recordings/day-one-approved-1x.mp4'
 map_url = e(conveyor_data['floorPlan']['src'], quote=True)

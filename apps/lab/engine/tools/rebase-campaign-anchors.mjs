@@ -125,6 +125,23 @@ const waypoints = [
   // Fixture-clear interior points so crew route around machines instead of the freight shutter.
   ...[[19.2, 47.5], [24.8, 47.6], [26.5, 52.5], [19.2, 60.8], [30, 60.8], [36, 60.8], [36.5, 47.5]].map(mm),
 ];
+// Semantic target anchors: proportional mapping cannot place targets across the refit
+// (old boundary literals land on wall lines and trap crew west of the hall). Every target
+// is re-expressed against canonical rooms/anchors instead.
+const gateMm = mm(canonical.gate.hinge);
+const washMm = mm([canonical.stations[1].x, canonical.stations[1].y]);
+const stagingAt = i => [24560 + (i % 3) * 1000, 46500 + Math.floor(i / 3) * 900];
+const semantic = {
+  2: stagingAt(0), 3: stagingAt(1), 4: stagingAt(2), 5: stagingAt(3),
+  6: stagingAt(4), 7: stagingAt(5), 8: stagingAt(6), 9: stagingAt(7),
+  10: [27288, 43400], 11: gateMm, 12: [28000, 47500], 13: stagingAt(0),
+  14: [28000, 47500], 15: stagingAt(0), 16: stagingAt(1), 17: stagingAt(2),
+  18: stagingAt(3), 19: stagingAt(4), 20: stagingAt(5), 21: [28000, 47500],
+  22: washMm, 23: gateMm,
+};
+for (const [i, point] of Object.entries(semantic)) {
+  consts[+i] = `pub const P${i}: Point = [${point[0]}, ${point[1]}]; // semantic canonical anchor`;
+}
 // Release stages crew inside the Conveyor north band (reachable via the staff door chain);
 // station posts are assigned later by the lessons. Straight yard->post targets trap crew
 // west of the Conveyor because the south wall has no staff door.
@@ -134,9 +151,9 @@ shiftSrc = shiftSrc.replace('[crate::campaign_anchors::QUEUE[0] + slot % 5 * cra
 shiftSrc = shiftSrc.replace(/\[\s*crate::campaign_anchors::LINE_QUEUE\[0\] \+ \(idx as i32 % 4\) \* crate::campaign_anchors::LINE_STEP\[0\],\s*crate::campaign_anchors::LINE_QUEUE\[1\] \+ \(idx as i32 \/ 4\) \* crate::campaign_anchors::LINE_STEP\[1\],?\s*\]/,
   '[crate::campaign_anchors::STAGING[0] + (idx as i32 % 3) * crate::campaign_anchors::STAGING_STEP[0], crate::campaign_anchors::STAGING[1] + (idx as i32 / 3) * crate::campaign_anchors::STAGING_STEP[1]]');
 fs.writeFileSync(path.join(src, 'shift.rs'), shiftSrc);
-// Release only once the march has brought the actor into the Conveyor; otherwise the
-// target pull drags them off the staff chain and traps them west of the hall.
-if (!shiftSrc.includes('if crate::world::room(w.actor(id).p) != "conveyor"')) {
+// Release waits for each actor's march to complete at its staging slot; firing on a cue
+// timer mid-yard pulls crew off the staff chain and traps them west of the hall.
+if (!shiftSrc.includes('track_end')) {
   shiftSrc = shiftSrc.replace(`    fn release(&mut self, w: &mut World, id: &str) {
         if self.entered.iter().any(|s| s == id) {
             return;
@@ -146,23 +163,32 @@ if (!shiftSrc.includes('if crate::world::room(w.actor(id).p) != "conveyor"')) {
         if self.entered.iter().any(|s| s == id) {
             return;
         }
-        if crate::world::room(w.actor(id).p) != "conveyor" {
+        if self.walk_clocks.get(id).copied().unwrap_or(0) < crate::world::track_end(id) {
             return;
         }
         self.entered.push(id.into());`);
-  shiftSrc = shiftSrc.replace('    pub fn step(&mut self, w: &mut World) {',
+  shiftSrc = shiftSrc.replace('    pub fn step(&mut self, w: &mut World) {\n        self.t += 1;',
   `    pub fn step(&mut self, w: &mut World) {
+        self.t += 1;
         if self.stage == "work" {
             for id in CREW {
-                if !self.entered.iter().any(|s| s == id)
-                    && crate::world::room(w.actor(id).p) == "conveyor"
-                {
+                if !self.entered.iter().any(|s| s == id) {
                     self.release(w, id);
                 }
             }
         }`);
 }
 fs.writeFileSync(path.join(src, 'shift.rs'), shiftSrc);
+const worldPath = path.join(src, 'world.rs');
+let worldSrc = fs.readFileSync(worldPath, 'utf8');
+if (!worldSrc.includes('pub fn track_end')) {
+  worldSrc = worldSrc.replace('pub fn track(id: &str, t: i32) -> Point {',
+  `pub fn track_end(id: &str) -> i32 {
+    CAST.tracks.get(id).and_then(|t| t.last()).map(|k| k[0]).unwrap_or(0)
+}
+pub fn track(id: &str, t: i32) -> Point {`);
+  fs.writeFileSync(worldPath, worldSrc);
+}
 // Semantic anchors: the desk sits south of the Security register, the foreman post in the
 // Conveyor's clear north band. Proportional mapping cannot place these across the refit.
 consts[0] = `pub const P0: Point = [27288, 43400]; // DESK south of the register`;
@@ -195,7 +221,7 @@ const densify = (pts, startTick) => {
 for (const [i, id] of crewIds.entries()) {
   const lane = (i % 3) * 1.0 - 1.0, row = Math.floor(i / 3) * 2.0 + (i % 3) * 0.4;
   const start = [6700 + Math.round((lane + 1.0) * 1000), 64500 + Math.round(row * 1000)];
-  const pts = [start, ...chain.map(([x, y], k) => [x + (k < 3 ? lane * 300 : lane * 200), y])];
+  const pts = [start, ...chain.slice(0, -1).map(([x, y], k) => [x + (k < 3 ? lane * 300 : lane * 200), y]), stagingAt(i)];
   cast.tracks[id] = densify(pts, 0);
 }
 // The west truck shutter is freight-only: crew must use the staff door chain.
@@ -210,13 +236,40 @@ const nav = path.join(src, 'navigation.rs');
 let n = fs.readFileSync(nav, 'utf8');
 n = n.replace(/    let mut nodes = vec!\[\n        a,\n        b,\n(?:        crate::campaign_anchors::P\d+,\n)+    \];/,
   '    let mut nodes = vec![a, b];\n    nodes.extend_from_slice(crate::campaign_anchors::WAYPOINTS);');
+if (!n.includes('detour candidates')) {
+  n = n.replace('    nodes.extend_from_slice(crate::campaign_anchors::WAYPOINTS);',
+  `    nodes.extend_from_slice(crate::campaign_anchors::WAYPOINTS);
+    // detour candidates: a clustered column otherwise blocks every waypoint hop.
+    for p in bodies.iter().chain([&a, &b]) {
+        for [dx, dy] in [[950, 0], [-950, 0], [0, 950], [0, -950]] {
+            nodes.push([p[0] + dx, p[1] + dy]);
+        }
+    }`);
+}
+if (!n.includes('fn clear_sep')) {
+  n = n.replace(`fn clear(a: Point, b: Point, others: &[Point]) -> bool {
+    WALLS.iter().all(|r| rect_clear(a, b, *r, 399))
+        && others
+            .iter()
+            .all(|p| point_segment(*p, a, b) >= 800_f64.powi(2))
+}`,
+  `fn clear_sep(a: Point, b: Point, others: &[Point], sep: f64) -> bool {
+    WALLS.iter().all(|r| rect_clear(a, b, *r, 399))
+        && others
+            .iter()
+            .all(|p| point_segment(*p, a, b) >= sep.powi(2))
+}
+fn clear(a: Point, b: Point, others: &[Point]) -> bool { clear_sep(a, b, others, 800.0) }`);
+}
 if (!n.includes('fn crew_clear')) {
+  n = n.replace('clear(a, b, others) && rect_clear(a, b, shutter, 399)',
+    'clear_sep(a, b, others, 250.0) && rect_clear(a, b, shutter, 399)');
   n = n.replace('pub fn directed(a: Point, b: Point, bodies: &[Point]) -> Option<Point> {\n    if clear(a, b, bodies) {',
     '// Crew may not cross the west freight shutter; trucks use their own gate logic.\n' +
     'fn crew_clear(a: Point, b: Point, others: &[Point]) -> bool {\n' +
     '    let [s0, s1] = crate::campaign_anchors::FREIGHT_SHUTTER;\n' +
     '    let shutter = [s0[0].min(s1[0]) - 400, s0[1].min(s1[1]) - 400, s0[0].max(s1[0]) + 400, s0[1].max(s1[1]) + 400];\n' +
-    '    clear(a, b, others) && rect_clear(a, b, shutter, 399)\n' +
+    '    clear_sep(a, b, others, 250.0) && rect_clear(a, b, shutter, 399)\n' +
     '}\n' +
     'pub fn directed(a: Point, b: Point, bodies: &[Point]) -> Option<Point> {\n    if crew_clear(a, b, bodies) {');
   n = n.replace('if !used[j] && new < cost[j] && clear(nodes[i], nodes[j], bodies) {',

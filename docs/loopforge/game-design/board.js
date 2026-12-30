@@ -133,9 +133,13 @@
       const doc = frame.contentDocument;
       const main = doc?.querySelector('main');
       if (!main || frame !== floorViewer.firstElementChild) return;
-      for (const anchor of doc.querySelectorAll('a[href]:not([target])')) {
-        if (!anchor.getAttribute('href').startsWith('#')) anchor.target = '_top';
-      }
+      // Delegate instead of mutating anchors: pre-hydration DOM edits break React hydration.
+      doc.addEventListener('click', event => {
+        const anchor = event.target.closest?.('a[href]');
+        if (!anchor || anchor.target || anchor.getAttribute('href').startsWith('#')) return;
+        event.preventDefault();
+        window.top.location.href = anchor.href;
+      });
       floorObserver = new ResizeObserver(() => {
         const height = Math.ceil(main.getBoundingClientRect().height);
         if (height) frame.style.height = Math.max(480, height) + 'px';

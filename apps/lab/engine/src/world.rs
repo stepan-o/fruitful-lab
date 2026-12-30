@@ -123,6 +123,9 @@ pub fn audible(a: Point, b: Point, range: i32) -> bool {
         lo <= hi
     })
 }
+pub fn track_end(id: &str) -> i32 {
+    CAST.tracks.get(id).and_then(|t| t.last()).map(|k| k[0]).unwrap_or(0)
+}
 pub fn track(id: &str, t: i32) -> Point {
     let keys = &CAST.tracks[id];
     let index = keys.partition_point(|k| k[0] <= t).saturating_sub(1);

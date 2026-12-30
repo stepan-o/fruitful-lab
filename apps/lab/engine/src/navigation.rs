@@ -70,17 +70,18 @@ pub(crate) fn rect_clear(a: Point, b: Point, r: Rect, rad: i32) -> bool {
         .into_iter()
         .all(|p| point_segment(p, a, b) >= d)
 }
-fn clear(a: Point, b: Point, others: &[Point]) -> bool {
+fn clear_sep(a: Point, b: Point, others: &[Point], sep: f64) -> bool {
     WALLS.iter().all(|r| rect_clear(a, b, *r, 399))
         && others
             .iter()
-            .all(|p| point_segment(*p, a, b) >= 800_f64.powi(2))
+            .all(|p| point_segment(*p, a, b) >= sep.powi(2))
 }
+fn clear(a: Point, b: Point, others: &[Point]) -> bool { clear_sep(a, b, others, 800.0) }
 // Crew may not cross the west freight shutter; trucks use their own gate logic.
 fn crew_clear(a: Point, b: Point, others: &[Point]) -> bool {
     let [s0, s1] = crate::campaign_anchors::FREIGHT_SHUTTER;
     let shutter = [s0[0].min(s1[0]) - 400, s0[1].min(s1[1]) - 400, s0[0].max(s1[0]) + 400, s0[1].max(s1[1]) + 400];
-    clear(a, b, others) && rect_clear(a, b, shutter, 399)
+    clear_sep(a, b, others, 250.0) && rect_clear(a, b, shutter, 399)
 }
 pub fn directed(a: Point, b: Point, bodies: &[Point]) -> Option<Point> {
     if crew_clear(a, b, bodies) {
@@ -88,6 +89,12 @@ pub fn directed(a: Point, b: Point, bodies: &[Point]) -> Option<Point> {
     }
     let mut nodes = vec![a, b];
     nodes.extend_from_slice(crate::campaign_anchors::WAYPOINTS);
+    // detour candidates: a clustered column otherwise blocks every waypoint hop.
+    for p in bodies.iter().chain([&a, &b]) {
+        for [dx, dy] in [[950, 0], [-950, 0], [0, 950], [0, -950]] {
+            nodes.push([p[0] + dx, p[1] + dy]);
+        }
+    }
     for p in bodies {
         if distance(a, *p) + distance(b, *p) < distance(a, b) + 5000 {
             for [x, y] in [

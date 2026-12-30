@@ -155,7 +155,7 @@ impl Shift {
         if self.entered.iter().any(|s| s == id) {
             return;
         }
-        if crate::world::room(w.actor(id).p) != "conveyor" {
+        if self.walk_clocks.get(id).copied().unwrap_or(0) < crate::world::track_end(id) {
             return;
         }
         self.entered.push(id.into());
@@ -597,16 +597,14 @@ impl Shift {
         }
     }
     pub fn step(&mut self, w: &mut World) {
+        self.t += 1;
         if self.stage == "work" {
             for id in CREW {
-                if !self.entered.iter().any(|s| s == id)
-                    && crate::world::room(w.actor(id).p) == "conveyor"
-                {
+                if !self.entered.iter().any(|s| s == id) {
                     self.release(w, id);
                 }
             }
         }
-        self.t += 1;
         w.events.retain(|e| n(&e["until"]) > self.t);
         if self.stage == "walk" {
             self.walk(w);

@@ -166,8 +166,8 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
   const approach = Math.max(0, Math.min(truck.offset_mm / 1000, 6));
   const bedX = GATE_X - 2.6 - 6 + approach;
   const panel: CSSProperties = {background: "#0d1a17", border: "1px solid #2c3a34", color: "#e8efe6", fontFamily: "monospace"};
-  // paddingTop clears the sticky playback/toggle bar that overlays the full-bleed stage.
-  return <div style={{position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", paddingTop: 96, ...panel}}>
+  // The stage main pads for the sticky playback/toggle bar; no extra pad here.
+  return <div style={{position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", ...panel}}>
     {/* panel header */}
     <div style={{display: "flex", alignItems: "baseline", gap: 12, padding: "10px 14px 4px"}}>
       <div>
@@ -189,7 +189,7 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
       <span style={{fontWeight: 700}}>Lattice Forge</span>
       <span style={{color: "#829283"}}>20 × 18 m · North up</span>
     </div>
-    <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} style={{flex: 1, minHeight: 240, width: "100%", display: "block", background: "#142824"}} role="img" aria-label="Studio shift view of the canonical factory">
+    <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} style={{flex: 1, minHeight: 0, width: "100%", display: "block", background: "#142824"}} role="img" aria-label="Studio shift view of the canonical factory">
       <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="#142824"/>
       {geom.zones.map(z => <path key={z.id} d={z.polygon.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ") + "Z"} fill={ZONE_FILL[z.id] ?? "#293633"}/>)}
       {GALLERIES.map((g, i) => <rect key={i} x={g.x / 8 + GOX} y={g.y / 8 + GOY} width={g.w / 8} height={g.h / 8} fill="#465548"/>)}

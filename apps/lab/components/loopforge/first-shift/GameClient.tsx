@@ -453,19 +453,21 @@ function GameSession({media, design = false}: Props) {
     {visible && presentation === "art" && <CampaignIntro view={visible} paused={paused} pending={!!command} room={room}
       chooseRoom={room => {if (w) setCamera({day: w.day, room});}} intent={intent}
       tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={firstPaint} interactive={interactive}/>}
-    {visible && presentation !== "art" && <main style={{position: "relative", width: "100%", height: "100%", minHeight: 480}} aria-label={`${presentation} presentation`}>
-      {presentation === "overhead" && <OverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
-      {presentation === "plan" && <PlanPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
-      {presentation === "conveyor" && <ConveyorPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
-      {presentation === "classic" && <ClassicOverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
-      {presentation === "studio" && <StudioPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+    {visible && presentation !== "art" && <main style={{position: "absolute", inset: 0, paddingTop: 84, minHeight: 0, display: "flex", flexDirection: "column"}} aria-label={`${presentation} presentation`}>
+      <div style={{flex: 1, minHeight: 0, position: "relative"}}>
+        {presentation === "overhead" && <OverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+        {presentation === "plan" && <PlanPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+        {presentation === "conveyor" && <ConveyorPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+        {presentation === "classic" && <ClassicOverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+        {presentation === "studio" && <StudioPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
+      </div>
+      {/* Operator call controls in every presentation during playthrough, not just Art. */}
+      {interactive && <div style={{padding: "0 12px 8px", flexShrink: 0}}>
+        <CampaignIntro controlsOnly view={visible} paused={paused} pending={!!command} room={room}
+          chooseRoom={room => {if (w) setCamera({day: w.day, room});}} intent={intent}
+          tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={() => {}}/>
+      </div>}
     </main>}
-    {/* Operator call controls in every presentation during playthrough, not just Art. */}
-    {visible && presentation !== "art" && interactive && <div style={{padding: "0 12px 12px"}}>
-      <CampaignIntro controlsOnly view={visible} paused={paused} pending={!!command} room={room}
-        chooseRoom={room => {if (w) setCamera({day: w.day, room});}} intent={intent}
-        tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={() => {}}/>
-    </div>}
     <dialog ref={dialog} className={s.menuDialog} onClose={closeSettings} aria-labelledby="menu-settings-title"
       onClick={e => {if (e.target === dialog.current) closeSettings();}}>
       {settings && toolbar}

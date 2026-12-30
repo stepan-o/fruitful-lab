@@ -143,8 +143,9 @@
       const fit = () => {
         const height = Math.ceil(main.getBoundingClientRect().height);
         // Fit the viewport so the board never needs page scroll; overflow scrolls inside.
-        const avail = Math.max(360, window.innerHeight - frame.getBoundingClientRect().top - 12);
-        if (height) frame.style.height = Math.min(Math.max(480, height), avail) + 'px';
+        const avail = Math.max(480, window.innerHeight - frame.getBoundingClientRect().top - 12);
+        // Fill the available viewport exactly; the stage flexes inside, so no page scroll.
+        frame.style.height = avail + 'px';
       };
       floorObserver = new ResizeObserver(fit);
       floorObserver.observe(main);

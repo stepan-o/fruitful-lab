@@ -140,11 +140,16 @@
         event.preventDefault();
         window.top.location.href = anchor.href;
       });
-      floorObserver = new ResizeObserver(() => {
+      const fit = () => {
         const height = Math.ceil(main.getBoundingClientRect().height);
-        if (height) frame.style.height = Math.max(480, height) + 'px';
-      });
+        // Fit the viewport so the board never needs page scroll; overflow scrolls inside.
+        const avail = Math.max(360, window.innerHeight - frame.getBoundingClientRect().top - 12);
+        if (height) frame.style.height = Math.min(Math.max(480, height), avail) + 'px';
+      };
+      floorObserver = new ResizeObserver(fit);
       floorObserver.observe(main);
+      window.addEventListener('resize', fit);
+      fit();
     });
     frame.src = link.href;
     floorViewer.append(frame);

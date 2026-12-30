@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parents[2] / "apps/lab/public/loopforge-design"
 STUDIO = "level-design-studio"
 URL = f"/loopforge-design/{STUDIO}/index.html?mode=day-one"
-SHIFT = "/stepanoskin/loopforge/design/playback?view=overhead&enter=1"
+SHIFT = "/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough"
 
 
 def marked(name, html):

@@ -53,9 +53,10 @@ type Props = {
   captioned: boolean;
   onReady: () => void;
   interactive?: boolean;
+  controlsOnly?: boolean;
 };
 
-export default function CampaignIntro({view, paused, pending, room, chooseRoom, intent, tuning, slotName, captioned, onReady, interactive = true}: Props) {
+export default function CampaignIntro({view, paused, pending, room, chooseRoom, intent, tuning, slotName, captioned, onReady, interactive = true, controlsOnly = false}: Props) {
   const {world: w, items} = view.frame.state;
   const [inspectPost, setInspectPost] = useState("wash");
   const [destination, setDestination] = useState("wash");
@@ -92,6 +93,52 @@ export default function CampaignIntro({view, paused, pending, room, chooseRoom, 
       <button key={label} type="button" disabled={pending || (action === "appoint" && (!tuning || !tuningValid))}
         onClick={() => intent(opportunity, payload)}>{label}</button>);
   }
+  const controls = interactive ? <section aria-label="Operator controls" className={s.orders}>
+    {w.call.stage === "ringing" && <p role="status">Incoming call from Conveyor</p>}
+    {w.call.stage === "waiting" && <p role="status">Waiting for LIMEN at the Conveyor receiver</p>}
+    {w.call.stage === "connected" && !isOpening && <p role="status">Conveyor receiver connected</p>}
+    {w.preferences && <p>Yesterday · {w.preferences.clean_daily} clean strokes. STILETTO requests {title(w.preferences.STILETTO)}. LIMEN requests {title(w.preferences.LIMEN)}.</p>}
+    {appointment && tuning && <details className={s.tuning} data-tuning={slotName}>
+      <summary>Morning tuning</summary>
+      <div>{tuningFields.map(([key, label]) => <label key={key}>
+        {label}<input type="number" step="1" value={value(key)} onChange={event =>
+          setEdits(previous => ({...previous, [key]: event.target.value}))}/>
+      </label>)}</div>
+      <button type="button" onClick={() => setEdits({})}>Reset to effective values</button>
+    </details>}
+    <div className={s.actions} ref={actionPanel}>
+      {choices("pickup", [["Pick up call", {}]])}
+      {choices("dispatch", [[get("dispatch")?.id === "d1.dispatch.1" ? "Dispatch four-brain truck" : "New truck", {load: 4}]])}
+      {choices("request_speed", (get("request_speed")?.choices ?? []).map(speed => [`Request ${title(String(speed))}`, {speed}]))}
+      {choices("next_morning", [[`Start Day ${w.day + 1}`, {to_day: w.day + 1}]])}
+      {choices("ack_quota", [["Acknowledge quota", {}]])}
+      {choices("appoint", [["Post LIMEN at Security", {security: "LIMEN", ...tuned}], ["Post STILETTO at Security", {security: "STILETTO", ...tuned}]])}
+      {choices("rule", rulings.map(([choice, label]) => [label, {choice}]))}
+      {choices("checkout_rule", [["Check supervisor ID", {choice: "check_id"}], ["Accept recognition", {choice: "recognize"}]])}
+      {choices("ring", [["Ring LIMEN", {}]])}
+    </div>
+    {inspect && <div className={s.form}>
+      <label htmlFor={ids + "-inspection"}>Inspection post</label>
+      <select id={ids + "-inspection"} value={inspectPost} onChange={event => setInspectPost(event.target.value)}>
+        {workPosts.map(post => <option key={post} value={post}>{title(post)}</option>)}
+      </select>
+      <button type="button" disabled={pending} onClick={() => intent(inspect, {post: inspectPost})}>Request inspection</button>
+    </div>}
+    {reassign && <div className={s.form}>
+      <label htmlFor={ids + "-nickname"}>Shift nickname</label>
+      <select id={ids + "-nickname"} value={named} onChange={event => setNickname(event.target.value)}>
+        {w.nicknames.map(name => <option key={name}>{name}</option>)}
+      </select>
+      <label htmlFor={ids + "-destination"}>Destination post</label>
+      <select id={ids + "-destination"} value={destination} onChange={event => setDestination(event.target.value)}>
+        {workPosts.map(post => <option key={post} value={post}>{title(post)}</option>)}
+      </select>
+      <button type="button" disabled={pending} onClick={() => intent(reassign, {nickname: named, post: destination})}>Send reassignment</button>
+    </div>}
+    {w.work_order && <p>{title(w.work_order.kind)} · {title(w.work_order.post)} · {title(w.work_order.stage)}{w.work_order.actor_id ? ` · ${w.work_order.actor_id}` : ""}</p>}
+  </section> : null;
+  // Controls-only mode lets every presentation (not just Art) answer calls in playthrough.
+  if (controlsOnly) return <div className={s.console}>{controls}</div>;
   return <main className={s.player} aria-label={`Day ${w.day} factory`} data-opening={isOpening} data-shot={w.shot?.label ?? room}
     data-presentation-tick={w.presentation_tick} data-shift-tick={w.shift_tick}>
     <header className={s.readout}>
@@ -114,50 +161,7 @@ export default function CampaignIntro({view, paused, pending, room, chooseRoom, 
     <span className={s.sr} aria-live="polite">{captioned && w.captions.map(cue => `${cue.speaker_label} · ${cue.text}`).join("\n")}</span>
 
     <div className={s.console}>
-      {interactive && <section aria-label="Operator controls" className={s.orders}>
-        {w.call.stage === "ringing" && <p role="status">Incoming call from Conveyor</p>}
-        {w.call.stage === "waiting" && <p role="status">Waiting for LIMEN at the Conveyor receiver</p>}
-        {w.call.stage === "connected" && !isOpening && <p role="status">Conveyor receiver connected</p>}
-        {w.preferences && <p>Yesterday · {w.preferences.clean_daily} clean strokes. STILETTO requests {title(w.preferences.STILETTO)}. LIMEN requests {title(w.preferences.LIMEN)}.</p>}
-        {appointment && tuning && <details className={s.tuning} data-tuning={slotName}>
-          <summary>Morning tuning</summary>
-          <div>{tuningFields.map(([key, label]) => <label key={key}>
-            {label}<input type="number" step="1" value={value(key)} onChange={event =>
-              setEdits(previous => ({...previous, [key]: event.target.value}))}/>
-          </label>)}</div>
-          <button type="button" onClick={() => setEdits({})}>Reset to effective values</button>
-        </details>}
-        <div className={s.actions} ref={actionPanel}>
-          {choices("pickup", [["Pick up call", {}]])}
-          {choices("dispatch", [[get("dispatch")?.id === "d1.dispatch.1" ? "Dispatch four-brain truck" : "New truck", {load: 4}]])}
-          {choices("request_speed", (get("request_speed")?.choices ?? []).map(speed => [`Request ${title(String(speed))}`, {speed}]))}
-          {choices("next_morning", [[`Start Day ${w.day + 1}`, {to_day: w.day + 1}]])}
-          {choices("ack_quota", [["Acknowledge quota", {}]])}
-          {choices("appoint", [["Post LIMEN at Security", {security: "LIMEN", ...tuned}], ["Post STILETTO at Security", {security: "STILETTO", ...tuned}]])}
-          {choices("rule", rulings.map(([choice, label]) => [label, {choice}]))}
-          {choices("checkout_rule", [["Check supervisor ID", {choice: "check_id"}], ["Accept recognition", {choice: "recognize"}]])}
-          {choices("ring", [["Ring LIMEN", {}]])}
-        </div>
-        {inspect && <div className={s.form}>
-          <label htmlFor={ids + "-inspection"}>Inspection post</label>
-          <select id={ids + "-inspection"} value={inspectPost} onChange={event => setInspectPost(event.target.value)}>
-            {workPosts.map(post => <option key={post} value={post}>{title(post)}</option>)}
-          </select>
-          <button type="button" disabled={pending} onClick={() => intent(inspect, {post: inspectPost})}>Request inspection</button>
-        </div>}
-        {reassign && <div className={s.form}>
-          <label htmlFor={ids + "-nickname"}>Shift nickname</label>
-          <select id={ids + "-nickname"} value={named} onChange={event => setNickname(event.target.value)}>
-            {w.nicknames.map(name => <option key={name}>{name}</option>)}
-          </select>
-          <label htmlFor={ids + "-destination"}>Destination post</label>
-          <select id={ids + "-destination"} value={destination} onChange={event => setDestination(event.target.value)}>
-            {workPosts.map(post => <option key={post} value={post}>{title(post)}</option>)}
-          </select>
-          <button type="button" disabled={pending} onClick={() => intent(reassign, {nickname: named, post: destination})}>Send reassignment</button>
-        </div>}
-        {w.work_order && <p>{title(w.work_order.kind)} · {title(w.work_order.post)} · {title(w.work_order.stage)}{w.work_order.actor_id ? ` · ${w.work_order.actor_id}` : ""}</p>}
-      </section>}
+      {controls}
       {report && <BellReport bell={latestBell}/>}
       {(!isOpening || stock.length > 0) && <details className={s.status}>
         <summary>Floor status</summary>

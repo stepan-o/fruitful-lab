@@ -460,6 +460,12 @@ function GameSession({media, design = false}: Props) {
       {presentation === "classic" && <ClassicOverheadPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
       {presentation === "studio" && <StudioPresenter frame={visible.frame} render={visible.render} captioned={captioned} onReady={firstPaint}/>}
     </main>}
+    {/* Operator call controls in every presentation during playthrough, not just Art. */}
+    {visible && presentation !== "art" && interactive && <div style={{padding: "0 12px 12px"}}>
+      <CampaignIntro controlsOnly view={visible} paused={paused} pending={!!command} room={room}
+        chooseRoom={room => {if (w) setCamera({day: w.day, room});}} intent={intent}
+        tuning={tuning} slotName={active.current?.label ?? "Baseline"} captioned={captioned} onReady={() => {}}/>
+    </div>}
     <dialog ref={dialog} className={s.menuDialog} onClose={closeSettings} aria-labelledby="menu-settings-title"
       onClick={e => {if (e.target === dialog.current) closeSettings();}}>
       {settings && toolbar}

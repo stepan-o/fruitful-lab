@@ -93,8 +93,13 @@ function GameSession({media, design = false}: Props) {
   const point = points.includes(replayPoint) ? replayPoint : points[0];
   const hasResume = !!selectedSlot || !!view;
   const busy = starting || seeking || saving;
+  const autoEntered = useRef(false);
   useEffect(() => {
-    if (hydrated && !busy && menu && new URLSearchParams(window.location.search).get("enter") === "1") enter();
+    // One-shot deep link: re-entering on every menu open would trap the player in playback.
+    if (!autoEntered.current && hydrated && !busy && menu && new URLSearchParams(window.location.search).get("enter") === "1") {
+      autoEntered.current = true;
+      enter();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, busy, menu]);
 

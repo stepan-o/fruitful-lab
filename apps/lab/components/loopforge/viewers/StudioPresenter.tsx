@@ -1,17 +1,19 @@
 "use client";
 
-/** The classic studio shift-view, ported as a PURE PRESENTER of the verified kernel frame.
- * One canonical SVG ground (zones, walls, doorway gaps, galleries, room objects, labels) plus
- * compact conveyor linework, shift desk/ledger, intercom, checkout boom, ID card, truck shutter
- * and live crew/stock art. No simulation, no timers, no interactive console: redraw on frame
- * change only, so switching presentation cannot change the run.
+/** The classic studio shift-panel, ported as a PURE PRESENTER of the verified kernel frame.
+ * Reproduces the old panel chrome (SYSTEMS REHEARSAL header, status line, REVISED FLOOR banner,
+ * shot strip, caption block, tray inventory) around one canonical SVG ground with the old
+ * procedural robot sprites (torso/head/legs/arms, duty accents, carry/tool poses).
+ * No simulation, no timers, no second transport: the unified PlaybackBar drives play/seek;
+ * this component redraws on frame change only, so switching presentation cannot change the run.
  *
- * Approximations (the public projection carries no sim-internal pose): task grips / boom lift /
- * belt phase are derived from duty, post, operation_ticks and world.phase instead of the old
- * TruckRun snapshot; wash timers use operation_ticks; the desk/ledger/intercom sit at the
- * canonical Security register anchor rather than the authored study desk. */
-import {useEffect} from "react";
-import type {DaysRender, DaysState} from "@/lib/loopforge/engine/days-profile";
+ * Approximations (the public projection carries no sim-internal pose): task grips / blade /
+ * press pedal / boom lift / belt phase derive from duty, post, holder_id, operation_ticks and
+ * world.phase instead of the retired TruckRun snapshot; wash timers use operation_ticks.
+ * The static compact `truck` fixture is NOT scenery: the truck is dynamic (world.truck) and
+ * anchors at the WEST gate (dispatch-conveyor span), never at the Security inspection hinge. */
+import {useEffect, type CSSProperties} from "react";
+import type {DaysAgent, DaysRender, DaysState} from "@/lib/loopforge/engine/days-profile";
 import geom from "@/lib/loopforge/intro/geometry.json";
 import canonical from "@/lib/loopforge/spatial/approved-factory.json";
 import {GALLERIES, PORTALS, portalRect} from "@/lib/loopforge/spatial/floor";
@@ -36,9 +38,21 @@ const CAST: Record<string, string> = {
   mae: "#cf9ca9", ben: "#89bace", lou: "#bca783", bob: "#e0c9a6",
   LIMEN: "#8ecac7", STILETTO: "#e08585",
 };
+// West truck gate (freight shutter), from the canonical portal span — not the Security hinge.
+const westSpan = canonical.portals.find(p => p.id === "dispatch-conveyor")!.span;
+const GATE_X = westSpan[0][0], GATE_Y0 = westSpan[0][1], GATE_Y1 = westSpan[1][1];
+const GATE_MID = (GATE_Y0 + GATE_Y1) / 2;
+
 const clock = (tick: number) => {
-  const s = tick / 20;
-  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const tenths = Math.round((tick / 20) * 10);
+  return `${Math.floor(tenths / 600)}:${String((tenths % 600) / 10).padStart(4, "0")}`;
+};
+const SHOT_FALLBACK: Record<string, string> = {
+  intro: "Front yard · the morning walk",
+  morning: "Security · the morning gate",
+  working: "Lattice Forge · the line",
+  checkout: "Security · checkout",
+  complete: "Day 1 · the bell",
 };
 
 function viewBounds(frame: Props["frame"]) {
@@ -52,17 +66,111 @@ function viewBounds(frame: Props["frame"]) {
   return {x, y, w: x1 - x, h: y1 - y};
 }
 
+const SIL: Record<string, {body: number; head: number; top: number; jaw?: boolean; neck?: boolean; eyes?: boolean; cap?: boolean; crest?: boolean; supervisor?: boolean}> = {
+  max: {body: .52, head: .37, top: 1.42, jaw: true},
+  lou: {body: .35, head: .28, top: 1.31, neck: true},
+  bob: {body: .34, head: .29, top: 1.09, eyes: true},
+  kit: {body: .39, head: .27, top: 1.15, cap: true},
+  sam: {body: .54, head: .32, top: 1.23, cap: true},
+  mae: {body: .35, head: .27, top: 1.25, crest: true},
+  jo: {body: .36, head: .27, top: 1.14, eyes: true},
+  ben: {body: .49, head: .31, top: 1.24, cap: true},
+  ed: {body: .39, head: .29, top: 1.15, crest: true},
+  gus: {body: .45, head: .31, top: 1.29, jaw: true, crest: true},
+  LIMEN: {body: .43, head: .33, top: 1.43, jaw: true, cap: true},
+  STILETTO: {body: .52, head: .28, top: 1.62, supervisor: true},
+};
+
+/** Procedural robot sprite ported from drawing.mjs robot(): shadow, legs with stride, torso,
+ * arms (carry / tool reach), head with jaw/cap/crest/eyes/visor, supervisor shoulders+blade. */
+function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry: boolean; labelAt: [number, number]}) {
+  const profile = SIL[a.id] ?? {body: .4, head: .3, top: 1.2, eyes: true};
+  const {body, head} = profile;
+  const top = profile.top;
+  const heading = a.facing_mm ?? [0, 1];
+  const hl = Math.hypot(heading[0], heading[1]) || 1;
+  const hx = heading[0] / hl, hy = heading[1] / hl;
+  const bias = hx * .11;
+  const move = a.walking;
+  const bob = move ? Math.sin(t * 12) * .04 : 0;
+  const stride = move ? Math.sin(t * 11) * .21 : 0;
+  const torso = -top * .61;
+  const working = a.duty === "working" && a.post !== "";
+  const hand: [number, number] = carry ? [hx * .53, torso + .38 + hy * .16] : [hx * .53, torso + .38 + hy * .16];
+  const reach = working ? Math.min(1, .35 + (1 + Math.sin(t * 5)) * .4) : 0;
+  const arm: [number, number] = working ? [hx * .6 * reach, torso + .2 + hy * .6 * reach] : [body * .95, torso + .32];
+  const left: [number, number] = carry ? [hand[0] - .24, hand[1]] : [-body * .95, torso + .34];
+  const accent = CAST[a.id] ?? "#cfd8cf";
+  const p = m(a.x_mm, a.y_mm);
+  return <g transform={`translate(${p[0]},${p[1]})`}>
+    <ellipse rx={.47} ry={.18} fill="#00000055"/>
+    <g transform={`translate(0,${bob})`}>
+      <path d={`M${-body * .33},${torso + .26} L-.25,-.3 L${-.19 + stride},-.03 M${body * .33},${torso + .26} L.25,-.3 L${.19 - stride},-.03`} stroke="#2c3a34" strokeWidth={.09} fill="none"/>
+      <path d={`M${-body * .78},${torso - .2} H${body * .78} L${body * .48},${torso + .24} H${-body * .48}Z`} fill={accent} stroke="#111b19" strokeWidth={.05}/>
+      {profile.neck && <line x1={bias} y1={torso - .10} x2={bias} y2={-top + .12} stroke="#2c3a34" strokeWidth={.08}/>}
+      <path d={`M${-body * .76},${torso - .09} L${left[0]},${left[1]} M${body * .76},${torso - .09} L${carry ? hand[0] + .24 : arm[0]},${carry ? hand[1] : arm[1]}`} stroke="#2c3a34" strokeWidth={.09} fill="none"/>
+      <rect x={bias - head * .725} y={-top + .09 - (profile.jaw ? .21 : .155)} width={head * 1.45} height={profile.jaw ? .42 : .31} rx={.08} fill={accent} stroke="#111b19" strokeWidth={.05}/>
+      {profile.jaw && <rect x={bias + .08 - head / 2} y={-top - .24 - .075} width={head} height={.15} rx={.04} fill={accent} stroke="#111b19" strokeWidth={.04}/>}
+      {profile.cap && <line x1={bias - .29} y1={-top - .02} x2={bias + .29} y2={-top - .02} stroke="#d7bb80" strokeWidth={.06}/>}
+      {profile.crest && <line x1={bias} y1={-top - .06} x2={bias + .04} y2={-top - .26} stroke="#d7bb80" strokeWidth={.06}/>}
+      {profile.eyes
+        ? [-.08, .08].map(x => <circle key={x} cx={bias + x} cy={-top + .10} r={.048} fill="#111b19"/>)
+        : <line x1={bias - head * .42} y1={-top + .09} x2={bias + head * .42} y2={-top + .09} stroke="#111b19" strokeWidth={.07}/>}
+      {profile.supervisor && <>
+        <line x1={0} y1={-1.54} x2={0} y2={-1.41} stroke="#111b19" strokeWidth={.07}/>
+        <circle cx={-body * .87} cy={torso - .17} r={.15} fill={accent}/>
+        <circle cx={body * .87} cy={torso - .17} r={.15} fill={accent}/>
+        <line x1={-.57} y1={torso + .33} x2={-.8} y2={torso + .62} stroke="#e08585" strokeWidth={.07}/>
+        <line x1={.57} y1={torso + .33} x2={.8} y2={torso + .62} stroke="#e08585" strokeWidth={.07}/>
+      </>}
+      {carry && <g transform={`translate(${hand[0]},${hand[1]}) scale(.64)`}>
+        <path d="M-.68,-.22 H.68 L.50,.46 H-.50Z" fill="#59675c" stroke="#829381" strokeWidth={.06}/>
+        <path d="M-.34,.17 L-.42,-.05 L-.21,-.29 H.22 L.43,-.06 L.34,.17Z" fill="#acadd1"/>
+      </g>}
+    </g>
+    <text x={labelAt[0]} y={labelAt[1]} fill="#e8efe6" fontSize={.8} fontFamily="monospace" textAnchor="middle">{a.id}</text>
+  </g>;
+}
+
 export function StudioPresenter({frame, render, captioned, onReady}: Props) {
   useEffect(() => { onReady?.(); }, [onReady]);
   const b = viewBounds(frame);
   const w = frame.state.world;
+  const t = frame.tick / 20;
   const lines = w.captions.filter(c => c.presentation_tick <= w.presentation_tick && w.presentation_tick < c.presentation_tick + c.duration_ticks);
   const register = canonical.anchors.find(a => a.name === "Register clerk")?.floor ?? [28.2875, 40.4375];
   const hinge = geom.gate.hinge;
   const boomLift = w.phase === "checkout" ? 1 : 0;
   const truck = w.truck;
-  return <div style={{position: "relative", width: "100%", height: "100%"}}>
-    <svg viewBox={`${b.x - 2} ${b.y - 2} ${b.w + 4} ${b.h + 4}`} style={{width: "100%", height: "100%", display: "block", background: "#142824"}} role="img" aria-label="Studio shift view of the canonical factory">
+  const received = frame.state.items.filter(i => i.delivered).length;
+  const atOutput = frame.state.items.filter(i => i.location === "rack" || i.location === "output").length;
+  const approach = Math.max(0, Math.min(truck.offset_mm / 1000, 6));
+  const bedX = GATE_X - 2.6 - 6 + approach;
+  const panel: CSSProperties = {background: "#0d1a17", border: "1px solid #2c3a34", color: "#e8efe6", fontFamily: "monospace"};
+  // paddingTop clears the sticky playback/toggle bar that overlays the full-bleed stage.
+  return <div style={{position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", paddingTop: 96, ...panel}}>
+    {/* panel header */}
+    <div style={{display: "flex", alignItems: "baseline", gap: 12, padding: "10px 14px 4px"}}>
+      <div>
+        <div style={{color: "#d7bb80", fontSize: 11, letterSpacing: 2}}>SYSTEMS REHEARSAL</div>
+        <div style={{fontSize: 20, fontWeight: 700}}>Day {w.day} shift</div>
+      </div>
+      <a href="?view=studio&mode=playthrough" style={{marginLeft: "auto", color: "#8ecac7", fontSize: 12}}>Open checkpoint ↗</a>
+    </div>
+    {/* status line */}
+    <div style={{display: "flex", gap: 14, padding: "0 14px 8px", color: "#d7bb80", fontSize: 12, flexWrap: "wrap"}}>
+      <span>{clock(frame.tick)}</span>
+      <span>{truck.id ? `Gate · ${truck.phase}` : "Gate clear"}</span>
+      <span>{w.speed.actual_mm_s > 0 ? `Drive running · ${(w.speed.actual_mm_s / 1000).toFixed(2)} m/s` : "Drive stopped"}</span>
+      <span>{received} received · {atOutput} at Output</span>
+    </div>
+    {/* revised floor banner */}
+    <div style={{display: "flex", gap: 10, alignItems: "center", padding: "4px 14px", background: "#1a2622", fontSize: 12}}>
+      <span style={{background: "#d7bb80", color: "#111b19", padding: "2px 6px", fontWeight: 700, letterSpacing: 1}}>REVISED FLOOR</span>
+      <span style={{fontWeight: 700}}>Lattice Forge</span>
+      <span style={{color: "#829283"}}>20 × 18 m · North up</span>
+    </div>
+    <svg viewBox={`${b.x - 2} ${b.y - 2} ${b.w + 4} ${b.h + 4}`} style={{flex: 1, minHeight: 240, width: "100%", display: "block", background: "#142824"}} role="img" aria-label="Studio shift view of the canonical factory">
       <rect x={b.x - 2} y={b.y - 2} width={b.w + 4} height={b.h + 4} fill="#142824"/>
       {geom.zones.map(z => <path key={z.id} d={z.polygon.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ") + "Z"} fill={ZONE_FILL[z.id] ?? "#293633"}/>)}
       {GALLERIES.map((g, i) => <rect key={i} x={g.x / 8 + GOX} y={g.y / 8 + GOY} width={g.w / 8} height={g.h / 8} fill="#465548"/>)}
@@ -77,29 +185,31 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
         return <rect key={p.id} x={r.x / 8 + GOX} y={r.y / 8 + GOY} width={r.w / 8} height={r.h / 8} fill={locked ? "#c3a67a" : "#727766"}/>;
       })}
       {geom.zones.map(z => <text key={z.id} x={z.rect.x + 1.2} y={z.rect.y + 2.2} fill="#b6c6ad" fontSize={1.5} fontFamily="monospace">{(z.short || z.id).toUpperCase()}</text>)}
-      {/* compact conveyor linework + fixtures, anchored into the canonical frame */}
+      {/* compact conveyor linework + fixtures (the static `truck` fixture is dynamic, skipped) */}
       <polyline points={render.geometry.belt.map(p => m(p[0], p[1]).join(",")).join(" ")} fill="none" stroke="#8ecac7" strokeWidth={.14}/>
-      {Object.entries(render.geometry.fixtures).map(([id, box]) => {
+      {Object.entries(render.geometry.fixtures).filter(([id]) => id !== "truck").map(([id, box]) => {
         const p = m(box.x, box.y);
         return <g key={id}>
           <rect x={p[0]} y={p[1]} width={box.w / 1000} height={box.h / 1000} fill="#6b7a6e" stroke="#829381" strokeWidth={.06}/>
           <text x={p[0]} y={p[1] - .35} fill="#d9c796" fontSize={.8} fontFamily="monospace">{id.toUpperCase()}</text>
         </g>;
       })}
-      {/* shift desk + ledger at the canonical register anchor (approximation of the study desk) */}
+      {/* shift desk + ledger at the canonical register anchor */}
       <rect x={register[0] - 1.1} y={register[1] + .6} width={2.2} height={1.0} rx={.09} fill="#59675c" stroke="#829381" strokeWidth={.06}/>
       <rect x={register[0] - .21} y={register[1] + 1.4} width={.42} height={.32} rx={.02} fill="#d9c796"/>
       {/* intercom receiver + lamp: lit while a call is live */}
       <rect x={register[0] + 1.3} y={register[1] + .7} width={.65} height={.26} rx={.05} fill="#59675c"/>
       <circle cx={register[0] + 1.5} cy={register[1] + .68} r={.07} fill={w.call.caller ? "#e3bc61" : "#4a5a50"}/>
-      {/* checkout boom at the inspection hinge: raised during checkout */}
+      {/* checkout boom at the Security inspection hinge: raised during checkout */}
       <line x1={hinge[0]} y1={hinge[1]} x2={hinge[0] + 2.9 * Math.cos(boomLift * Math.PI / 2)} y2={hinge[1] - 2.9 * Math.sin(boomLift * Math.PI / 2) - .32 * boomLift} stroke="#c3a67a" strokeWidth={.12}/>
-      {/* ID card while a caller is at the gate */}
       {w.call.caller && <rect x={hinge[0] - .18} y={hinge[1] - .5} width={.36} height={.25} fill="#e3bc61"/>}
-      {/* west truck shutter: closed bar when no truck, open gap + truck bed otherwise */}
+      {/* west truck shutter at the freight gate: closed bar when no truck, bed west of the wall otherwise */}
       {truck.id
-        ? <rect x={hinge[0] - 3.4} y={hinge[1] - 1.55 + (truck.offset_mm / 1000)} width={2.6} height={3.1} rx={.1} fill="#59675c" stroke="#829381" strokeWidth={.08}/>
-        : <line x1={hinge[0] - .8} y1={hinge[1] - 1.55} x2={hinge[0] - .8} y2={hinge[1] + 1.55} stroke="#727766" strokeWidth={.2}/>}
+        ? <g>
+            <rect x={bedX} y={GATE_MID - 1.55} width={2.6} height={3.1} rx={.1} fill="#59675c" stroke="#829381" strokeWidth={.08}/>
+            <text x={bedX + 1.3} y={GATE_MID + 2.05} fill="#d9c796" fontSize={.8} fontFamily="monospace" textAnchor="middle">TRUCK</text>
+          </g>
+        : <line x1={GATE_X} y1={GATE_Y0} x2={GATE_X} y2={GATE_Y1} stroke="#727766" strokeWidth={.2}/>}
       {/* stock trays + wash timers */}
       {frame.state.items.map(it => {
         if (it.x_mm === undefined || it.y_mm === undefined) return null;
@@ -109,31 +219,33 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
           {(it.operation_ticks ?? 0) > 0 && <circle cx={p[0]} cy={p[1] - .48} r={.1} fill="#8ecac7"/>}
         </g>;
       })}
-      {/* crew robot silhouettes: body + head + facing tick + duty ring, staggered labels */}
-      {frame.state.agents.map((a, i) => {
-        const p = m(a.x_mm, a.y_mm);
-        const f = m(a.facing_mm?.[0] ?? 0, a.facing_mm?.[1] ?? 1);
-        const dx = f[0] - OX, dy = f[1] - OY;
-        const len = Math.hypot(dx, dy) || 1;
-        return <g key={a.id}>
-          <rect x={p[0] - .31} y={p[1] - .43} width={.62} height={.86} rx={.08} fill="#3a4a44" stroke={CAST[a.id] ?? "#cfd8cf"} strokeWidth={a.walking ? .1 : .06}/>
-          <circle cx={p[0]} cy={p[1] - .21} r={.21} fill={CAST[a.id] ?? "#cfd8cf"}/>
-          <line x1={p[0]} y1={p[1] - .21} x2={p[0] + (dx / len) * .3} y2={p[1] - .21 + (dy / len) * .3} stroke="#111b19" strokeWidth={.07}/>
-          <text x={p[0] + .45} y={p[1] + (i % 2 ? 1.1 : -.6)} fill="#e8efe6" fontSize={.8} fontFamily="monospace">{a.id}</text>
-        </g>;
-      })}
+      {/* crew robot sprites, sorted north-first, staggered labels */}
+      {[...frame.state.agents].sort((a, b2) => a.y_mm - b2.y_mm).map((a, i) =>
+        <Robot key={a.id} a={a} t={t} carry={frame.state.items.some(it => it.holder_id === a.id)} labelAt={[0, i % 2 ? 1.5 : .95]}/>)}
     </svg>
-    {/* read-only status strip */}
-    <div style={{position: "absolute", left: 12, top: 12, display: "flex", gap: 10, background: "#0d1a17e6", padding: "6px 10px", color: "#e8efe6", fontSize: 12, fontFamily: "monospace"}}>
-      <span>DAY {w.day} {clock(frame.tick)}</span>
-      <span>{truck.id ? `Gate · ${truck.phase}` : "Gate clear"}</span>
-      <span>Drive {(w.speed.actual_mm_s / 1000).toFixed(2)} m/s</span>
-      <span>{w.quota.clean_total}/{w.quota.target} clean</span>
+    {/* shot strip */}
+    <div style={{padding: "6px 14px", background: "#1a2622", color: "#b6c6ad", fontSize: 12}}>
+      {w.shot?.label || SHOT_FALLBACK[w.phase] || "Lattice Forge"}
     </div>
-    {captioned && lines.length > 0 && <div style={{position: "absolute", left: 12, bottom: 12, right: 12, display: "grid", gap: 4}}>
-      {lines.map(c => <p key={c.event_id} style={{margin: 0, background: "#0d1a17e6", padding: "6px 10px", color: "#e8efe6", fontSize: 13}}>
-        <strong style={{color: "#d7bb80"}}>{c.speaker_label}</strong> {c.text}
-      </p>)}
+    {/* caption block */}
+    {captioned && lines.length > 0 && <div style={{display: "grid", gap: 4, padding: "8px 14px", background: "#0d1a17"}}>
+      {lines.map(c => {
+        const [speaker, aside] = c.speaker_label.split(" · ");
+        return <p key={c.event_id} style={{margin: 0, fontSize: 13}}>
+          <strong style={{color: "#d7bb80"}}>{speaker}</strong>
+          {aside ? <span style={{color: "#d7bb80"}}> · in {aside}</span> : null}
+          <span> {c.text}</span>
+        </p>;
+      })}
     </div>}
+    {/* tray inventory */}
+    <details style={{padding: "6px 14px 10px", fontSize: 12, color: "#b6c6ad"}}>
+      <summary style={{cursor: "pointer"}}>Tray inventory</summary>
+      <ul style={{margin: "6px 0 0", paddingLeft: 18, display: "grid", gap: 2}}>
+        {frame.state.items.map(it => <li key={String(it.id)}>
+          #{String(it.id)} · {it.kind} · {it.holder_id ? `carried by ${it.holder_id}` : it.location}{it.quality ? ` · ${it.quality}` : ""}{it.delivered ? " · delivered" : ""}
+        </li>)}
+      </ul>
+    </details>
   </div>;
 }

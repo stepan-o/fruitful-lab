@@ -82,11 +82,16 @@ function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry?: string;
   const hx = heading[0] / hl, hy = heading[1] / hl;
   const bias = hx * .11;
   const move = a.walking;
-  const bob = move ? Math.sin(t * 12) * .04 : 0;
+  const phase = (a.id.charCodeAt(0) + (a.id.charCodeAt(1) || 0)) % 7;
+  // Simplistic walking/interaction motion from the old panel: stride + tool reach when
+  // active, idle sway / blink / carry sway when standing, so queued robots still read alive.
+  const bob = move ? Math.sin(t * 12) * .04 : Math.sin(t * 2 + phase) * .015;
   const stride = move ? Math.sin(t * 11) * .21 : 0;
+  const blink = Math.sin(t * 1.3 + phase * 7) > .985;
+  const sway = carry ? Math.sin(t * 3 + phase) * .03 : 0;
   const torso = -top * .61;
   const working = a.duty === "working" && a.post !== "";
-  const hand: [number, number] = carry ? [hx * .53, torso + .38 + hy * .16] : [hx * .53, torso + .38 + hy * .16];
+  const hand: [number, number] = [hx * .53 + sway, torso + .38 + hy * .16];
   const reach = working ? Math.min(1, .35 + (1 + Math.sin(t * 5)) * .4) : 0;
   const arm: [number, number] = working ? [hx * .6 * reach, torso + .2 + hy * .6 * reach] : [body * .95, torso + .32];
   const left: [number, number] = carry ? [hand[0] - .24, hand[1]] : [-body * .95, torso + .34];
@@ -95,16 +100,18 @@ function Robot({a, t, carry, labelAt}: {a: DaysAgent; t: number; carry?: string;
   return <g transform={`translate(${p[0]},${p[1]})`}>
     <ellipse rx={.47} ry={.18} fill="#00000055"/>
     <g transform={`translate(0,${bob})`}>
-      <path d={`M${-body * .33},${torso + .26} L-.25,-.3 L${-.19 + stride},-.03 M${body * .33},${torso + .26} L.25,-.3 L${.19 - stride},-.03`} stroke="#2c3a34" strokeWidth={.09} fill="none"/>
+      <path d={`M${-body * .33},${torso + .26} L-.25,-.3 L${-.19 + stride},-.03 M${body * .33},${torso + .26} L.25,-.3 L${.19 - stride},-.03`} stroke="#b1cccd" strokeWidth={.12} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       <path d={`M${-body * .78},${torso - .2} H${body * .78} L${body * .48},${torso + .24} H${-body * .48}Z`} fill={accent} stroke="#111b19" strokeWidth={.05}/>
-      {profile.neck && <line x1={bias} y1={torso - .10} x2={bias} y2={-top + .12} stroke="#2c3a34" strokeWidth={.08}/>}
-      <path d={`M${-body * .76},${torso - .09} L${left[0]},${left[1]} M${body * .76},${torso - .09} L${carry ? hand[0] + .24 : arm[0]},${carry ? hand[1] : arm[1]}`} stroke="#2c3a34" strokeWidth={.09} fill="none"/>
+      {profile.neck && <line x1={bias} y1={torso - .10} x2={bias} y2={-top + .12} stroke="#b1cccd" strokeWidth={.12} strokeLinecap="round"/>}
+      <path d={`M${-body * .76},${torso - .09} L${left[0]},${left[1]} M${body * .76},${torso - .09} L${carry ? hand[0] + .24 : arm[0]},${carry ? hand[1] : arm[1]}`} stroke="#b1cccd" strokeWidth={.12} strokeLinecap="round" strokeLinejoin="round" fill="none"/>
       <rect x={bias - head * .725} y={-top + .09 - (profile.jaw ? .21 : .155)} width={head * 1.45} height={profile.jaw ? .42 : .31} rx={.08} fill={accent} stroke="#111b19" strokeWidth={.05}/>
       {profile.jaw && <rect x={bias + .08 - head / 2} y={-top - .24 - .075} width={head} height={.15} rx={.04} fill={accent} stroke="#111b19" strokeWidth={.04}/>}
       {profile.cap && <line x1={bias - .29} y1={-top - .02} x2={bias + .29} y2={-top - .02} stroke="#d7bb80" strokeWidth={.06}/>}
       {profile.crest && <line x1={bias} y1={-top - .06} x2={bias + .04} y2={-top - .26} stroke="#d7bb80" strokeWidth={.06}/>}
       {profile.eyes
-        ? [-.08, .08].map(x => <circle key={x} cx={bias + x} cy={-top + .10} r={.048} fill="#111b19"/>)
+        ? (blink
+          ? [-.08, .08].map(x => <line key={x} x1={bias + x - .04} y1={-top + .10} x2={bias + x + .04} y2={-top + .10} stroke="#111b19" strokeWidth={.03}/>)
+          : [-.08, .08].map(x => <circle key={x} cx={bias + x} cy={-top + .10} r={.048} fill="#111b19"/>))
         : <line x1={bias - head * .42} y1={-top + .09} x2={bias + head * .42} y2={-top + .09} stroke="#111b19" strokeWidth={.07}/>}
       {profile.supervisor && <>
         <line x1={0} y1={-1.54} x2={0} y2={-1.41} stroke="#111b19" strokeWidth={.07}/>

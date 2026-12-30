@@ -29,6 +29,9 @@ const ORIGIN_PTS = geom.zones.flatMap(z => z.polygon)
   .concat(canonical.galleries.flatMap(g => [[g.x, g.y], [g.x + g.w, g.y + g.h]]));
 const GOX = Math.min(...ORIGIN_PTS.map(p => p[0]));
 const GOY = Math.min(...ORIGIN_PTS.map(p => p[1]));
+// Rooms at or before the Security checkpoint: ID cards are still in hand here; past it
+// they are imagined left at Security until shift end, so only brains/cortex travel onward.
+const PRE_SECURITY = new Set(["outside", "lobby", "dispatch", "security"]);
 const BOUNDS = (() => {
   const xs = ORIGIN_PTS.map(p => p[0]), ys = ORIGIN_PTS.map(p => p[1]);
   return {x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)};
@@ -240,7 +243,15 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
       })}
       {/* crew robot sprites, sorted north-first, staggered labels */}
       {[...frame.state.agents].sort((a, b2) => a.y_mm - b2.y_mm).map((a, i) =>
-        <Robot key={a.id} a={a} t={t} move={a.walking || a.duty === "walking" || moved.has(a.id)} carry={frame.state.items.find(it => it.holder_id === a.id)?.kind} labelAt={[0, i % 2 ? 1.5 : .95]}/>)}
+        <Robot key={a.id} a={a} t={t} move={a.walking || a.duty === "walking" || moved.has(a.id)}
+          carry={(() => {
+            const held = frame.state.items.find(it => it.holder_id === a.id);
+            // ID cards are left at Security once cleared; only brains/cortex travel onward.
+            if (!held) return undefined;
+            if (held.kind === "card" && !PRE_SECURITY.has(a.room)) return undefined;
+            return held.kind;
+          })()}
+          labelAt={[0, i % 2 ? 1.5 : .95]}/>)}
     </svg>
     {/* shot strip */}
     <div style={{padding: "6px 14px", background: "#1a2622", color: "#b6c6ad", fontSize: 12}}>

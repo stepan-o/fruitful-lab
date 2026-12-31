@@ -245,13 +245,13 @@ node "$studio/check-intercoms.mjs"
 node "$studio/check-truck-run.mjs"
 node "$studio/check-id-entrance.mjs"
 node "$studio/check.browser.mjs"
-node "$studio/check.browser.mjs" --id-check
-LOOPFORGE_CAPTURES=/tmp/loopforge-id-review \
-  node "$studio/check.browser.mjs" --id-check --real-time
-LOOPFORGE_CAPTURES=/tmp/loopforge-shift-captures \
-  node "$studio/check.browser.mjs" --day-one-shift
 ```
 
-The shift suite uses Chromium’s virtual clock with the player set to **1×**. The timing pass replayed at 1366 and 320 CSS px, including early and late second dispatches, and the two new checkpoints also played on the browser’s real clock at 1366 and 390 CSS px. Add `--real-time` to watch the two complete one-truck passes on wall time. Optional captures and traces are written to the specified directory.
-
-The rehearsal uses the existing vector floor, captioned dialogue and authored departures. Navigation tests cover fixed obstacles only. The illustrated Day 1 Intro reader is reserved for its dedicated art pass.
+`check-intercoms.mjs` imports the intercom authoring sim from
+`apps/lab/engine/tools/authoring/` (the relocated compiler input); the studio
+editor and conveyor/intercom blocking studies remain authoring tools. Live
+playback is the single kernel-driven unified viewer
+(`/stepanoskin/loopforge/design/playback`); the retired standalone rehearsal
+player, its `--id-check` / `--day-one-shift` capture flags and the old
+`day-one-sequence.mjs` timing score are gone. Cross-presentation frame equality
+is guarded by `apps/lab/engine/days-browser.cjs` (`canonicalPlayback`).

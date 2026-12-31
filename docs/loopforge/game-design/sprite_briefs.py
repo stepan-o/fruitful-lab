@@ -76,7 +76,7 @@ console.log(JSON.stringify({floor,markers:makeBuildMarkers(floor,score),actors:O
     files['briefs.json']=encoded(data)
     files['reference/approved-factory.json']=(ROOT.parents[2]/'apps/lab/lib/loopforge/spatial/approved-factory.json').read_bytes()
     files['reference/factory-floor-plan.svg']=(ROOT.parent/'maps/factory-floor-plan.svg').read_bytes()
-    for name in ['day-one-geometry.json','day-one-sequence.mjs','day-one-build-markers.mjs']:
+    for name in ['day-one-geometry.json','day-one-build-markers.mjs']:
         files['reference/'+name]=(ROOT/name).read_bytes()
     files['reference/DAY_ONE_INTRO.md']=(ROOT.parent/'DAY_ONE_INTRO.md').read_bytes()
     files['reference/cast-art.json']=(ROOT/'cast-art.json').read_bytes()

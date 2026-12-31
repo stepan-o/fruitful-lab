@@ -13,7 +13,7 @@
  * The static compact `truck` fixture is NOT scenery: the truck is dynamic (world.truck) and
  * anchors at the WEST gate (dispatch-conveyor span), never at the Security inspection hinge. */
 import {useEffect, useRef, type CSSProperties} from "react";
-import type {DaysAgent, DaysRender, DaysState} from "@/lib/loopforge/engine/days-profile";
+import {TICK_HZ, type DaysAgent, type DaysRender, type DaysState} from "@/lib/loopforge/engine/days-profile";
 import geom from "@/lib/loopforge/intro/geometry.json";
 import canonical from "@/lib/loopforge/spatial/approved-factory.json";
 import {GALLERIES, PORTALS, portalRect} from "@/lib/loopforge/spatial/floor";
@@ -48,7 +48,7 @@ const GATE_X = westSpan[0][0], GATE_Y0 = westSpan[0][1], GATE_Y1 = westSpan[1][1
 const GATE_MID = (GATE_Y0 + GATE_Y1) / 2;
 
 const clock = (tick: number) => {
-  const tenths = Math.round((tick / 20) * 10);
+  const tenths = Math.round((tick / TICK_HZ) * 10);
   return `${Math.floor(tenths / 600)}:${String((tenths % 600) / 10).padStart(4, "0")}`;
 };
 const SHOT_FALLBACK: Record<string, string> = {
@@ -145,7 +145,7 @@ export function StudioPresenter({frame, render, captioned, onReady}: Props) {
   // Same camera as Classic: kernel shot framing when present, else whole-factory fit.
   const cam = shotCamera(frame.state, w);
   const b = {x: cam.centre[0] - cam.span[0] / 2, y: cam.centre[1] - cam.span[1] / 2, w: cam.span[0], h: cam.span[1]};
-  const t = frame.tick / 20;
+  const t = frame.tick / TICK_HZ;
   // Motion from actual frame-to-frame displacement: the intro march moves agents via
   // authored opening frames (empty path, duty not "walking"), so flags alone miss it.
   const prevPos = useRef<Map<string, [number, number]>>(new Map());

@@ -9,7 +9,7 @@
     "floor:preview": "API_BASE_URL=${API_BASE_URL:-http://localhost:8000} NODE_OPTIONS=--max-old-space-size=512 next start --hostname 127.0.0.1 --port 3191",
     "assets:publish-editorial": "node scripts/publish-editorial.mjs",
     "assets:build": "node scripts/assets.mjs build",
-    "assets:check": "node scripts/assets.mjs check && node scripts/research-assets.mjs && npm run floor-plan:check && npm run characters:check",
+    "assets:check": "node scripts/assets.mjs check && node scripts/research-assets.mjs && npm run floor-plan:check && npm run characters:check && npm run spatial:check && npm run intro:check",
     "assets:activate": "node scripts/assets.mjs activate",
     "assets:test": "node --test scripts/assets.node-check.mjs",
     "start": "next start",
@@ -23,7 +23,9 @@
     "research:import": "node scripts/import-research.mjs",
     "floor-plan:build": "node scripts/loopforge-floor-plan.mjs",
     "floor-plan:check": "node scripts/loopforge-floor-plan.mjs --check",
-    "characters:check": "node scripts/characters/check.mjs && node scripts/characters/build-limen-idle.mjs --check && node scripts/characters/check-opening-workers.mjs"
+    "characters:check": "node scripts/characters/check.mjs && node scripts/characters/build-limen-idle.mjs --check && node scripts/characters/check-opening-workers.mjs",
+    "spatial:check": "node scripts/loopforge-spatial-floor.mjs --check",
+    "intro:check": "node scripts/intro-score.mjs --check"
   },
   "dependencies": {
     "@babylonjs/core": "9.30.0",

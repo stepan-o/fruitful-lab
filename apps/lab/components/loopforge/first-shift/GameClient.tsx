@@ -8,7 +8,7 @@ import { ConveyorPresenter, OverheadPresenter, PlanPresenter } from "../viewers/
 import { ClassicOverheadPresenter } from "../viewers/ClassicPresenters";
 import { StudioPresenter } from "../viewers/StudioPresenter";
 import type { Frame } from "../../../lib/loopforge/engine/wire";
-import { daysSave, daysSchema, type DaysRender, type DaysState, type EffectiveTuning, type Opportunity } from "../../../lib/loopforge/engine/days-profile";
+import { daysSave, daysSchema, TICK_HZ, type DaysRender, type DaysState, type EffectiveTuning, type Opportunity } from "../../../lib/loopforge/engine/days-profile";
 import { readSlots, replayPoints, savesKey, trimSlot, type ReplayPoint, type Slot } from "../../../lib/loopforge/engine/campaign-saves";
 import { CampaignMusicPlayer, type PlaybackStatus } from "../../../lib/loopforge/engine/music-player";
 import { compactMusic, menuMusic } from "../../../lib/loopforge/engine/music-score";
@@ -35,7 +35,7 @@ type Command = { id: string; action: string; day: number; nextDay?: number; resu
 const RESUME_ACTIONS = ["appoint", "rule", "request_speed", "reassign", "checkout_rule"];
 
 function shiftTime(ticks: number) {
-  const seconds = Math.floor(ticks / 20);
+  const seconds = Math.floor(ticks / TICK_HZ);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 

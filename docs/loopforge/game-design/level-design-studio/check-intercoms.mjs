@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {atContact,COMPACT,FACTORY,measureLayout,stageDayOne} from './intercom-layout.mjs';
-import {DayOneCall} from './intercom-rehearsal.mjs';
+import {atContact,COMPACT,FACTORY,measureLayout,stageDayOne} from '../../../../apps/lab/engine/tools/authoring/intercom-layout.mjs';
+import {DayOneCall} from '../../../../apps/lab/engine/tools/authoring/intercom-rehearsal.mjs';
 import {length,readPlan,setRoomEdge} from './model.mjs';
 import legacy from './legacy-plan.mjs';
 

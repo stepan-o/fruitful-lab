@@ -43,7 +43,20 @@ loopforge-design-check:
 	cd apps/lab && node scripts/loopforge-spatial-floor.mjs --check
 	cd apps/lab && node scripts/loopforge-floor-plan.mjs --check
 	cd apps/lab && node scripts/intro-score.mjs --check
+	python3 docs/loopforge/game-design/level_design_studio.py --check
 	node docs/loopforge/game-design/level-design-studio/check.mjs
+
+# Engine verification: format, tests, reproducible Wasm, native/Wasm parity, music, socket.
+.PHONY: loopforge-engine-check
+loopforge-engine-check:
+	cd apps/lab/engine && cargo fmt --check
+	cd apps/lab/engine && cargo test --locked --release
+	cd apps/lab/engine && bash build.sh
+	git diff --exit-code -- apps/lab/public/loopforge-engine/kernel.wasm
+	cd apps/lab/engine && node days-parity.cjs
+	cd apps/lab/engine && node days-parity.cjs 314 STILETTO
+	cd apps/lab/engine && node days-music-test.cjs
+	cd apps/lab/engine && node socket-test.cjs
 
 # Host browser verification of the static design board (no Next.js server needed).
 # Override these if Playwright/Chromium live elsewhere on the host.

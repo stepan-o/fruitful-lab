@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {makeSequence, samplePath} from '../day-one-sequence.mjs';
 import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 import {BELT, CARRY, LOAD_RADIUS, ORIGIN, beltPose, carrierFootprint, conflicts, crossingTime, derive, distance,
   frameAt, isStockProposal, length, lineFrame, playScale, readPlan, rehearsal, scenarios, setRoomEdge, turnTimes,

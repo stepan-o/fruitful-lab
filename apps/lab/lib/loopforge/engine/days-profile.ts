@@ -1,6 +1,8 @@
 export const daysSchema = "loopforge_days_1_3_1";
 export const daysProfile = "days-1-3";
 export const daysVersion = "days-1-3/v1";
+/** Kernel tick rate; presenters derive seconds from this, never a literal. */
+export const TICK_HZ = 20;
 
 export type Point = [number, number];
 type Box = { x: number; y: number; w: number; h: number };

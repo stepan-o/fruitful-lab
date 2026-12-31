@@ -1,8 +1,7 @@
 import { receiptLight, shadowPolygon } from "@/lib/loopforge/first-shift/console-light";
-import { initialState } from "@/lib/loopforge/first-shift/kernel";
-import { project } from "@/lib/loopforge/first-shift/projection";
+import type { PlayerView } from "@/lib/loopforge/first-shift/contract";
 it("uses confirmed outcomes, never interpreting every incident as an accident", () => {
-  const before=project(initialState(7));
+  const before={tick:0,produced:0,losses:0,phase:"running",pending:null} as unknown as PlayerView;
   expect(receiptLight(before,{...before,tick:1,produced:1})).toBe("production");
   expect(receiptLight(before,{...before,tick:1,produced:1,losses:1})).toBe("accident");
   expect(receiptLight(before,{...before,tick:1,phase:"decision",pending:{id:"paperwork"} as never})).toBe("attention");

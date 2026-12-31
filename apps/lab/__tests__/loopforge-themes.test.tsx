@@ -11,7 +11,6 @@ import { producerPlate } from "@/lib/loopforge/first-shift/producer-art";
 jest.mock("@/lib/loopforge/first-shift/themes", () => ({
   ...jest.requireActual("@/lib/loopforge/first-shift/themes"), prepareTheme: jest.fn(),
 }));
-jest.mock("@/components/loopforge/first-shift/PhaseInterlude",()=>({__esModule:true,default:()=>null}));
 jest.mock("@/components/media/AssetImage", () => ({ __esModule: true, default: () => <span /> }));
 const prepared = jest.mocked(prepareTheme);
 beforeAll(() => {

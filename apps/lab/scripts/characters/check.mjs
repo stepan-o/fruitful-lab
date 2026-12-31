@@ -37,3 +37,5 @@ await import("./check-cathexis-review.mjs");
 await import("./check-assemblies.mjs");
 
 await import("./check-cathexis-motion.mjs");
+
+await import("./check-cathexis-face-motion.mjs");

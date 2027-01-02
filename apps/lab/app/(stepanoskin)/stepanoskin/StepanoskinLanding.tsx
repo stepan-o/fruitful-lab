@@ -71,6 +71,7 @@ export default function StepanoskinLanding({ initialLocale }: { initialLocale: L
         { blocks: "DATA SCIENCE", label: `${copy.dataScience} — ${copy.cv}`, description: copy.cvDescription, href: "/stepanoskin/production-systems" },
         { blocks: "GAME MONETIZATION", label: translations[locale].gameMonetization, description: copy.sanctuary, href: "/stepanoskin/game-monetization" },
         { blocks: "GAME ENGINES\nAND LLMs", label: copy.gameEngines, description: copy.loopforge, href: "/stepanoskin/loopforge" },
+        { blocks: "JOB SCAN", label: copy.jobScan, description: copy.jobScanDescription, href: "/stepanoskin/job-scan" },
         { blocks: "ABOUT", label: copy.about, description: copy.aboutDescription, href: "/stepanoskin/about" },
     ];
     return (

@@ -5,6 +5,7 @@ type LauncherCopy = {
     index: string; welcome: string; intro: string; navigation: string;
     professional: string; cv: string; cvDescription: string; viewCv: string;
     sanctuary: string; loopforge: string; about: string; aboutDescription: string;
+    jobScan: string; jobScanDescription: string;
     footer: string; pauseMotion: string; resumeMotion: string; reducedMotion: string;
 };
 
@@ -18,6 +19,7 @@ export const launcherCopy: Record<Locale, LauncherCopy> = {
         sanctuary: "An essay on games, players and the economics between them.",
         loopforge: "An artificial brain factory. A game, an engine, an experiment.",
         about: "About", aboutDescription: "A little more about me. Coming soon.",
+        jobScan: "Job Scan", jobScanDescription: "Daily LatAm product/data role scan. In English.",
         footer: "A place for a few different things.", pauseMotion: "Pause motion", resumeMotion: "Resume motion", reducedMotion: "Reduced motion",
     },
     fr: {
@@ -29,6 +31,7 @@ export const launcherCopy: Record<Locale, LauncherCopy> = {
         sanctuary: "Un essai sur les jeux, les joueurs et l’économie qui les relie.",
         loopforge: "Une usine de cerveaux artificiels. Un jeu, un moteur, une expérience.",
         about: "À propos", aboutDescription: "Un peu plus sur moi. À venir.",
+        jobScan: "Veille emploi", jobScanDescription: "Veille quotidienne des rôles data/produit en Amérique latine. En anglais.",
         footer: "Une place pour des choses différentes.", pauseMotion: "Mettre en pause", resumeMotion: "Reprendre l’animation", reducedMotion: "Animations réduites",
     },
     es: {
@@ -40,6 +43,7 @@ export const launcherCopy: Record<Locale, LauncherCopy> = {
         sanctuary: "Un ensayo sobre juegos, jugadores y la economía que los conecta.",
         loopforge: "Una fábrica de cerebros artificiales. Un juego, un motor, un experimento.",
         about: "Acerca de", aboutDescription: "Un poco más sobre mí. Próximamente.",
+        jobScan: "Búsqueda de empleo", jobScanDescription: "Escaneo diario de roles de datos/producto en LatAm. En inglés.",
         footer: "Un lugar para cosas distintas.", pauseMotion: "Pausar animación", resumeMotion: "Reanudar animación", reducedMotion: "Movimiento reducido",
     },
     ru: {
@@ -51,6 +55,7 @@ export const launcherCopy: Record<Locale, LauncherCopy> = {
         sanctuary: "Эссе об играх, игроках и экономике между ними.",
         loopforge: "Фабрика искусственных мозгов. Игра, движок, эксперимент.",
         about: "Обо мне", aboutDescription: "Ещё немного обо мне. Скоро.",
+        jobScan: "Поиск работы", jobScanDescription: "Ежедневный обзор data/product вакансий в Латинской Америке. На английском.",
         footer: "Место для разных увлечений.", pauseMotion: "Остановить анимацию", resumeMotion: "Включить анимацию", reducedMotion: "Анимация ограничена",
     },
     zh: {
@@ -62,6 +67,7 @@ export const launcherCopy: Record<Locale, LauncherCopy> = {
         sanctuary: "一篇探讨游戏、玩家与两者之间经济关系的文章。",
         loopforge: "一座人工大脑工厂。一款游戏、一个引擎、一次实验。",
         about: "关于我", aboutDescription: "多了解我一点。即将推出。",
+        jobScan: "职位扫描", jobScanDescription: "每日拉美数据/产品职位扫描。英文内容。",
         footer: "容纳不同探索的一方空间。", pauseMotion: "暂停动画", resumeMotion: "恢复动画", reducedMotion: "已减少动态效果",
     },
     th: {
@@ -73,6 +79,7 @@ export const launcherCopy: Record<Locale, LauncherCopy> = {
         sanctuary: "บทความว่าด้วยเกม ผู้เล่น และเศรษฐกิจที่เชื่อมโยงกัน",
         loopforge: "โรงงานสมองประดิษฐ์ เกม เอนจิน และการทดลอง",
         about: "เกี่ยวกับ", aboutDescription: "เรื่องราวของฉันเพิ่มเติม เร็ว ๆ นี้",
+        jobScan: "สแกนงาน", jobScanDescription: "สแกนตำแหน่ง data/product ในละตินอเมริกาทุกวัน เนื้อหาภาษาอังกฤษ",
         footer: "พื้นที่สำหรับสิ่งที่หลากหลาย", pauseMotion: "หยุดภาพเคลื่อนไหว", resumeMotion: "เล่นภาพเคลื่อนไหวต่อ", reducedMotion: "ลดการเคลื่อนไหว",
     },
 };

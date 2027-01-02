@@ -1,3 +1,7 @@
+## Stepanoskin · Job Scan route — 31 December 2026
+
+`/stepanoskin/job-scan` (public, noindex, hourly ISR) lists contractor-from-Mexico data/analytics/AI/growth roles in four tiers. Data lives in `apps/lab/lib/job-scan/`; `getJobScan()` fetches a secret-gist manifest (gist `043b522c0b7504800f9efa645e85caf0`) with strict validation and a bundled-seed fallback, mirroring `lib/tools/finance/data.ts`. A daily scheduled scan updates the gist (`docs/stepanoskin/job-scan/SCAN_PROCEDURE.md`), so content refreshes need no redeploy. Nav added via `BlockWord` `JOB SCAN` (new `J` glyph) + `launcher-copy` + `StepanoskinLanding`.
+
 ## Loopforge · Qwen default route — 25 December 2026
 
 Qwen Code (Token Plan, `qwen4-max`) is the default owner-operated studio route; ChatGPT/Codex is an available alternative, no longer the default. Builds run in owner-operated interactive host sessions on the Token Plan; the enrolled VM worker still builds through Codex for unattended or isolation-needing work. An unattended Qwen VM builder is a future option pending a license-clean entitlement and SECURITY review. The route text lives in [general.md](loopforge/studio-briefs/general.md), the role briefs, `roles.json` and the architect prompt in [studio_briefs.py](loopforge/game-design/studio_briefs.py); regenerate published pages with `studio_briefs.py --refresh-board`.

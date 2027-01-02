@@ -13,6 +13,7 @@ const alphabet: Record<string, string[]> = {
  G: ["0011110","0111111","1100000","1100000","1101111","1100011","1100011","0111111","0011110"],
  H: ["1100011","1100011","1100011","1100011","1111111","1100011","1100011","1100011","1100011"],
  I: ["1111","1111","0110","0110","0110","0110","0110","1111","1111"],
+ J: ["0000011","0000011","0000011","0000011","0000011","0000011","0000011","0111110","0011100"],
  K: ["1100011","1100110","1101100","1111000","1111000","1101100","1100110","1100011","1100011"],
  L: ["110000","110000","110000","110000","110000","110000","110000","111111","111111"],
  M: ["1100011","1110111","1111111","1101011","1101011","1100011","1100011","1100011","1100011"],
@@ -79,7 +80,7 @@ function buildWord(text: string) {
     });
     return { letters, width: contentWidth + 18, height: 62 + (lines.length - 1) * lineHeight };
 }
-const labels = ["STEPAN OSKIN", "DATA SCIENCE", "PROFESSIONAL CV", "GAME MONETIZATION", "GAME ENGINES\nAND LLMs", "ABOUT"] as const;
+const labels = ["STEPAN OSKIN", "DATA SCIENCE", "PROFESSIONAL CV", "GAME MONETIZATION", "GAME ENGINES\nAND LLMs", "JOB SCAN", "ABOUT"] as const;
 export type BlockLabel = typeof labels[number];
 const words = Object.fromEntries(labels.map(text => [text, buildWord(text)])) as Record<BlockLabel, ReturnType<typeof buildWord>>;
 const menuWidth = Math.max(...Object.values(words).map(word => word.width));

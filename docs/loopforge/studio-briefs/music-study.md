@@ -163,7 +163,7 @@ Inspection baseline: master `bc7d42b8`, PR #179. These are source findings, not 
 - `apps/lab/components/loopforge/first-shift/audio.ts` and `recorded-audio.ts`: older first-shift procedural machine sounds and a small bounded recorded-sample loader. Inspect before reuse; this does not show that the current 2D playthrough consumes that entire path.
 - `apps/lab/lib/loopforge/shifts/viewer.ts`: current viewer has a welcome-voice element. Preserve speech and its controls when adding a music bus.
 - `docs/loopforge/game-design/sound-library.json`: existing cropped effects, provenance and gaps; explicitly distinguishes atmosphere from future soundtrack. Its historical “wired” labels require checking against the current route.
-- The [Sound library](/stepanoskin/loopforge/design#sound-library), [ENGINE handoff](/loopforge-shifts/ENGINE-HANDOFF.md) and [legacy studio publications](/loopforge-dev-blog/index.html) are references, not instructions to restart the retired studio.
+- The [Sound library](/stepanoskin/loopforge/design#sound-library), [ENGINE handoff](/stepanoskin/loopforge/design/studio/engine-master) and [legacy studio publications](/loopforge-dev-blog/index.html) are references, not instructions to restart the retired studio.
 
 ## Runtime proposal and performance questions
 

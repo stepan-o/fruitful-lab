@@ -5,7 +5,7 @@
 ![North-up measured floor. Security connects the entrance route to the Forge and four locked workrooms.](/loopforge-design/factory-floor-plan.873b5bd84b26.svg)
 Figure 1. Measured plan from `reconciled-factory/day-one-5`. Across the north are Weaving, Brewery and Cortex. Freight travels east from the Forge into Burn-in Theatre, then south to Logistics. Open the plan at full size to inspect the thresholds.
 
-[Inspect the rooms, passages and fixtures](/loopforge-design/factory-layout-proposal.html) · [Run the top-down rehearsal](/loopforge-design/day-one-rehearsal.html) · [Watch the rehearsal at 1×](/loopforge-design/recordings/day-one-approved-1x.mp4)
+[Inspect the rooms, passages and fixtures](/loopforge-design/factory-layout-proposal.html) · [Run the top-down rehearsal](/loopforge-design//stepanoskin/loopforge/design/playback?view=classic&enter=1) · [Watch the rehearsal at 1×](/loopforge-design/recordings/day-one-approved-1x.mp4)
 
 ## Where to put the camera
 
@@ -26,9 +26,9 @@ At S5, inspect the approach, hold and release against the desk lip, rail and boo
 
 ## Movement and speech share the beat
 
-The [approved script](/stepanoskin/loopforge/design#day-one-intro) and [route and timing score](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/game-design/day-one-sequence.mjs) give speech and travel separate tracks. On arrival, bob glances back while max keeps walking. Leave the last steps to Security silent. During the fourth check, let the newly cleared workers hurry to their stations as each card is stamped. The three cortexes stay accounted for across the solo, paired and staffed runs.
+The [approved script](/stepanoskin/loopforge/design#day-one-intro) and [route and timing score](https://github.com/stepan-o/fruitful-lab/blob/master/apps/lab/engine/content/days-one-score.json) give speech and travel separate tracks. On arrival, bob glances back while max keeps walking. Leave the last steps to Security silent. During the fourth check, let the newly cleared workers hurry to their stations as each card is stamped. The three cortexes stay accounted for across the solo, paired and staffed runs.
 
-**Bell to blackout · 165.400–190.604 edited seconds.** mae cuts the feed and kit stops the drive as the others turn. STILETTO catches the moving crew. jo, max, lou and sam answer over one another and resume walking. Her dismissal lands on their backs. ed counts eight line workers. All ten workers reach the yard. LIMEN and STILETTO follow at 1.25 m/s and are still inside when the lights go out. [Rehearse the ending](/loopforge-design/day-one-rehearsal.html#end-of-shift) · [Writing and timing](/stepanoskin/loopforge/design#writing-style)
+**Bell to blackout · 165.400–190.604 edited seconds.** mae cuts the feed and kit stops the drive as the others turn. STILETTO catches the moving crew. jo, max, lou and sam answer over one another and resume walking. Her dismissal lands on their backs. ed counts eight line workers. All ten workers reach the yard. LIMEN and STILETTO follow at 1.25 m/s and are still inside when the lights go out. [Rehearse the ending](/loopforge-design//stepanoskin/loopforge/design/playback?view=classic&enter=1) · [Writing and timing](/stepanoskin/loopforge/design#writing-style)
 
 **For SYSTEMS.** The 190.604 s edit includes travel cuts. Use world time and the actor tracks for admission, travel and work. A cut or view change confers no movement, perception or knowledge. At the fourth check, use the desk, apron and doorway to establish who could witness the exchange. Any rule about who notices it or how they respond belongs to the simulation. In a replay compare actor positions, gate state, credential custody and the three rack slots before and after switching views.
 
@@ -44,7 +44,7 @@ Sylvester, *Designing Games* (2013), chapter 9, “Interface,” **“Visual Hie
 
 ### Compact R10 rooms · 25 October 2026 retrospective
 
-The owner approved the demonstrated R10 3D slice in its own coordinate frame. Its Lobby measured 16 × 11 m, Security 8 × 7.5 m with a 4 × 2.5 m connector, and Conveyor 24 × 14 m. In that run three outputs completed and all twelve cast members were outside at night. Use those captures to study framing. Current placements and the current ending come from the November plan and score above. [R10 scene studies](/stepanoskin/loopforge/play/scene-studies) · [Dated retrospective](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/index.html)
+The owner approved the demonstrated R10 3D slice in its own coordinate frame. Its Lobby measured 16 × 11 m, Security 8 × 7.5 m with a 4 × 2.5 m connector, and Conveyor 24 × 14 m. In that run three outputs completed and all twelve cast members were outside at night. Use those captures to study framing. Current placements and the current ending come from the November plan and score above. [R10 scene studies](/stepanoskin/loopforge/design/playback?view=art&enter=1) · [Dated retrospective](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/index.html)
 
 At factory clock 08:09:57 the staffed view showed all four controls and the central aisle. At 08:01:53 the Forge view showed the workpiece but cropped most of bob. The dialogue card could also cover a speaker. These Producer-captured running-game stills establish the crop at those instants. Hand contact, gait and sustained performance need motion evidence. [Staffed line capture](/loopforge-dev-blog/media/2026-10-25-day-one/r10-staffed-layout-948c584293ef.png) · [Cropped Forge capture](/loopforge-dev-blog/media/2026-10-25-day-one/r10-forge-crop-2e3fa5238d95.png)
 

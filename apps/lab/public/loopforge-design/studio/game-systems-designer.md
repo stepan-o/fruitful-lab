@@ -81,7 +81,7 @@ This entry records the 19 November review at `73658a93`. The current dialogue re
 
 **19 November 2026 · study drafted locally.** The SYSTEMS draft at `16a54fc` contains the interview record, proposed build plan and specialist prompts. The proposed design-board tab after Supervisor × room awaits owner approval of the plan. No published tab or associated PR was found. Its proposed accident dispute, Theatre expansion and weekly settlement remain design material.
 
-[ENGINE’s playable slice](/loopforge-shifts/index.html) implements two morning bids, one shift intervention, the shared Security hold, hearing and interrupted speech, staffed production, custody and individual responses to conflicting orders. The [matched outcomes](/loopforge-shifts/ENGINE-HANDOFF.md) and [dated evidence](/loopforge-shifts/review/2026-11-19.md) are the implementation baseline. SYSTEMS owns the study and the mapping from remaining proposals to the agreed rules. The owner decides whether to commission publication or any extension after play review.
+[ENGINE’s playable slice](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough) implements two morning bids, one shift intervention, the shared Security hold, hearing and interrupted speech, staffed production, custody and individual responses to conflicting orders. The [matched outcomes](/stepanoskin/loopforge/design/studio/engine-master) and [dated evidence](/loopforge-shifts/review/2026-11-19.md) are the implementation baseline. SYSTEMS owns the study and the mapping from remaining proposals to the agreed rules. The owner decides whether to commission publication or any extension after play review.
 
 ## Delivery and continuity
 

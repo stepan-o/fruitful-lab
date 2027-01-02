@@ -32,8 +32,8 @@ ENGINE MASTER owns the Loopforge kernel and guards [KVP-0001](https://github.com
 - [Approved Day 1 script](/stepanoskin/loopforge/design#day-one-intro)
 - [Approved layout and rehearsal](/stepanoskin/loopforge/design#floor-layout)
 - [Art plan and calibration](/stepanoskin/loopforge/design#pixel-art-plan)
-- [Historical TypeScript Days 2–4 prototype](/loopforge-shifts/index.html)
-- [Days 2–4 engine handoff](/loopforge-shifts/ENGINE-HANDOFF.md)
+- [Historical TypeScript Days 2–4 prototype](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough)
+- [Days 2–4 engine handoff](/stepanoskin/loopforge/design/studio/engine-master)
 - [Days 2–4 art gallery](/stepanoskin/loopforge/design#days-2-4-art)
 - [Days 2–4 art-to-engine handoff](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/days-2-4-art/ENGINE.md)
 - [Art review and later replay recheck](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/days-2-4-art/REVIEW.md)
@@ -137,17 +137,17 @@ The November review compared the pass and custody outcomes, STILETTO at Security
 
 ### Prior playtest handoff
 
-**20 November 2026 · Day 1–2 review corrections.** [Play from the landing](https://fruitful-g2dln906r-stepan-oskins-projects.vercel.app/stepanoskin/loopforge) · [Correction PR #178](https://github.com/stepan-o/fruitful-lab/pull/178) · [Correction screenshots and 1× clips](/loopforge-shifts/review/corrections/index.html) · [ENGINE handoff and evidence](/loopforge-shifts/ENGINE-HANDOFF.md). The branch starts at the merge of #177, `4398dc6f`. The corrected runtime is `b3833627`.
+**20 November 2026 · Day 1–2 review corrections.** [Play from the landing](https://fruitful-g2dln906r-stepan-oskins-projects.vercel.app/stepanoskin/loopforge) · [Correction PR #178](https://github.com/stepan-o/fruitful-lab/pull/178) · [Correction screenshots and 1× clips](/stepanoskin/loopforge/design/playback?view=studio&enter=1) · [ENGINE handoff and evidence](/stepanoskin/loopforge/design/studio/engine-master). The branch starts at the merge of #177, `4398dc6f`. The corrected runtime is `b3833627`.
 
 Pause the line, inspect bob and choose Wash. Resume to send him there. The phone camera frames the chosen post beside its crew, carrier state and time to bell. Day One now uses the corrected Security and Conveyor floors, saved queue rails, both desks, bob’s original ID, occupied-post signals and rack layers. The crew picker uses the approved cast portraits.
 
-The remaining art includes registered floor sprites for eight workers and the bodies of Intake, Wash and Belt. The [handoff](/loopforge-shifts/ENGINE-HANDOFF.md) maps the remaining scenes and assets. Owner play and visual acceptance are pending.
+The remaining art includes registered floor sprites for eight workers and the bodies of Intake, Wash and Belt. The [handoff](/stepanoskin/loopforge/design/studio/engine-master) maps the remaining scenes and assets. Owner play and visual acceptance are pending.
 
 ### Earlier deliveries
 
 **20 November 2026 · Historical Days 2–4 implementation.** PR #172 merged the earlier TypeScript slice at `944b57c7`. One 20 Hz worker owned both rooms, receipt attribution, chat reservations, staffing and physical cards. The embedded, full-screen and portable viewers shared the `shift_floor_1` interface. The November dialogue-backed checkpoints document that delivery. The [current restriction](#12-december-2026-days-2-4-study-boundary) supersedes their use for dialogue testing.
 
-**19 November 2026 · Days 2–4 floor correction · owner play review pending.** [Open the player](/loopforge-shifts/index.html), [compare the four 1× gameplay recordings](/loopforge-shifts/review/floors/index.html) or [download the offline player](/loopforge-shifts/review/floors/Loopforge-Days-2-4-review.zip). The [runtime handoff](/loopforge-shifts/ENGINE-HANDOFF.md) covers the controls, measured branches and remaining character dependencies.
+**19 November 2026 · Days 2–4 floor correction · owner play review pending.** [Open the player](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough), [compare the four 1× gameplay recordings](/loopforge-shifts/review/floors/index.html) or [download the offline player](/loopforge-shifts/review/floors/Loopforge-Days-2-4-review.zip). The [runtime handoff](/stepanoskin/loopforge/design/studio/engine-master) covers the controls, measured branches and remaining character dependencies.
 
 [ENGINE PR #167](https://github.com/stepan-o/fruitful-lab/pull/167) landed on the floor branch and reached master through [ART PR #166](https://github.com/stepan-o/fruitful-lab/pull/166). [Integration `13dedce7`](https://github.com/stepan-o/fruitful-lab/commit/13dedce79122bd12d83cdbebb535a00c2483b331) binds the four `raking-floor/1` exports to the existing camera over `approved-factory/day-one-3`. The repeated material and fixed room lighting use the same factory transform as the floor fixtures. Both the hosted and portable viewers consume verified `shift_floor_1` frames. The public worker bundle, Day One artwork and nine replay fixtures retain their original bytes. The bounded TypeScript simulation and its KVP command boundary remain the reference for a later Rust port and 3D skin.
 

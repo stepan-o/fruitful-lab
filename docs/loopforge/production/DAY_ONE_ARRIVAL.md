@@ -2,7 +2,7 @@
 
 22 October 2026 · before-the-shift/15 · opening and Conveyor rehearsal, still under visual and performance review.
 
-[Play the opening](/stepanoskin/loopforge/play/scene-studies). [Shared engine boundary](SCENE_REHEARSALS.md). [Room kit and rebuild briefs](model-briefs/room-kit/README.md).
+[Play the opening](/stepanoskin/loopforge/design/playback?view=art&enter=1). [Shared engine boundary](SCENE_REHEARSALS.md). [Room kit and rebuild briefs](model-briefs/room-kit/README.md).
 
 Ten workers arrive. bob hears a welcome and takes it literally. LIMEN strikes him; sam goes to him, while ed takes the dropped card. The camera makes that small theft visible. bob gets up as STILETTO cuts through the crowd and Security without stopping. LIMEN yields. bob notices the exception, catches himself, flatters the Protocol and gets sent to Conveyor without an ID check.
 

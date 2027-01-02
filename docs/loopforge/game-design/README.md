@@ -137,8 +137,7 @@ node apps/lab/scripts/loopforge-floor-plan.mjs
 python3 docs/loopforge/game-design/build_board.py
 python3 docs/loopforge/game-design/sprite_briefs.py
 node apps/lab/scripts/loopforge-floor-plan.mjs --check
-node apps/lab/scripts/loopforge-rehearsal-test.mjs
-node apps/lab/scripts/loopforge-sprite-briefs-test.mjs
+cd apps/lab/engine && node days-parity.cjs   # canonical Day One flow parity
 ```
 
 ### End-of-shift departure — 18 November 2026
@@ -148,5 +147,5 @@ LIMEN and STILETTO follow at 1.25 m/s; their routes continue beyond blackout,
 without an exterior-arrival completion gate. All ten workers must be outside.
 The rehearsal test checks steady supervisor speed, worker-first Dispatch passage,
 swept clearances and the fixed cut alongside the earlier fourth-check correction.
-Review the departure at `day-one-rehearsal.html#end-of-shift`. The 1× recording
+Review the departure at `/stepanoskin/loopforge/design/playback?view=classic&enter=1`. The 1× recording
 is regenerated from the same published score after changing the sequence.

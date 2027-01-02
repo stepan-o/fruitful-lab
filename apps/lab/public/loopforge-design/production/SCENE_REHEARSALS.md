@@ -2,7 +2,7 @@
 
 17 October 2026 · implemented isolated prototype; multi-day integration pending.
 
-[Open the scene player](/stepanoskin/loopforge/play/scene-studies). [Five-day direction](../FIRST_FIVE_DAYS_SHOW_PROPOSAL.md). [Room scale and Meshy kits](ROOM_ASSET_BRIEFS.md).
+[Open the scene player](/stepanoskin/loopforge/design/playback?view=art&enter=1). [Five-day direction](../FIRST_FIVE_DAYS_SHOW_PROPOSAL.md). [Room scale and Meshy kits](ROOM_ASSET_BRIEFS.md).
 
 ## Readability requirement — 18 October 2026
 

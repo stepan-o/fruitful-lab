@@ -11,7 +11,7 @@
 
 Implementation boundary, 9 October 2026: this document describes the existing first-day kernel. The [conveyor room-puzzle proposal](CONVEYOR_MINIGAME_PROPOSAL.md) specifies a future spatial/tick extension; machinery placement, task routes and installation are not implemented by the documentation pass.
 
-Implementation: `apps/lab/lib/loopforge/first-shift/`. Public experience: `/stepanoskin/loopforge/play`. API: `POST /api/loopforge/first-shift`. Author-facing explanation: `/stepanoskin/loopforge/engine-notes`. The former eight-shift teaching console remains at `/stepanoskin/loopforge/play/teaching`; its engine and narration endpoint are separate and unchanged.
+Implementation: `apps/lab/lib/loopforge/first-shift/`. Public experience: `/stepanoskin/loopforge/play`. API: `POST /api/loopforge/first-shift`. Author-facing explanation: `/stepanoskin/loopforge/engine-notes`. The former eight-shift teaching console was RETIRED 2026-12-30 (owner decision); the days kernel behind `/stepanoskin/loopforge/design/playback` is the only simulation. This document is a historical boundary record.
 
 ## Whole-day cadence — design target
 

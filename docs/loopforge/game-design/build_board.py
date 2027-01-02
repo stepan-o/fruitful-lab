@@ -5,6 +5,7 @@ from forge_study_entry import FORGE_PANEL
 from level_design_studio import add_entry, publish_studio, root_board_links
 from ai_lab_entry import AI_LAB_PANEL
 from conveyor_proposal import render_conveyor, conveyor_markdown
+from factory_rooms import render_proposal
 from core_loop_study import render_core_loop_study, core_loop_markdown
 from player_desires import render_player_desires, player_desires_markdown
 from producer_console import render_producer_console
@@ -454,6 +455,7 @@ intro = (f'<header class="section-head"><span class="kicker">Approved script and
 floor_title = '2D floor & approved layout'
 floor_heading = f'<header class="section-head"><h2>{e(floor_title)}</h2></header>'
 rehearsal_url = '/stepanoskin/loopforge/design/playback?view=overhead&enter=1'
+render_proposal(ROOT, OUT, intro)
 proposal_url = '/loopforge-design/factory-layout-proposal.html'
 recording_url = '/loopforge-design/recordings/day-one-approved-1x.mp4'
 map_url = e(conveyor_data['floorPlan']['src'], quote=True)

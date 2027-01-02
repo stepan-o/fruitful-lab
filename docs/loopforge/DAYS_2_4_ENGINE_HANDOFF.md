@@ -2,7 +2,7 @@
 
 19 November 2026 · Days 2–4 · Owner review build
 
-[Play the two-room factory](/loopforge-shifts/index.html) · [Replay fixture manifest](/loopforge-shifts/fixtures/index.json)
+[Play the two-room factory](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough) · [Replay fixture manifest](/stepanoskin/loopforge/design/playback?view=overhead&enter=1index.json)
 
 Appoint either supervisor to play forward from Day 2. The bell opens the next morning through Day 4. The four review checkpoints use the same simulation as ordinary play. Each checkpoint restores the decisions, beliefs, props, work and queue that led to it. Select a room and press **Play 1×** to observe. The clock runs at twenty simulation ticks per second. Selecting a bid starts the clock.
 

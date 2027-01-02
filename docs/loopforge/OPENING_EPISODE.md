@@ -2,7 +2,7 @@
 
 Current account · 25 October 2026. The owner-approved demonstration follows the full first shift through three workpieces, twelve departures and night. The earlier script revision 9 / rehearsal revision16 is retained below as a historical draft; its chronology, duration and click rules do not describe the current demonstrated cut.
 
-[bob’s missing card](BOB_CARD_ARC.md) · [The cast](OPENING_CAST.md) · [Writing Loopforge](EDITORIAL_VOICE.md) · [Play the rehearsal](/stepanoskin/loopforge/play/scene-studies)
+[bob’s missing card](BOB_CARD_ARC.md) · [The cast](OPENING_CAST.md) · [Writing Loopforge](EDITORIAL_VOICE.md) · [Play the rehearsal](/stepanoskin/loopforge/design/playback?view=art&enter=1)
 
 ## The demonstrated first shift
 

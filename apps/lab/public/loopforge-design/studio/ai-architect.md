@@ -91,7 +91,7 @@ Maintain a concise private handoff through the owner's approved private channel:
 ## Key references
 
 - [PRODUCER and production direction](/stepanoskin/loopforge/design/studio/producer) and [source reader](/stepanoskin/loopforge/design/studio/producer-reading)
-- [ENGINE MASTER](/stepanoskin/loopforge/design/studio/engine-master), [runtime handoff](/loopforge-shifts/ENGINE-HANDOFF.md) and [engine boundary](/stepanoskin/loopforge/design#engine-boundary)
+- [ENGINE MASTER](/stepanoskin/loopforge/design/studio/engine-master), [runtime handoff](/stepanoskin/loopforge/design/studio/engine-master) and [engine boundary](/stepanoskin/loopforge/design#engine-boundary)
 - [GAME SYSTEMS DESIGNER](/stepanoskin/loopforge/design/studio/game-systems-designer), [BDI design](/stepanoskin/loopforge/design#bdi) and [Days 2–4 validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html)
 - [WRITER](/stepanoskin/loopforge/design/studio/writer) and [approved intro](/stepanoskin/loopforge/design#day-one-intro)
 - [KVP-0001 source](https://github.com/stepan-o/loopforge/blob/master/docs/sim5/SOPs/KVP-0001.md)

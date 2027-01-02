@@ -19,7 +19,7 @@ The earlier study explored two mechanics. One varied whether an actor personally
 | Appointment and authority | Record bid, award, arrival, release and work as distinct events. An instruction can affect the people who receive it. Passage, reassignment and physical handover each require their own admission. In the existing Security reference, the shared hold can block the queue while already admitted Intake work finishes. A retry of the same intervention command must not spend it twice. |
 | Opportunities and carryover | A locally available conversation can expire without speech. Preserve the actor’s actual receipt and resulting intention across the bell along with the relevant operational state. Output and custody change through work and handover, respectively. Recognition or a promise alone leaves the original with its holder. |
 
-The [Conveyor specification](/loopforge-design/studio/day-2-conveyor-rules.html) records mechanics scope and proposed tuning. The [earlier TypeScript implementation handoff](/loopforge-shifts/ENGINE-HANDOFF.md) records historical shift outcomes. The [ENGINE MASTER brief](/stepanoskin/loopforge/design/studio/engine-master) identifies the live kernel and current runtime authority.
+The [Conveyor specification](/loopforge-design/studio/day-2-conveyor-rules.html) records mechanics scope and proposed tuning. The [earlier TypeScript implementation handoff](/stepanoskin/loopforge/design/studio/engine-master) records historical shift outcomes. The [ENGINE MASTER brief](/stepanoskin/loopforge/design/studio/engine-master) identifies the live kernel and current runtime authority.
 
 ## Historical mechanics observations
 

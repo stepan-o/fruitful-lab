@@ -35,7 +35,7 @@ This is a response-paced HTTP prototype. Internet latency affects elapsed viewin
 
 ## Delivery
 
-The PR retains the old teaching console at `/stepanoskin/loopforge/play/teaching` and does not change its existing model endpoint, quotas or credentials.
+Superseded 2026-12-30: the teaching console was retired (owner decision); this validation record is historical.
 
 [PR #94](https://github.com/stepan-o/fruitful-lab/pull/94) is a draft for owner review. Vercel deployment `dpl_DGLah5eMzFYZDRuYXZRVPfQfwY5Z` is READY for application commit `56898dd9d64dc12c55309f40ce390837bd15e945`. The verified [first-shift preview](https://fruitful-frrc1vujp-stepan-oskins-projects.vercel.app/stepanoskin/loopforge/play) completed the full STILETTO flow with a Security override: 22 produced, 2 retained, 20 committed, 26 remaining workers and condition 67. Causal-record expansion worked after the commitment; allocation controls were no longer available.
 

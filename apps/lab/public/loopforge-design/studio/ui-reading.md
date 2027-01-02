@@ -6,13 +6,13 @@ Use this with the [role brief](/stepanoskin/loopforge/design/studio/ui-designer)
 
 ## Start with the current player
 
-[Loopforge entrance](/stepanoskin/loopforge) → [current Days 1–2 player](/stepanoskin/loopforge/play). Inspect the ordinary entry and the separate Day 2 entry, settings, room inspection, crew/control selection, feedback and return paths. Record the actual build and what was reachable. Keep the standalone [Days 2–4 player](/loopforge-shifts/index.html) as a related implementation reference, not an interchangeable claim about the integrated route.
+[Loopforge entrance](/stepanoskin/loopforge) → [current Days 1–2 player](/stepanoskin/loopforge/play). Inspect the ordinary entry and the separate Day 2 entry, settings, room inspection, crew/control selection, feedback and return paths. Record the actual build and what was reachable. Keep the standalone [Days 2–4 player](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough) as a related implementation reference, not an interchangeable claim about the integrated route.
 
 At source baseline `d883422e`, GameClient connects the menu to IntroPlayer, ProducerConsole, LeadershipCall and ShiftFloor. The source retains an older first-turn review path. A short live inspection on 21 November reached the current menu and Day 2 leadership-waiting console, which still uses six camera frames, factory counters and physical receiver/selector/lever imagery. Full runtime, mobile and accessibility review remain the first designer's work. Do not classify every older console element as obsolete merely because its design document is dated October.
 
 - [Current interface components](https://github.com/stepan-o/fruitful-lab/tree/master/apps/lab/components/loopforge/first-shift): GameClient, ProducerConsole, LeadershipCall, ThemeSettings and the surrounding styles. Read the relevant files in bounded sections.
 - [Current shift viewer and contracts](https://github.com/stepan-o/fruitful-lab/tree/master/apps/lab/lib/loopforge/shifts): inspect commands, confirmed state, selection, speech and lifecycle before proposing their UI.
-- [ENGINE brief](/stepanoskin/loopforge/design/studio/engine-master) and [runtime handoff](/loopforge-shifts/ENGINE-HANDOFF.md): implementation evidence and remaining findings, with their dates preserved.
+- [ENGINE brief](/stepanoskin/loopforge/design/studio/engine-master) and [runtime handoff](/stepanoskin/loopforge/design/studio/engine-master): implementation evidence and remaining findings, with their dates preserved.
 - [KVP-0001](https://github.com/stepan-o/loopforge/blob/master/docs/sim5/SOPs/KVP-0001.md) and [engine boundary](/stepanoskin/loopforge/design#engine-boundary): presentation interprets permitted state and submits intentions; it does not own world truth.
 
 The new UI should make the causal relationship between player action and confirmed result clearer. It must not make a rejected command appear successful, expose a hidden belief as fact or conceal the reason a currently supported command is unavailable. Exact contract changes are proposals for ENGINE and SYSTEMS, not existing capabilities.

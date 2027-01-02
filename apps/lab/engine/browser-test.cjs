@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const {readFile} = require("node:fs/promises");
 const {join} = require("node:path");
-const {ordinaryEntry} = require("./days-browser.cjs");
+const {ordinaryEntry, canonicalPlayback} = require("./days-browser.cjs");
 
 async function earlierJournal() {
   const bytes = await readFile(join(__dirname,"../public/loopforge-engine/kernel.wasm"));
@@ -17,12 +17,15 @@ async function earlierJournal() {
     assert.equal(result.error,undefined);
     return result.value;
   }
-  exchange(0,{run:"96fa2a2f-80d2-4294-9352-dd6dd1c13f95"});
+  // Boot the commissioned days episode (op 6); the ordinary op-0 boot was retired.
+  exchange(6,{run:"96fa2a2f-80d2-4294-9352-dd6dd1c13f95",profile:"days-1-3",
+    schema_version:"loopforge_days_1_3_1",preset:"days-1-3/v1",content:"days-1-3/v1",seed:1,save:null});
   return JSON.stringify(exchange(5,null));
 }
 
 earlierJournal().then(earlierSave => ordinaryEntry({width:390,full:false,earlierSave}))
-  .then(report => console.log(JSON.stringify(report))).catch(error => {
+  .then(async report => console.log(JSON.stringify({ordinary: report, canonical: await canonicalPlayback()})))
+  .catch(error => {
     console.error(error);
     process.exitCode = 1;
   });

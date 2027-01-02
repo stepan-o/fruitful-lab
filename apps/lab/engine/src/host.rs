@@ -1,10 +1,5 @@
 //! Host services are outside KVP. The only viewer ingress is UTF-8 JSON at WIRE.
-use crate::{
-    campaign::Game,
-    days,
-    history::{History, Journal},
-    session::Session,
-};
+use crate::{days, history::History, run::Game, session::Session};
 use serde_json::{json, Value};
 pub const BOOT: u32 = 0;
 pub const WIRE: u32 = 1;
@@ -42,7 +37,7 @@ pub fn invoke(slot: &mut Option<Session>, op: u32, v: Value) -> Result<Value, &'
             .and_then(|n| u32::try_from(n).ok())
             .ok_or("Invalid playtest seed")?;
         let history = if v["save"].is_null() {
-            History::from_game(Game::review(seed))
+            History::from_game(Game::new(seed))
         } else {
             History::restore_days(v["save"].clone(), id, seed)?
         };
@@ -51,38 +46,6 @@ pub fn invoke(slot: &mut Option<Session>, op: u32, v: Value) -> Result<Value, &'
             json!({"run":id,"profile":days::PROFILE,"schema_version":days::SCHEMA,
             "preset":days::PRESET,"content":days::CONTENT,"seed":seed}),
         );
-    }
-    if op == BOOT {
-        if !v["profile"].is_null()
-            || v["save"]["version"] == 3
-            || v["schema_version"]
-                .as_str()
-                .is_some_and(|schema| schema != crate::session::SCHEMA)
-        {
-            return Err("The ordinary profile requires an ordinary save");
-        }
-
-        let id = v["run"]
-            .as_str()
-            .filter(|s| s.len() == 36)
-            .ok_or("Invalid run identity")?;
-        let history = if !v["legacy"].is_null() {
-            if v["legacy"]["id"] != id {
-                return Err("Legacy run ID differs");
-            }
-            crate::migration::legacy(&v["legacy"])?
-        } else if v["save"].is_null() {
-            History::default()
-        } else {
-            let j: Journal =
-                serde_json::from_value(v["save"].clone()).map_err(|_| "Invalid save")?;
-            if j.run_id != id {
-                return Err("Run ID differs");
-            }
-            History::restore(j)?
-        };
-        *slot = Some(Session::new(id.into(), history));
-        return Ok(Value::Null);
     }
     let s = slot.as_mut().ok_or("Engine not initialized")?;
     match op {

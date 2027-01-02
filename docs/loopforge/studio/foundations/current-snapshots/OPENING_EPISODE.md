@@ -2,7 +2,7 @@
 
 Script revision 9 · 22 October 2026 · Rehearsal revision 16. Ten workers, LIMEN and STILETTO. About 2 minutes 18 seconds of action, plus the player’s reading time. The cast art is approved; final contact and performance review remains open.
 
-[bob’s missing card](BOB_CARD_ARC.md) · [The cast](OPENING_CAST.md) · [Writing Loopforge](EDITORIAL_VOICE.md) · [Play the rehearsal](/stepanoskin/loopforge/play/scene-studies)
+[bob’s missing card](BOB_CARD_ARC.md) · [The cast](OPENING_CAST.md) · [Writing Loopforge](EDITORIAL_VOICE.md) · [Play the rehearsal](/stepanoskin/loopforge/design/playback?view=art&enter=1)
 
 ## The morning walk
 

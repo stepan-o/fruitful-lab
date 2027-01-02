@@ -42,4 +42,4 @@ The first full room-pilot run failed the sustained frame/stall gates despite 46.
 
 Owner-authorized cumulative cap: **1,000 Meshy credits**. Recorded spend: **710**, with **290 remaining** and no pending paid jobs. The initial cast used 400; wash, brain and two material states used 80; LIMEN's successful rebuild and rig used 35; Forge and carrier used 60; entrance, desk, portal, intake and crate used 135. Reference images were generated with the built-in image tool. The unused paid Meshy image stage was omitted. Geometry delivery does not establish scene acceptance.
 
-[Open the rehearsal](/stepanoskin/loopforge/play/scene-studies). [Conveyor kit](../../CONVEYOR_ASSET_BUILD_PLAN.md). [Lobby and Security kit](../../SECURITY_LOBBY_ASSET_BUILD_PLAN.md).
+[Open the rehearsal](/stepanoskin/loopforge/design/playback?view=art&enter=1). [Conveyor kit](../../CONVEYOR_ASSET_BUILD_PLAN.md). [Lobby and Security kit](../../SECURITY_LOBBY_ASSET_BUILD_PLAN.md).

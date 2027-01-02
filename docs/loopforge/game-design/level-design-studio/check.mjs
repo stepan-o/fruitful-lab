@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {makeSequence, samplePath} from '../day-one-sequence.mjs';
 import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 import {BELT, CARRY, LOAD_RADIUS, ORIGIN, beltPose, carrierFootprint, conflicts, crossingTime, derive, distance,
   frameAt, isStockProposal, length, lineFrame, playScale, readPlan, rehearsal, scenarios, setRoomEdge, turnTimes,
@@ -19,7 +18,7 @@ const oldForge = legacySeed.rooms.forge;
 const near = (a,b) => assert.ok(Math.abs(a-b) < 1e-8,`${a} vs ${b}`);
 const pointNear = (a,b) => near(distance(a,b),0);
 assert.deepEqual(canonical.zones.find(z => z.id === 'conveyor').polygon,
-  [[oldForge.west,oldForge.north],[oldForge.east,oldForge.north],[oldForge.east,oldForge.south],[oldForge.west,oldForge.south]]
+  [[forge.west,forge.north],[forge.east,forge.north],[forge.east,forge.south],[forge.west,forge.south]]
     .map(([x,y])=>[x+ORIGIN[0],y+ORIGIN[1]]));
 assert.deepEqual(forge,{west:0,north:0,east:20,south:18});
 assert.deepEqual(conflicts(baseline),[]);
@@ -278,17 +277,24 @@ for (const step of movedWalk.steps.filter(s=>s.bridge)) {
   assert(lineFrame(movedBridge,movedWalk,t).loads.some(({p})=>distance(p,crossing)<1e-8));
 }
 
-const dialogue = [...read('../../DAY_ONE_INTRO.md').matchAll(/^\*\*(\w+)\*\*\s+(.+)$/gm)]
-  .map(([,speaker,text])=>({speaker,text}));
-const approved = makeSequence(json('../day-one-geometry.json'),dialogue);
-const count = approved.speech.find(line => line.speaker === 'lou' && line.text === 'Three.');
-assert(count);
-assert.equal(approved.products.length,3);
-const outputSlots = json('../day-one-geometry.json').contact.outputSlots;
-for (const [i,product] of approved.products.entries()) {
-  assert.deepEqual(samplePath(product.keys,count.start).p,outputSlots[i]);
-  assert.deepEqual(samplePath(product.keys,count.end).p,outputSlots[i]);
-  assert.deepEqual(samplePath(product.keys,approved.end).p,outputSlots[i]);
-  assert.deepEqual(product.keys.at(-1).p,outputSlots[i]);
+// The canonical Day One flow lives in the engine score; the unified app viewer paints it.
+const engine = json('../../../../apps/lab/engine/content/days-one-score.json');
+const flowFloor = json('../day-one-geometry.json');
+assert.equal(engine.actors.length, 12);
+assert(engine.cues.some(line => /welcome you to Loopforge/.test(line.text)));
+assert(engine.stock.length >= 3);
+assert(engine.marks.bell > 0);
+assert(engine.bodies.bob.length > 100);
+// Every compiled body stays inside the canonical factory bounds once anchored.
+const cz = flowFloor.zones.find(z=>z.id==='conveyor').polygon;
+const OX = Math.min(...cz.map(p=>p[0])), OY = Math.min(...cz.map(p=>p[1]));
+const fx = flowFloor.zones.flatMap(z=>z.polygon.map(p=>p[0]));
+const fy = flowFloor.zones.flatMap(z=>z.polygon.map(p=>p[1]));
+const [fx0,fx1,fy0,fy1]=[Math.min(...fx),Math.max(...fx),Math.min(...fy),Math.max(...fy)];
+for (const id of Object.keys(engine.bodies)) {
+  for (const [,x,y] of engine.bodies[id]) {
+    const px=x/1000+OX, py=y/1000+OY;
+    assert(px>=fx0-15 && px<=fx1+15 && py>=fy0-15 && py<=fy1+15, `${id} outside factory`);
+  }
 }
-console.log('Studio geometry, attached edits, obstruction checks, rehearsals and approved Day 1 rack count passed.');
+console.log('Studio geometry, attached edits, obstruction checks, and the canonical Day One engine score passed.');

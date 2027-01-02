@@ -22,7 +22,7 @@ Use one approved geometry across the floor board, top-down rehearsal, machine-re
 - [Pixel-art plan and calibration](/stepanoskin/loopforge/design#pixel-art-plan)
 - [Sprite placement handoff](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/sprite-briefs/HANDOFF.md)
 - [Canonical factory data](https://github.com/stepan-o/fruitful-lab/blob/master/apps/lab/lib/loopforge/spatial/approved-factory.json)
-- [Shared route and timing score](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/game-design/day-one-sequence.mjs)
+- [Shared route and timing score](https://github.com/stepan-o/fruitful-lab/blob/master/apps/lab/engine/content/days-one-score.json)
 - [Factory floor: scale & feel](/stepanoskin/loopforge/design#floor-scale)
 - [Current art-to-engine timing handoff](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/day-one-sprite-calibration/ENGINE-MASTER.md)
 

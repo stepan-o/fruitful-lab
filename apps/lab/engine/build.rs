@@ -29,6 +29,9 @@ fn main() {
         "rust-toolchain.toml",
         "content/days-compact-render.json",
         "content/days-one-score.json",
+        // Embedded app-side geometry: without this, cargo keeps a stale bake
+        // whenever the canonical design changes but engine src does not.
+        "../lib/loopforge/intro/geometry.json",
     ] {
         add_tree(&mut input, Path::new(file));
     }

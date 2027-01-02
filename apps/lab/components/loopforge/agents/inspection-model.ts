@@ -7,7 +7,7 @@ import {Vector3} from '@babylonjs/core/Maths/math.vector';
 import {DirectionalLight} from '@babylonjs/core/Lights/directionalLight';
 import {createEyeLenses,type EyePatch} from './character-emission';
 import {Color3} from '@babylonjs/core/Maths/math.color';
-import type {CharacterStage} from '../factory-study/scene';
+import type {CharacterStage} from './character-stage';
 import {createFittedFace} from './fitted-face';
 import {worldPoint} from '@/lib/loopforge/spatial/floor';
 export type InspectionFile={src:string;sha256:string;bytes:number};

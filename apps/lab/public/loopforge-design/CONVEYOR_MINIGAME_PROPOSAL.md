@@ -36,9 +36,9 @@ Owner direction: remove all player building. Keep the room topology and cinemati
 
 ## Continuous first-floor plan
 
-![Top-down factory plan](/loopforge-design/factory-floor-plan.73eea13acbcc.svg)
+![Top-down factory plan](/loopforge-design/factory-floor-plan.873b5bd84b26.svg)
 
-Nine rooms share a 15 m hall height. Beyond the inspection pen, Security serves five workrooms. Cortex is northeast. Theatre receives directly from the Forge outfeed and shares a freight opening with Logistics. In the Lattice Forge, the crane covers a continuous eastbound line. The cross-road serves the overhaul bays and spare fitting bay. [Inspect the Forge hall](/loopforge-design/day-one-rehearsal.html#forge-hall).
+Nine rooms share a 15 m hall height. Beyond the inspection pen, Security serves five workrooms. Cortex is northeast. Theatre receives directly from the Forge outfeed and shares a freight opening with Logistics. In the Lattice Forge, the crane covers a continuous eastbound line. The cross-road serves the overhaul bays and spare fitting bay. [Inspect the Forge hall](/stepanoskin/loopforge/design#floor-layout).
 
 **I made this work.** A queue shrinks because of a change I made. The limiting step moves somewhere else, giving me a new problem I can actually see.
 

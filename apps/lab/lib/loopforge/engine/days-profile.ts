@@ -1,6 +1,8 @@
 export const daysSchema = "loopforge_days_1_3_1";
 export const daysProfile = "days-1-3";
 export const daysVersion = "days-1-3/v1";
+/** Kernel tick rate; presenters derive seconds from this, never a literal. */
+export const TICK_HZ = 20;
 
 export type Point = [number, number];
 type Box = { x: number; y: number; w: number; h: number };
@@ -211,3 +213,11 @@ export function decodeDaysRender(value: unknown): DaysRender {
   }
   return value as unknown as DaysRender;
 }
+
+// Presentation view-model for a conveyor machine (kept for presenters; the
+// kernel projection remains the single source of truth).
+export type Machine = {
+  name: string; title: string; crew: string[]; rate: number;
+  cycleMs: number | null; cycleSeconds: number | null;
+  carrier: string; hold: string; canClear: boolean; caller: string;
+};

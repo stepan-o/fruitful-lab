@@ -1,236 +1,127 @@
-use loopforge_engine::{campaign::Game, line::members};
+//! Integration coverage for the single (days) simulation, booted through the
+//! commissioned KVP host path. A deterministic policy answers held opportunities
+//! so the run reaches the Day-1 bell unattended by a human.
+use loopforge_engine::{days, host, run::Game, session::Session};
 use serde_json::{json, Value};
-fn start(lead: &str) -> Game {
-    let mut g = Game::default();
-    for c in [
-        json!({"action":"skip"}),
-        json!({"action":"answer"}),
-        json!({"action":"topic","target":"1"}),
-        json!({"action":"acknowledge"}),
-        json!({"action":"appoint","room":"security","target":lead,"incident":"morning"}),
-    ] {
-        g.apply(&c).unwrap()
-    }
-    g
+
+const RUN: &str = "11111111-2222-4333-8444-555555555555";
+
+fn boot(seed: u64) -> Session {
+    let mut slot = None;
+    let pins = json!({
+        "run": RUN, "profile": days::PROFILE, "schema_version": days::SCHEMA,
+        "preset": days::PRESET, "content": days::CONTENT, "seed": seed,
+        "save": null, "legacy": null,
+    });
+    host::invoke(&mut slot, host::BOOT_DAYS, pins).unwrap();
+    slot.unwrap()
 }
-fn run(lead: &str, outcome: &str) -> Game {
-    let mut g = start(lead);
-    let mut seen = std::collections::BTreeSet::new();
-    let mut manual = 0;
-    for _ in 0..9500 {
-        seen.insert(g.shift.lesson.clone());
-        if g.shift.closed {
-            break;
-        }
-        if g.shift.held() {
-            let pair = g.shift.lesson == "pairs";
-            let ids = if pair {
-                ["sam", "sam", "max", "max"]
-            } else {
-                ["sam", "max", "jo", "kit"]
-            };
-            for (station, id) in ["intake", "wash", "belt", "forge"].into_iter().zip(ids) {
-                g.apply(&json!({"action":"post","room":"conveyor","target":station,"incident":id}))
-                    .unwrap()
-            }
-            continue;
-        }
-        if g.shift.case == "open" && outcome != "timeout" {
-            g.apply(
-                &json!({"action":outcome,"room":"security","target":"bob","incident":"D2-bob-id"}),
-            )
-            .unwrap()
-        }
-        if lead == "STILETTO" && g.shift.lesson == "live" {
-            for i in 0..4 {
-                if let Some(load) = &g.shift.line.cells[i] {
-                    let team = members(&g.world, i);
-                    if !team.is_empty() {
-                        let c = json!({"room":"conveyor","action":"clear","target":loopforge_engine::world::STATIONS[i],"incident":format!("{}/{}",load.id,team[0])});
-                        if g.apply(&c).is_ok() {
-                            manual += 1;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        g.step();
+
+fn field(action: &str) -> &'static str {
+    match action {
+        "dispatch" => "load",
+        "request_speed" => "speed",
+        "appoint" => "security",
+        "rule" | "checkout_rule" => "choice",
+        "inspect" | "reassign" => "post",
+        "next_morning" => "to_day",
+        _ => "",
     }
-    assert!(
-        g.shift.closed,
-        "{:?} {} {}",
-        seen, g.shift.lesson, g.shift.t
-    );
-    assert!(
-        seen.contains("live"),
-        "stalled at {} with cue {} positions {:?}, stations {:?}",
-        g.shift.lesson,
-        g.shift.cue,
-        g.world
-            .agents
-            .iter()
-            .map(|(k, a)| (k, a.p, a.target.clone()))
-            .collect::<Vec<_>>(),
-        g.shift
-            .line
-            .cells
-            .iter()
-            .map(|c| c.as_ref().map(|j| (&j.id, j.work, j.permit)))
-            .collect::<Vec<_>>()
-    );
-    if lead == "STILETTO" {
-        assert!(manual > 0)
-    } else {
-        assert_eq!(
-            g.shift.case,
-            if outcome == "issue-pass" {
-                "pass"
-            } else {
-                "detention"
-            }
-        );
-        assert!(seen.contains("singles"));
-        assert_eq!(
-            g.shift.entered.contains(&"bob".to_owned()),
-            outcome == "issue-pass"
-        )
+}
+
+fn answer(g: &mut Game) -> bool {
+    let project = g.project();
+    let opportunities = project["world"]["opportunities"]
+        .as_array()
+        .unwrap()
+        .clone();
+    let Some(op) = opportunities
+        .iter()
+        .find(|o| o["action"] != "reassign")
+        .or_else(|| opportunities.first())
+    else {
+        return false;
+    };
+    let action = op["action"].as_str().unwrap().to_string();
+    let mut cmd = json!({
+        "action": action,
+        "opportunity_id": op["id"],
+        "day": op["day"],
+        "room": op["room"],
+    });
+    let f = field(&action);
+    if !f.is_empty() {
+        let choices = op["choices"].as_array().cloned().unwrap_or_default();
+        cmd[f] = choices.first().cloned().unwrap_or(Value::Null);
     }
-    assert!(g.world.rack.len() > g.shift.initial + 1);
-    g
-}
-#[test]
-fn both_supervisors_produce_and_close() {
-    run("STILETTO", "timeout");
-    run("LIMEN", "issue-pass");
-}
-#[test]
-fn reject_and_expiry_have_custody_consequences() {
-    run("LIMEN", "reject-pass");
-    run("LIMEN", "timeout");
+    if action == "reassign" {
+        cmd["nickname"] = project["world"]["nicknames"][0].clone();
+    }
+    g.apply(&cmd).is_ok()
 }
 
 #[test]
-fn the_original_card_is_private_evidence() {
-    let mut game = start("STILETTO");
-    assert_eq!(game.world.agents["ed"].beliefs["bob:id"].source, "ed");
-    assert!(game.world.agents["LIMEN"].beliefs.get("bob:id").is_none());
-    let original = game.world.props["bob:id"].clone();
-    assert!(game
-        .apply(
-            &json!({"action":"issue-pass","target":"bob","room":"security","incident":"D2-bob-id"})
-        )
-        .is_err());
-    assert_eq!(game.world.props["bob:id"], original);
-}
-
-#[test]
-fn missing_id_projects_only_the_delivered_desk_exchange_after_opening() {
-    use loopforge_engine::history::{History, Journal};
-
-    let fixtures: Value =
-        serde_json::from_str(include_str!("fixtures/missing-id-journals-v1.json")).unwrap();
-    let open: Journal = serde_json::from_value(fixtures["open"].clone()).unwrap();
-    let open_tick = open.cursor;
-    let mut history = History::restore(open).unwrap();
-    let expected = [
-        ("LIMEN", "I recognize the leg. Have you got the card?"),
-        ("bob", "No, sir."),
-        ("LIMEN", "No ID. Hold both desks."),
-    ];
-    let mut delivered = Vec::new();
-    history.seek(open_tick - 150).unwrap();
-    while history.cursor < open_tick {
-        let game = &history.game;
-        let events = game.project()["events"].as_array().unwrap().clone();
-        for event in events {
-            assert_eq!(event["kind"], "speech.delivered");
-            assert!(event["until"].as_i64().unwrap() > i64::from(game.shift.t));
-            if event["tick"] == game.shift.t
-                && expected
-                    .iter()
-                    .any(|(speaker, text)| event["speaker"] == *speaker && event["text"] == *text)
-            {
-                delivered.push(event);
-            }
-        }
-        assert!(history.step());
-    }
-    assert_eq!(
-        delivered
-            .iter()
-            .map(|e| (e["speaker"].as_str().unwrap(), e["text"].as_str().unwrap()))
-            .collect::<Vec<_>>(),
-        expected
-    );
-    assert_eq!(delivered[2]["until"], history.game.shift.t);
-    assert!(history.game.world.events.is_empty());
-    let opened = history.game.project();
-    assert_eq!(opened["events"], json!(delivered));
-    assert!(opened["world"]["floor"].get("caseTranscript").is_none());
-
-    let active = history.past(open_tick - 1).unwrap().project();
-    assert_eq!(active["events"], json!([delivered[2]]));
-    let mut legacy_active = fixtures["open"].clone();
-    legacy_active["cursor"] = json!(open_tick - 1);
-    legacy_active["head"] = json!(open_tick - 1);
-    legacy_active["step_hash"] =
-        json!("698c3c1ee4d8a8be6fd3585a1bf573f95e1edd64663f9837ab1857a4bd1e4646");
-    let reloaded_active = History::restore(serde_json::from_value(legacy_active).unwrap()).unwrap();
-    assert_eq!(reloaded_active.game.project(), active);
-
-    let run = fixtures["open"]["run_id"].as_str().unwrap();
-    let journal = history.save(run);
-    assert_eq!(journal["version"], 2);
-    for (action, status) in [
-        ("issue-pass", "pass"),
-        ("reject-pass", "detention"),
-        ("", "detention"),
-    ] {
-        let mut restored =
-            History::restore(serde_json::from_value(journal.clone()).unwrap()).unwrap();
-        assert_eq!(restored.game.project(), opened);
-        if action.is_empty() {
-            let deadline = restored.game.shift.deadline;
-            while restored.game.shift.t < deadline {
-                assert_eq!(restored.game.shift.case, "open");
-                assert!(restored.step());
-            }
-        } else {
-            restored
-                .input(
-                    "resolve-case",
-                    json!({"action":action,"room":"security","target":"bob","incident":"D2-bob-id"}),
-                )
-                .unwrap();
-        }
-        assert_eq!(restored.game.shift.case, status);
-        assert_eq!(
-            restored.game.world.agents["bob"].duty == "detained",
-            status == "detention"
-        );
-        let resolved_tick = restored.cursor;
-        let resolved = restored.game.project();
-        let expired: Vec<_> = resolved["events"]
+fn day_one_reaches_the_bell_and_projects_quota() {
+    let mut session = boot(1);
+    let g = &mut session.history.game;
+    let mut bell = None;
+    for _ in 0..20000 {
+        let project = g.project();
+        if let Some(b) = project["world"]["bells"]
             .as_array()
             .unwrap()
             .iter()
-            .filter(|e| e["until"].as_i64().unwrap() <= i64::from(restored.game.shift.t))
-            .cloned()
-            .collect();
-        assert_eq!(expired, delivered);
-        restored.seek(open_tick).unwrap();
-        assert_eq!(restored.game.project(), opened);
-        restored.seek(resolved_tick).unwrap();
-        assert_eq!(restored.game.project(), resolved);
-
-        while restored.game.shift.lesson != "singles" && restored.cursor < resolved_tick + 2500 {
-            assert!(restored.step());
+            .find(|b| b["day"] == 1)
+        {
+            bell = Some(b.clone());
+            break;
         }
-        assert_eq!(restored.game.shift.lesson, "singles");
-        assert_eq!(
-            restored.game.shift.crew.iter().any(|id| id == "bob"),
-            status == "pass"
-        );
+        if g.timed() {
+            g.step();
+        } else if !answer(g) {
+            panic!("held with no answerable opportunity");
+        }
     }
+    let bell = bell.expect("Day 1 bell");
+    assert!(bell["clean_daily"].as_u64().unwrap() >= 1);
+    let project = g.project();
+    assert_eq!(project["world"]["quota"]["target"], json!(60));
+    assert_eq!(project["world"]["schema_version"], json!(days::SCHEMA));
+    assert!(project["world"]["delivered_total"].as_u64().is_some());
+}
+
+#[test]
+fn boot_rejects_ordinary_pins_and_replays_deterministically() {
+    let mut slot = None;
+    let err = host::invoke(
+        &mut slot,
+        host::BOOT_DAYS,
+        json!({"run": RUN, "profile": "ordinary", "schema_version": "loopforge_campaign_1",
+               "preset": days::PRESET, "content": days::CONTENT, "seed": 1, "save": null, "legacy": null}),
+    )
+    .unwrap_err();
+    assert_eq!(err, "Unsupported playtest profile pins");
+    let a = boot(7);
+    let b = boot(7);
+    assert_eq!(a.history.game.project(), b.history.game.project());
+    let mut s = boot(3);
+    let hello = s.receive(&loopforge_engine::session::envelope(
+        "VIEWER_HELLO",
+        1,
+        json!({"viewer_name":"t","viewer_version":"1","supported_schema_versions":[days::SCHEMA],
+               "supports":{"diff_stream":true,"full_snapshot":true}}),
+    ));
+    assert_eq!(hello[0]["msg_type"], "KERNEL_HELLO");
+    let joined = s.receive(&loopforge_engine::session::envelope(
+        "SUBSCRIBE",
+        2,
+        json!({"stream":"LIVE","compression":"NONE","snapshot_policy":"ON_JOIN","diff_policy":"DIFF_ONLY",
+               "channels":["WORLD","AGENTS","ITEMS","EVENTS"]}),
+    ));
+    s.applied(0, joined[1]["payload"]["step_hash"].as_str().unwrap());
+    s.paused = false;
+    let frames = s.pulse(250);
+    assert!(!frames.is_empty());
+    let offline = s.offline().unwrap();
+    assert!(offline.keys().any(|k| k.ends_with("manifest.kvp.json")));
 }

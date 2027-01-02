@@ -6,7 +6,7 @@ At Forge, a loaded carrier sits under the press. max looks straight at LIMEN, fo
 
 The owner approved the two games, a fixed shift clock, one carrier per station with several in flight, visible worker stats and station needs, and the scope of this handoff. The numbers, colors, interruption schedule and staffing limits below are first-playtest settings. The timed examples are predictions from these settings. The live player is the earlier two-room simulation.
 
-**12 December 2026 · Mechanics reference.** Existing Day 2 dialogue is unapproved. Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval. Read the controls and tuning below as the November mechanical design. Use the [mechanical entry reference](/loopforge-design/studio/day-2-conveyor-minigame.html), [validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html) and [historical 2D Shifts record](/loopforge-shifts/ENGINE-HANDOFF.md).
+**12 December 2026 · Mechanics reference.** Existing Day 2 dialogue is unapproved. Do not run, quote, seed, tune on, reproduce or score against it, or use it as a fixture, ground truth or fallback. Earlier plans and review labels grant no approval. Read the controls and tuning below as the November mechanical design. Use the [mechanical entry reference](/loopforge-design/studio/day-2-conveyor-minigame.html), [validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html) and [historical 2D Shifts record](/stepanoskin/loopforge/design/studio/engine-master).
 
 ## What the player does each day
 
@@ -138,7 +138,7 @@ Start at the live Missing ID inspection, seed early/3241, authoritative tick 754
 
 On the pass route bob can report seeing jo draw a card only after his actual glance. max can see jo arrive in either run. The concession at the desk has separate witnesses. On the detention route, the available portrait pool eventually includes kit. Reassign kit to Wash and a new test run should recover from the stopped cradle once kit reaches it. The detained bob and the two clerks stay unavailable. On the pass route the corresponding change is also legal with **Intervention spent** displayed. Fourteen on a pipelined line is a prediction from the proposed tuning and remains subject to week-one quota review.
 
-[Historical ENGINE mechanics outcomes](/loopforge-shifts/ENGINE-HANDOFF.md) · [Current validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html)
+[Historical ENGINE mechanics outcomes](/stepanoskin/loopforge/design/studio/engine-master) · [Current validation status](/loopforge-design/studio/days-2-4-dialogue-validation.html)
 
 ## Simulation and save contract
 

@@ -102,6 +102,6 @@ MUSIC DIRECTOR maintains the audio register. ENGINE maps approved hashes and not
 
 ## Handoff and review status
 
-**Exists now.** The prototype has a menu contactor/clang, an older first-shift effects path and a welcome voice in the shifts viewer. Its public floor projection exposes machine holds, delivered lines and the bell. The board includes a native A/B player with two recorded sketches, the silent manual fixture, diagrams and the downloadable contract example. Source inspection and review of a recorded Forge moment supplied the game baseline. [Playable prototype](/stepanoskin/loopforge/play) · [Recorded Forge clearance](/loopforge-shifts/review/first-playthrough/limen/opening-Forge-clear.mp4)
+**Exists now.** The prototype has a menu contactor/clang, an older first-shift effects path and a welcome voice in the shifts viewer. Its public floor projection exposes machine holds, delivered lines and the bell. The board includes a native A/B player with two recorded sketches, the silent manual fixture, diagrams and the downloadable contract example. Source inspection and review of a recorded Forge moment supplied the game baseline. [Playable prototype](/stepanoskin/loopforge/play) · [Recorded Forge clearance](/stepanoskin/loopforge/design/playback?view=classic&enter=1)
 
 **Current owner listen.** Open the [listening desk](/loopforge-design/music-audition/day-two/index.html) and switch between the three staffing levels during the same phrase. Record the bass verdict before the transition and speech reviews.

@@ -4,7 +4,6 @@ import { decks, deckNames, type Deck } from "@/lib/loopforge/content";
 import Chrome from "@/components/loopforge/Chrome";
 import Art from "@/components/loopforge/Art";
 import Conveyor from "@/components/loopforge/Conveyor";
-import Exhibits from "@/components/loopforge/Exhibits";
 import styles from "@/components/loopforge/loopforge.module.css";
 import { imageAsset, parseManifest } from "@/lib/assets/types";
 
@@ -123,7 +122,12 @@ export default async function Page({
               <span className={styles.eyebrow}>WORKING EXHIBIT</span>
               <span>Explore the idea ↓</span>
             </div>
-            <Exhibits kind={chapter.exhibit} />
+            <p className={styles.workshopLink}>
+              <span>CANONICAL PLAYBACK</span>
+              <strong>Open the unified Day 1–3 viewer ↗</strong>
+              <small>The retired teaching exhibit is replaced by the single kernel-driven playback: floor plan, rehearsal, playthrough and schematics.</small>
+              <Link href="/stepanoskin/loopforge/design/playback">Open playback ↗</Link>
+            </p>
             </>}
             <div className={styles.essay}>
               {chapter.sections.map((s, i) => (
@@ -141,11 +145,11 @@ export default async function Page({
             <details className={styles.notes}>
               <summary>Provenance & engineering notes</summary>
               <p>
-                Owner-supplied Loopforge concept art. This is a redesigned
-                eight-shift teaching prototype. The archived Python system,
-                current slice and future production pipeline are distinguished
-                in the text. Character lines in exhibits are authored
-                illustrations; they are not live model output.
+                Owner-supplied Loopforge concept art. The live simulation is
+                the three-day kernel prototype behind the unified playback
+                viewer; the archived Python system and future production
+                pipeline are distinguished in the text. Character lines are
+                authored illustrations; they are not live model output.
               </p>
               {chapter.sources?.map((s) => (
                 <a key={s.href} href={s.href} target="_blank" rel="noreferrer">

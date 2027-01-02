@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {beltPose,conflicts,derive,distance} from './model.mjs';
 import {walkable} from './run-geometry.mjs';
-import {TruckRun,takes,ticks,tuning,windows} from './truck-run.mjs';
+import {TruckRun,takes,ticks,tuning,windows} from '../../../../apps/lab/engine/tools/authoring/truck-run.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('./plan.json',import.meta.url)));
 const liveFloor = plan => derive(plan,{truckRun:true});

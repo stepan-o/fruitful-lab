@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parents[2] / "apps/lab/public/loopforge-design"
 STUDIO = "level-design-studio"
 URL = f"/loopforge-design/{STUDIO}/index.html?mode=day-one"
-SHIFT = f"/loopforge-design/{STUDIO}/index.html?mode=day-one-shift"
+SHIFT = "/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough"
 
 
 def marked(name, html):
@@ -47,8 +47,8 @@ def add_entry(page):
     page = re.sub(r"<!-- level-design-studio:checkpoints -->.*?<!-- /level-design-studio:checkpoints -->",
                   "", page, flags=re.S)
     page = page.replace('<div id="floor-viewer">', marked("checkpoints",
-        f'<div class="floor-tools"><a href="{SHIFT}&amp;checkpoint=parallel-run">Parallel run ↗</a>'
-        f'<a href="{SHIFT}&amp;checkpoint=bell-lead-in">Bell lead-in ↗</a></div>') +
+        f'<div class="floor-tools"><a href="/stepanoskin/loopforge/design/playback?view=conveyor">Conveyor study ↗</a>'
+        f'<a href="/stepanoskin/loopforge/design/playback?view=overhead&amp;mode=rehearsal">Bell lead-in ↗</a></div>') +
         '<div id="floor-viewer">', 1)
     return page
 
@@ -59,17 +59,45 @@ def root_board_links(page):
                   r'\1/loopforge-design/\2"', page, flags=re.I)
 
 
+def studio_files():
+    """The exact published byte set, derived from docs + ENGINE authoring + canonical geometry."""
+    files = {}
+    for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json",
+                 "legacy-plan.mjs", "truck-run-view.mjs", "intercoms.json", "intercom-view.mjs"):
+        files[name] = (ROOT / STUDIO / name).read_bytes()
+    # Authoring sim lives in ENGINE; publish served copies with the shared model helper local.
+    authoring = ROOT.parents[2] / "apps/lab/engine/tools/authoring"
+    for name in ("truck-run.mjs", "run-geometry.mjs", "run-tuning.mjs", "intercom-layout.mjs",
+                 "intercom-rehearsal.mjs", "day-one-shift.mjs", "day-one-score.mjs"):
+        text = (authoring / name).read_text()
+        text = text.replace("../../../../../docs/loopforge/game-design/level-design-studio/model.mjs", "./model.mjs")
+        files[name] = text.encode()
+    files["approved-factory.svg"] = (ROOT.parent / "maps/factory-floor-plan.svg").read_bytes()
+    files["approved-factory.json"] = (ROOT.parents[2] / "apps/lab/lib/loopforge/spatial/approved-factory.json").read_bytes()
+    # The derived render geometry is the single ground source shared by the shift and the rehearsal.
+    files["day-one-geometry.json"] = (ROOT / "day-one-geometry.json").read_bytes()
+    return files
+
+
 def publish_studio(out):
     destination = out / STUDIO
     destination.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "studio.css", "model.mjs", "drawing.mjs", "studio.mjs", "plan.json",
-                 "legacy-plan.mjs", "truck-run.mjs", "truck-run-view.mjs", "run-geometry.mjs", "run-tuning.mjs",
-                 "intercoms.json", "intercom-layout.mjs", "intercom-rehearsal.mjs", "intercom-view.mjs",
-                 "day-one-shift.mjs", "day-one-score.mjs", "day-one-shift-view.mjs"):
-        shutil.copyfile(ROOT / STUDIO / name, destination / name)
-    shutil.copyfile(ROOT.parent / "maps/factory-floor-plan.svg", destination / "approved-factory.svg")
-    canonical = ROOT.parents[2] / "apps/lab/lib/loopforge/spatial/approved-factory.json"
-    shutil.copyfile(canonical, destination / "approved-factory.json")
+    for name, data in studio_files().items():
+        (destination / name).write_bytes(data)
+
+
+def check_studio(out):
+    """Publish-freshness guard: served copies must equal the derived byte set."""
+    destination = out / STUDIO
+    for name, data in studio_files().items():
+        target = destination / name
+        if not target.exists() or target.read_bytes() != data:
+            raise ValueError(f"stale published studio file: {name}; run make loopforge-design")
+    if (out / "board.js").read_bytes() != (ROOT / "board.js").read_bytes():
+        raise ValueError("stale published board.js; run make loopforge-design")
+    page = (out / "index.html").read_text()
+    if add_entry(page) != page:
+        raise ValueError("stale published board entry; run make loopforge-design")
 
 
 def main():
@@ -88,4 +116,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--check" in sys.argv:
+        check_studio(OUT)
+        print("Published studio copies match docs + ENGINE authoring + canonical geometry.")
+    else:
+        main()

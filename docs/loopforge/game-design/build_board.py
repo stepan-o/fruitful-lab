@@ -4,8 +4,8 @@ from music_engine import build_music
 from forge_study_entry import FORGE_PANEL
 from level_design_studio import add_entry, publish_studio, root_board_links
 from ai_lab_entry import AI_LAB_PANEL
-from rehearsal_page import build_rehearsal
 from conveyor_proposal import render_conveyor, conveyor_markdown
+from factory_rooms import render_proposal
 from core_loop_study import render_core_loop_study, core_loop_markdown
 from player_desires import render_player_desires, player_desires_markdown
 from producer_console import render_producer_console
@@ -209,18 +209,16 @@ engine+='<div class="callout"><h3>Webview: the visible factory</h3>'+p('The lobb
 engine+=detail('Original doctrine and implementation limits',p(en['sourceBoundary'])+'<p><a href="sources/kvp.md" target="_blank" rel="noopener">KVP-0001 ↗</a> · <a href="sources/kvp-hashing.md" target="_blank" rel="noopener">Canonicalization ↗</a> · <a href="sources/rust-engine.md" target="_blank" rel="noopener">Rust-aligned Sim4 specification ↗</a> · <a href="sources/live-contract.md" target="_blank" rel="noopener">Existing live contract ↗</a></p>')
 engine+='<button class="link-button" data-panel="experience">Return to the player experience →</button>'
 
-shifts_player = '/loopforge-shifts/index.html'
+shifts_player = '/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough'
 shifts_intro = heading('Days 2–4', '2D Shifts', 'Commit a morning bid, inspect the signal on LIMEN’s desk, or follow the work on Conveyor.')
 shifts_links = (
-    f'<p><a href="{shifts_player}" target="_top">Open the player full screen ↗</a> · '
-    '<a href="/loopforge-shifts/review/dialogue/index.html">Dialogue comparisons and offline player</a> · '
-    '<a href="/loopforge-shifts/review/floors/index.html">Floor comparison · 1×</a> · '
-    '<a href="/loopforge-shifts/review/shifts-art-1x.mp4">Art comparison · 1×</a> · '
-    '<a href="/loopforge-shifts/ENGINE-HANDOFF.md">ENGINE handoff</a> · '
-    '<a href="/loopforge-shifts/fixtures/index.json">Replay fixtures</a></p>'
+    f'<p><a href="{shifts_player}" target="_top">Open the canonical playback full screen ↗</a> · '
+    '<a href="/stepanoskin/loopforge/design#floor-layout">2D floor &amp; approved layout</a> · '
+    '<a href="/stepanoskin/loopforge/design/playback?view=studio&enter=1&mode=playthrough">Studio shift panel ↗</a> · '
+    '<a href="/stepanoskin/loopforge/design/playback?view=classic&enter=1">Classic overhead ↗</a></p>'
 )
 shifts = shifts_intro + shifts_links + (
-    f'<iframe id="shifts-player" title="Playable Days 2–4 factory shifts" data-src="{shifts_player}" '
+    f'<iframe id="shifts-player" title="Canonical Day 1–3 playback" data-src="{shifts_player}" '
     'style="display:block;width:100%;height:80vh;height:80svh;border:0"></iframe>'
 )
 
@@ -450,28 +448,28 @@ intro_art = {
     },
 }
 intro_title, intro_body, _ = render_narrative(intro_source, intro_art)
-build_rehearsal(ROOT, OUT, intro_source, intro_body)
 intro_css_hash = hashlib.sha256((ROOT/'day-one-intro.css').read_bytes()).hexdigest()[:12]
 intro_css = f'<link rel="stylesheet" href="day-one-intro.css?v={intro_css_hash}">'
 intro = (f'<header class="section-head"><span class="kicker">Approved script and storyboards</span>'
          f'<h2>{e(intro_title)}</h2><a class="link-button" href="/stepanoskin/loopforge/play/day-one" target="_top">Play the live Day One intro →</a> <a class="link-button" href="#floor-layout">2D floor &amp; approved layout →</a> <a class="link-button" href="#day-one-art-calibration">Day One art calibration →</a></header><div class="day-one-script">{intro_body}</div>')
 floor_title = '2D floor & approved layout'
 floor_heading = f'<header class="section-head"><h2>{e(floor_title)}</h2></header>'
-rehearsal_url = '/loopforge-design/day-one-rehearsal.html'
+rehearsal_url = '/stepanoskin/loopforge/design/playback?view=overhead&enter=1'
+render_proposal(ROOT, OUT, intro)
 proposal_url = '/loopforge-design/factory-layout-proposal.html'
 recording_url = '/loopforge-design/recordings/day-one-approved-1x.mp4'
 map_url = e(conveyor_data['floorPlan']['src'], quote=True)
 floor_links = (
-    f'<a id="floor-rehearsal" href="{rehearsal_url}">2D floor rehearsal</a>'
+    f'<a id="floor-rehearsal" href="{rehearsal_url}">Canonical playback</a>'
     f'<a id="proposed-layout" href="{proposal_url}">Approved layout</a>'
 )
 floor_panel = (floor_heading
     + f'<nav class="floor-views" aria-label="Floor views">{floor_links}</nav>'
-    + '<div class="floor-tools"><a id="floor-standalone" href="' + rehearsal_url + '">Open rehearsal full screen ↗</a>'
+    + '<div class="floor-tools"><a id="floor-standalone" href="' + rehearsal_url + '">Open canonical playback ↗</a>'
     + f'<a href="{recording_url}">Watch the 1× recording</a>'
     + f'<a href="{map_url}" target="_blank" rel="noopener">Full-size floor plan ↗</a><a href="/loopforge-design/factory-floor-plan.32180aa96dbe.svg">Historical floor · pre-redesign</a></div>'
     + '<div id="floor-viewer"></div>')
-floor_record = (floor_heading + f'<p><a href="{rehearsal_url}">Play the Day 1 floor rehearsal</a> · '
+floor_record = (floor_heading + f'<p><a href="{rehearsal_url}">Play the canonical Day 1 playback</a> · '
     + f'<a href="{proposal_url}">Explore the approved layout</a> · <a href="{recording_url}">Watch the 1× recording</a> · <a href="{map_url}">Full-size floor plan</a></p>')
 writing_style_source = (ROOT.parent/'DAY_ONE_WRITING_STYLE.md').read_text()
 writing_style_title, writing_style_body, _ = render_narrative(writing_style_source, {})
@@ -527,7 +525,7 @@ nav='<nav class="nav" aria-label="Design board sections">'+''.join(f'<button dat
 legend='<div class="legend"><p><span class="status agreed">Agreed direction</span><br>Owner’s stated design.</p><p><span class="status">Proposed</span><br>Paths and mechanisms to review.</p><p><span class="status open">Open</span><br>A decision still to make.</p><p>Design reference. No balance values or playable game UI are implemented here.</p></div>'
 payload=json.dumps(d,ensure_ascii=False).replace('</',r'<\/')
 artpayload=json.dumps(art).replace('</',r'<\/')
-page=head+'<a class="skip" href="#main">Skip to design content</a><div class="shell"><div class="masthead"><a class="back-link" href="/stepanoskin/loopforge">← Loopforge</a><span class="wordmark">LOOPFORGE / DESIGN</span><div class="mast-links"><a href="/stepanoskin/loopforge/play/scene-studies">Play Day 1 ↗</a><a href="/stepanoskin/loopforge/play">Console prototype ↗</a><a href="/loopforge-dev-blog/index.html">Dev blog ↗</a><a href="/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/index.html">Second retrospective ↗</a><span class="meta">'+e(d['version'])+'</span><a href="full-record.html" target="_blank" rel="noopener">Full reading copy ↗</a></div></div><header class="hero"><div><span class="kicker">Author reference · contains story spoilers</span><h1>Game design</h1><p>'+e(d['premise'])+'</p></div><figure class="hero-image">'+pic('factory','Loopforge factory overview',lazy=False)+'</figure></header><div class="layout"><aside class="sidebar">'+nav+legend+'</aside><main class="main" id="main">'+''.join(f'<section class="panel" id="{id}" aria-label="{e(title)}"'+(' hidden' if i else '')+'>'+body+'</section>' for i,(id,title,body) in enumerate(panels))+'</main></div><footer class="footer"><span>Design record · '+e(d['version'])+'</span><a href="GAME_DESIGN.md" download>Download the design record</a></footer></div><div id="announcement" class="sr-only" aria-live="polite"></div><noscript><div class="noscript">The interactive board requires JavaScript. <a href="full-record.html">Read the complete design record.</a></div></noscript><script id="design-data" type="application/json">'+payload+'</script><script id="art-data" type="application/json">'+artpayload+'</script><script src="board.js"></script></body></html>'
+page=head+'<a class="skip" href="#main">Skip to design content</a><div class="shell"><div class="masthead"><a class="back-link" href="/stepanoskin/loopforge">← Loopforge</a><span class="wordmark">LOOPFORGE / DESIGN</span><div class="mast-links"><a href="/stepanoskin/loopforge/design/playback?view=overhead&enter=1">Play Day 1 ↗</a><a href="/stepanoskin/loopforge/design/playback">Canonical playback ↗</a><a href="/loopforge-dev-blog/index.html">Dev blog ↗</a><a href="/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/index.html">Second retrospective ↗</a><span class="meta">'+e(d['version'])+'</span><a href="full-record.html" target="_blank" rel="noopener">Full reading copy ↗</a></div></div><header class="hero"><div><span class="kicker">Author reference · contains story spoilers</span><h1>Game design</h1><p>'+e(d['premise'])+'</p></div><figure class="hero-image">'+pic('factory','Loopforge factory overview',lazy=False)+'</figure></header><div class="layout"><aside class="sidebar">'+nav+legend+'</aside><main class="main" id="main">'+''.join(f'<section class="panel" id="{id}" aria-label="{e(title)}"'+(' hidden' if i else '')+'>'+body+'</section>' for i,(id,title,body) in enumerate(panels))+'</main></div><footer class="footer"><span>Design record · '+e(d['version'])+'</span><a href="GAME_DESIGN.md" download>Download the design record</a></footer></div><div id="announcement" class="sr-only" aria-live="polite"></div><noscript><div class="noscript">The interactive board requires JavaScript. <a href="full-record.html">Read the complete design record.</a></div></noscript><script id="design-data" type="application/json">'+payload+'</script><script id="art-data" type="application/json">'+artpayload+'</script><script src="board.js"></script></body></html>'
 page=page.replace('</body>','<script src="model-briefs.js?v='+hashlib.sha256((ROOT/'model-briefs.js').read_bytes()).hexdigest()[:12]+'"></script></body>')
 page=page.replace('src="board.js"','src="board.js?v='+hashlib.sha256((ROOT/'board.js').read_bytes()).hexdigest()[:12]+'"')
 page=page.replace('</body>',sound_script+style_script+producer_script+study_script+conveyor_script+'</body>')
@@ -728,7 +726,7 @@ mh('Sound direction',3);fields(sound_data['direction']);mh('Remaining sounds',3)
 (OUT/'SOUND_LIBRARY.md').write_text('\n\n'.join(md[sound_start:])+'\n')
 md.append(intro_source.replace('# Day 1 intro', '## Day 1 intro', 1).strip())
 mh(floor_title)
-mp(f'[Play the 2D floor rehearsal]({rehearsal_url}) · [Explore the approved layout]({proposal_url}) · [Watch the 1× recording]({recording_url}) · [Full-size floor plan]({map_url})')
+mp(f'[Play the canonical Day 1 playback]({rehearsal_url}) · [Explore the approved layout]({proposal_url}) · [Watch the 1× recording]({recording_url}) · [Full-size floor plan]({map_url})')
 md.append('[The cast — portraits and character briefs](/stepanoskin/loopforge/design#narrative-cast)')
 md.append(art_review_source.replace('# ', '## ', 1).strip()+'\n\n'+art_review_link)
 md.append(writing_style_source.replace('# Writing style', '## Writing style', 1).strip())

@@ -920,13 +920,13 @@
       "id": "kvp",
       "title": "Kernel Viewer Protocol",
       "path": "docs/sim5/SOPs/KVP-0001.md",
-      "use": "Versioned, transport-independent boundary; replaceable clients and authoritative simulation."
+      "use": "Historical doctrine: versioned, transport-independent boundary, replaceable clients, authoritative simulation. The running contract is the KVP live profile in the ENGINE MASTER brief (engine/kvp.ts + kernel session.rs)."
     },
     {
       "id": "kvp-hashing",
       "title": "KVP canonicalization and hashing",
       "path": "docs/sim5/SOPs/KVP-0001 — Canonicalization & Hashing.md",
-      "use": "Historical ordering, quantization and hashing contract; precision and schemas require explicit migration decisions."
+      "use": "Historical doctrine; Q1E3 quantization and canonical ordering carry into the live profile (engine/kvp.ts). Schema changes migrate only with a documented approved cause."
     },
     {
       "id": "rust-engine",
@@ -938,7 +938,7 @@
       "id": "live-contract",
       "title": "Existing live viewer contract",
       "path": "docs/sim_sim/SIM_SIM_LIVE_MVP_NOTES.md",
-      "use": "Documents the current sim_sim snapshot/diff and SIM_INPUT plumbing; older gameplay and exposed stats are not adopted."
+      "use": "Historical sim_sim snapshot/diff and SIM_INPUT plumbing notes; superseded by the Rust kernel session and the KVP live profile."
     },
     {
       "id": "legacy-ux",

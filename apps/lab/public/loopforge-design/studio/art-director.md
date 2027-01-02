@@ -35,7 +35,7 @@ UI DESIGNER now assembles the case text, intervention control and return to Secu
 
 ## Earlier floor handoff
 
-The earlier live art binding shipped in [PR #163](https://github.com/stepan-o/fruitful-lab/pull/163). The [playable shifts](/loopforge-shifts/index.html) and [1× game capture](/loopforge-shifts/review/shifts-art-1x.mp4) document the timing and legibility review for that delivery.
+The earlier live art binding shipped in [PR #163](https://github.com/stepan-o/fruitful-lab/pull/163). The [playable shifts](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough) and [1× game capture](/stepanoskin/loopforge/design/playback?view=classic&enter=1) document the timing and legibility review for that delivery.
 
 **Integration completed.** [ENGINE PR #167](https://github.com/stepan-o/fruitful-lab/pull/167) bound the floor exports. [ART PR #166](https://github.com/stepan-o/fruitful-lab/pull/166) brought them to master. The dated delivery record below describes the state before that integration.
 
@@ -45,7 +45,7 @@ The earlier live art binding shipped in [PR #163](https://github.com/stepan-o/fr
 
 The comparisons use matching desktop and 320 px camera frames. The live references show the old floor. The proposed views are composed proofs. ENGINE should bind the two layers in Days 2–4, including its portable player, and retain Day One's existing calibration URLs. The owner reviews the integrated player at 1×. On the narrow Conveyor camera the dialogue plate still overlaps the line.
 
-The [Days 2–4 art pack](/stepanoskin/loopforge/design#days-2-4-art) supplies the credentials, signals, speech and Producer console already bound in [the shifts player](/loopforge-shifts/index.html). bob and max remain the worker benchmark. Other identities, directional motion, supervisor acting and physical detention staging remain separate work.
+The [Days 2–4 art pack](/stepanoskin/loopforge/design#days-2-4-art) supplies the credentials, signals, speech and Producer console already bound in [the shifts player](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough). bob and max remain the worker benchmark. Other identities, directional motion, supervisor acting and physical detention staging remain separate work.
 
 ## Delivery and continuity
 

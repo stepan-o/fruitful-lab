@@ -126,18 +126,31 @@
 
     const frame = document.createElement('iframe');
     frame.title = link.textContent;
+    // The embedded viewer is viewport-relative; without a real initial height the
+    // ResizeObserver feedback loop collapses the frame to its toolbar.
+    frame.style.height = '720px';
     frame.addEventListener('load', () => {
       const doc = frame.contentDocument;
       const main = doc?.querySelector('main');
       if (!main || frame !== floorViewer.firstElementChild) return;
-      for (const anchor of doc.querySelectorAll('a[href]:not([target])')) {
-        if (!anchor.getAttribute('href').startsWith('#')) anchor.target = '_top';
-      }
-      floorObserver = new ResizeObserver(() => {
-        const height = Math.ceil(main.getBoundingClientRect().height);
-        if (height) frame.style.height = height + 'px';
+      // Delegate instead of mutating anchors: pre-hydration DOM edits break React hydration.
+      doc.addEventListener('click', event => {
+        const anchor = event.target.closest?.('a[href]');
+        if (!anchor || anchor.target || anchor.getAttribute('href').startsWith('#')) return;
+        event.preventDefault();
+        window.top.location.href = anchor.href;
       });
+      const fit = () => {
+        const height = Math.ceil(main.getBoundingClientRect().height);
+        // Fit the viewport so the board never needs page scroll; overflow scrolls inside.
+        const avail = Math.max(480, window.innerHeight - frame.getBoundingClientRect().top - 12);
+        // Fill the available viewport exactly; the stage flexes inside, so no page scroll.
+        frame.style.height = avail + 'px';
+      };
+      floorObserver = new ResizeObserver(fit);
       floorObserver.observe(main);
+      window.addEventListener('resize', fit);
+      fit();
     });
     frame.src = link.href;
     floorViewer.append(frame);

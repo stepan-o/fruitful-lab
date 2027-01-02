@@ -2943,9 +2943,9 @@ Owner direction: remove all player building. Keep the room topology and cinemati
 
 ## Continuous first-floor plan
 
-![Top-down factory plan](/loopforge-design/factory-floor-plan.73eea13acbcc.svg)
+![Top-down factory plan](/loopforge-design/factory-floor-plan.873b5bd84b26.svg)
 
-Nine rooms share a 15 m hall height. Beyond the inspection pen, Security serves five workrooms. Cortex is northeast. Theatre receives directly from the Forge outfeed and shares a freight opening with Logistics. In the Lattice Forge, the crane covers a continuous eastbound line. The cross-road serves the overhaul bays and spare fitting bay. [Inspect the Forge hall](/loopforge-design/day-one-rehearsal.html#forge-hall).
+Nine rooms share a 15 m hall height. Beyond the inspection pen, Security serves five workrooms. Cortex is northeast. Theatre receives directly from the Forge outfeed and shares a freight opening with Logistics. In the Lattice Forge, the crane covers a continuous eastbound line. The cross-road serves the overhaul bays and spare fitting bay. [Inspect the Forge hall](/stepanoskin/loopforge/design#floor-layout).
 
 **I made this work.** A queue shrinks because of a change I made. The limiting step moves somewhere else, giving me a new problem I can actually see.
 
@@ -4484,13 +4484,13 @@ Earlier staged perception, cognition, intention and action design; source vision
 
 ### Kernel Viewer Protocol
 
-Versioned, transport-independent boundary; replaceable clients and authoritative simulation.
+Historical doctrine: versioned, transport-independent boundary, replaceable clients, authoritative simulation. The running contract is the KVP live profile in the ENGINE MASTER brief (engine/kvp.ts + kernel session.rs).
 
 [Local source](sources/kvp.md) · `docs/sim5/SOPs/KVP-0001.md`
 
 ### KVP canonicalization and hashing
 
-Historical ordering, quantization and hashing contract; precision and schemas require explicit migration decisions.
+Historical doctrine; Q1E3 quantization and canonical ordering carry into the live profile (engine/kvp.ts). Schema changes migrate only with a documented approved cause.
 
 [Local source](sources/kvp-hashing.md) · `docs/sim5/SOPs/KVP-0001 — Canonicalization & Hashing.md`
 
@@ -4502,7 +4502,7 @@ Kernel, narrative sidecar and explicit integration boundary; specification is no
 
 ### Existing live viewer contract
 
-Documents the current sim_sim snapshot/diff and SIM_INPUT plumbing; older gameplay and exposed stats are not adopted.
+Historical sim_sim snapshot/diff and SIM_INPUT plumbing notes; superseded by the Rust kernel session and the KVP live profile.
 
 [Local source](sources/live-contract.md) · `docs/sim_sim/SIM_SIM_LIVE_MVP_NOTES.md`
 
@@ -4850,7 +4850,7 @@ Figure 2. Conveyor Intake. sam is the heavy tray-carrying worker at the center o
 
 ## 2D floor & approved layout
 
-[Play the 2D floor rehearsal](/loopforge-design/day-one-rehearsal.html) · [Explore the approved layout](/loopforge-design/factory-layout-proposal.html) · [Watch the 1× recording](/loopforge-design/recordings/day-one-approved-1x.mp4) · [Full-size floor plan](/loopforge-design/factory-floor-plan.73eea13acbcc.svg)
+[Play the canonical Day 1 playback](/stepanoskin/loopforge/design/playback?view=overhead&enter=1) · [Explore the approved layout](/loopforge-design/factory-layout-proposal.html) · [Watch the 1× recording](/loopforge-design/recordings/day-one-approved-1x.mp4) · [Full-size floor plan](/loopforge-design/factory-floor-plan.873b5bd84b26.svg)
 
 [The cast — portraits and character briefs](/stepanoskin/loopforge/design#narrative-cast)
 
@@ -5186,10 +5186,10 @@ No command, balance, transport schema or deterministic kernel changes. End-to-en
 
 **Approved Day 1 floor · 18 November 2026.** Follow the workers in through the south Lobby, east through Dispatch and into the Security pen. Once cleared, they can reach five workrooms. Only the Lattice Forge admits them during the intro. Use the [editable factory geometry](https://github.com/stepan-o/fruitful-lab/blob/master/apps/lab/lib/loopforge/spatial/approved-factory.json) for placement. The floor board, rehearsal and artist pack use its metre coordinates, with north up, x east and y south.
 
-![North-up measured floor. Security connects the entrance route to the Forge and four locked workrooms.](/loopforge-design/factory-floor-plan.73eea13acbcc.svg)
-Figure 1. Measured plan from `approved-factory/day-one-3`. Across the north are Weaving, Brewery and Cortex. Freight travels east from the Forge into Burn-in Theatre, then south to Logistics. Open the plan at full size to inspect the thresholds.
+![North-up measured floor. Security connects the entrance route to the Forge and four locked workrooms.](/loopforge-design/factory-floor-plan.873b5bd84b26.svg)
+Figure 1. Measured plan from `reconciled-factory/day-one-5`. Across the north are Weaving, Brewery and Cortex. Freight travels east from the Forge into Burn-in Theatre, then south to Logistics. Open the plan at full size to inspect the thresholds.
 
-[Inspect the rooms, passages and fixtures](/loopforge-design/factory-layout-proposal.html) · [Run the top-down rehearsal](/loopforge-design/day-one-rehearsal.html) · [Watch the rehearsal at 1×](/loopforge-design/recordings/day-one-approved-1x.mp4)
+[Inspect the rooms, passages and fixtures](/loopforge-design/factory-layout-proposal.html) · [Run the top-down rehearsal](/loopforge-design//stepanoskin/loopforge/design/playback?view=classic&enter=1) · [Watch the rehearsal at 1×](/loopforge-design/recordings/day-one-approved-1x.mp4)
 
 ## Where to put the camera
 
@@ -5210,9 +5210,9 @@ At S5, inspect the approach, hold and release against the desk lip, rail and boo
 
 ## Movement and speech share the beat
 
-The [approved script](/stepanoskin/loopforge/design#day-one-intro) and [route and timing score](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/game-design/day-one-sequence.mjs) give speech and travel separate tracks. On arrival, bob glances back while max keeps walking. Leave the last steps to Security silent. During the fourth check, let the newly cleared workers hurry to their stations as each card is stamped. The three cortexes stay accounted for across the solo, paired and staffed runs.
+The [approved script](/stepanoskin/loopforge/design#day-one-intro) and [route and timing score](https://github.com/stepan-o/fruitful-lab/blob/master/apps/lab/engine/content/days-one-score.json) give speech and travel separate tracks. On arrival, bob glances back while max keeps walking. Leave the last steps to Security silent. During the fourth check, let the newly cleared workers hurry to their stations as each card is stamped. The three cortexes stay accounted for across the solo, paired and staffed runs.
 
-**Bell to blackout · 165.400–190.604 edited seconds.** mae cuts the feed and kit stops the drive as the others turn. STILETTO catches the moving crew. jo, max, lou and sam answer over one another and resume walking. Her dismissal lands on their backs. ed counts eight line workers. All ten workers reach the yard. LIMEN and STILETTO follow at 1.25 m/s and are still inside when the lights go out. [Rehearse the ending](/loopforge-design/day-one-rehearsal.html#end-of-shift) · [Writing and timing](/stepanoskin/loopforge/design#writing-style)
+**Bell to blackout · 165.400–190.604 edited seconds.** mae cuts the feed and kit stops the drive as the others turn. STILETTO catches the moving crew. jo, max, lou and sam answer over one another and resume walking. Her dismissal lands on their backs. ed counts eight line workers. All ten workers reach the yard. LIMEN and STILETTO follow at 1.25 m/s and are still inside when the lights go out. [Rehearse the ending](/loopforge-design//stepanoskin/loopforge/design/playback?view=classic&enter=1) · [Writing and timing](/stepanoskin/loopforge/design#writing-style)
 
 **For SYSTEMS.** The 190.604 s edit includes travel cuts. Use world time and the actor tracks for admission, travel and work. A cut or view change confers no movement, perception or knowledge. At the fourth check, use the desk, apron and doorway to establish who could witness the exchange. Any rule about who notices it or how they respond belongs to the simulation. In a replay compare actor positions, gate state, credential custody and the three rack slots before and after switching views.
 
@@ -5228,7 +5228,7 @@ Sylvester, *Designing Games* (2013), chapter 9, “Interface,” **“Visual Hie
 
 ### Compact R10 rooms · 25 October 2026 retrospective
 
-The owner approved the demonstrated R10 3D slice in its own coordinate frame. Its Lobby measured 16 × 11 m, Security 8 × 7.5 m with a 4 × 2.5 m connector, and Conveyor 24 × 14 m. In that run three outputs completed and all twelve cast members were outside at night. Use those captures to study framing. Current placements and the current ending come from the November plan and score above. [R10 scene studies](/stepanoskin/loopforge/play/scene-studies) · [Dated retrospective](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/index.html)
+The owner approved the demonstrated R10 3D slice in its own coordinate frame. Its Lobby measured 16 × 11 m, Security 8 × 7.5 m with a 4 × 2.5 m connector, and Conveyor 24 × 14 m. In that run three outputs completed and all twelve cast members were outside at night. Use those captures to study framing. Current placements and the current ending come from the November plan and score above. [R10 scene studies](/stepanoskin/loopforge/design/playback?view=art&enter=1) · [Dated retrospective](/loopforge-dev-blog/retrospectives/2026-10-25-second-retrospective/index.html)
 
 At factory clock 08:09:57 the staffed view showed all four controls and the central aisle. At 08:01:53 the Forge view showed the workpiece but cropped most of bob. The dialogue card could also cover a speaker. These Producer-captured running-game stills establish the crop at those instants. Hand contact, gait and sustained performance need motion evidence. [Staffed line capture](/loopforge-dev-blog/media/2026-10-25-day-one/r10-staffed-layout-948c584293ef.png) · [Cropped Forge capture](/loopforge-dev-blog/media/2026-10-25-day-one/r10-forge-crop-2e3fa5238d95.png)
 
@@ -5888,7 +5888,7 @@ Record the decision where the feature is proposed and link it from its implement
 
 24 October 2026 milestone · Demonstrated R10 slice approved by the owner; later integrated corrections await review.
 
-The current [Day 1 scene](/stepanoskin/loopforge/play/scene-studies) carries a connected encounter through admission, Conveyor learning, a growing shift, production, departure and night. This is implemented scene behavior in the demonstrated slice. It does not establish the broader game's later-day economy, autonomous planning, alternative histories or long-term character consequences. Those remain separate design and implementation claims.
+The current [Day 1 scene](/stepanoskin/loopforge/design/playback?view=art&enter=1) carries a connected encounter through admission, Conveyor learning, a growing shift, production, departure and night. This is implemented scene behavior in the demonstrated slice. It does not establish the broader game's later-day economy, autonomous planning, alternative histories or long-term character consequences. Those remain separate design and implementation claims.
 
 The independent review used actual captured screens and sampled frames from published tree `ec757b5e723c9213e66a45fe3fa9d777e6e1a448`. Two videos supplied the frame samples, with a declared diagnostic interruption between recordings. The critic did not watch continuous playback or hear sound. The owner approved the demonstrated slice; the technical findings below preserve that approval rather than asking for a new taste decision.
 

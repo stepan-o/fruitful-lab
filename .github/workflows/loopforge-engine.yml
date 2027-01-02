@@ -26,15 +26,16 @@ jobs:
       - name: Install pinned Rust compiler and target
         working-directory: apps/lab/engine
         run: rustup show active-toolchain
-      - name: Native BDI, campaign, custody and KVP checks
+      - name: Native days simulation, custody and KVP checks
         working-directory: apps/lab/engine
         run: |
           cargo fmt --check
           cargo test --locked --release
-          cargo build --locked --release --bin loopforge
           bash build.sh
           git diff --exit-code -- ../public/loopforge-engine/kernel.wasm
-          node parity.cjs
+          node days-parity.cjs
+          node days-parity.cjs 314 STILETTO
+          node days-music-test.cjs
           node socket-test.cjs
       - name: Check published ENGINE onboarding
         run: |

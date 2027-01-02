@@ -352,7 +352,49 @@ async function ordinaryEntry({
   }
 }
 
-module.exports = {ordinaryEntry};
+// The unified design playback must paint one verified frame across every presentation:
+// switching view or mode may never change the run (KVP presentation stays outside state).
+async function canonicalPlayback({
+  base = process.env.LOOPFORGE_URL || "http://127.0.0.1:3204",
+  width = 1366,
+} = {}) {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: ["--no-sandbox"],
+  });
+  const errors = [];
+  try {
+    const page = await browser.newPage({viewport: {width, height: 900}});
+    page.on("pageerror", e => errors.push(e.message));
+    await page.goto(new URL("/stepanoskin/loopforge/design/playback", base).href, {waitUntil: "domcontentloaded", timeout: 120000});
+    await page.getByRole("button", {name: /Enter factory/}).click();
+    await page.waitForSelector("[data-step-hash]", {timeout: 60000});
+    const hashes = {};
+    for (const view of ["overhead", "plan", "conveyor", "classic", "studio", "art"]) {
+      await page.getByRole("group", {name: "Floor presentation"}).getByRole("button", {name: view, exact: true}).click();
+      await page.waitForTimeout(500);
+      for (let i = 0; i < 6; i++) {
+        await page.getByRole("button", {name: "Rewind 10 seconds"}).click();
+        await page.waitForTimeout(100);
+      }
+      const pause = page.getByRole("button", {name: /Pause/});
+      if (await pause.count()) await pause.first().click();
+      await page.waitForTimeout(300);
+      hashes[view] = await page.evaluate(() => document.querySelector("[data-step-hash]").getAttribute("data-step-hash"));
+    }
+    assert.equal(new Set(Object.values(hashes)).size, 1, "presentation toggle changed the verified frame");
+    assert.equal(await page.evaluate(() => !!document.querySelector('section[aria-label="Operator controls"]')), false, "rehearsal must hide operator commands");
+    await page.getByRole("group", {name: "Playback mode"}).getByRole("button", {name: "playthrough"}).click();
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => !!document.querySelector('section[aria-label="Operator controls"]')), true, "playthrough must restore operator commands");
+    assert.deepEqual(errors, []);
+    return {hash: hashes.art, views: Object.keys(hashes)};
+  } finally {
+    await browser.close();
+  }
+}
+
+module.exports = {ordinaryEntry, canonicalPlayback};
 if (require.main === module) {
   const [base,width="1366",evidence,posting="LIMEN"] = process.argv.slice(2);
   ordinaryEntry({base,width:Number(width),evidence,posting}).then(report => console.log(JSON.stringify(report))).catch(error => {

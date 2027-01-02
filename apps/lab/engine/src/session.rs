@@ -5,7 +5,7 @@ use crate::{
 };
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
-pub const SCHEMA: &str = "loopforge_campaign_1";
+pub const SCHEMA: &str = days::SCHEMA;
 const CHANNELS: [&str; 4] = ["WORLD", "AGENTS", "ITEMS", "EVENTS"];
 pub fn envelope(kind: &str, id: u64, p: Value) -> Value {
     json!({"kvp_version":"0.1","msg_type":kind,"msg_id":format!("00000000-0000-4000-8000-{id:012x}"),"sent_at_ms":0,"payload":p})
@@ -63,31 +63,17 @@ impl Session {
         }
     }
     fn schema(&self) -> &'static str {
-        if self.history.game.days.is_some() {
-            days::SCHEMA
-        } else {
-            SCHEMA
-        }
+        days::SCHEMA
     }
     fn anchors(&self) -> Value {
-        let episode = self.history.game.days.as_ref();
-        let mut value = json!({"engine_name":"loopforge_rust","engine_version":"0.1.0",
-            "schema_version":self.schema(),"world_id":if episode.is_some() {days::WORLD_ID} else {"e826632c-da7b-4f81-971c-1522acd6742d"},
-            "run_id":self.run,"seed":episode.map_or(0,days::Episode::seed),"tick_rate_hz":20,"time_origin_ms":0});
-        if episode.is_some() {
-            value["profile"] = json!(days::PROFILE);
-            value["content"] = json!(days::CONTENT);
-            value["preset"] = json!(days::PRESET);
-            value["build"] = json!(days::build());
-        }
-        value
+        let episode = &self.history.game.days;
+        json!({"engine_name":"loopforge_rust","engine_version":"0.1.0",
+            "schema_version":self.schema(),"world_id":days::WORLD_ID,
+            "run_id":self.run,"seed":episode.seed(),"tick_rate_hz":20,"time_origin_ms":0,
+            "profile":days::PROFILE,"content":days::CONTENT,"preset":days::PRESET,"build":days::build()})
     }
     fn render_spec(&self) -> Value {
-        if self.history.game.days.is_some() {
-            days::render_spec()
-        } else {
-            serde_json::from_str(include_str!("../content/render-spec.json")).unwrap()
-        }
+        days::render_spec()
     }
     fn msg(&mut self, k: &str, p: Value) -> Value {
         self.seq += 1;
@@ -278,7 +264,7 @@ impl Session {
                 self.mode = "live";
                 Ok(vec![self.msg("SUBSCRIBED",json!({"effective_stream":"LIVE","effective_channels":self.channels,"effective_diff_policy":"DIFF_ONLY","effective_snapshot_policy":"ON_JOIN","effective_compression":"NONE"})),self.baseline()])
             }
-            ("live", "VIEW_CONTROL") if self.history.game.days.is_some() => {
+            ("live", "VIEW_CONTROL") => {
                 match word(&p["hint"]) {
                     "PLAY" => self.paused = false,
                     "PAUSE" => {
@@ -317,15 +303,12 @@ impl Session {
                         )
                     }]);
                 }
-                let future: BTreeSet<_> = if self.history.game.days.is_some() {
-                    self.history
-                        .inputs
-                        .range(self.history.cursor + 1..)
-                        .map(|(_, input)| input.id.clone())
-                        .collect()
-                } else {
-                    BTreeSet::new()
-                };
+                let future: BTreeSet<_> = self
+                    .history
+                    .inputs
+                    .range(self.history.cursor + 1..)
+                    .map(|(_, input)| input.id.clone())
+                    .collect();
                 let mut domain = false;
                 let cmd = &p["cmd"];
                 let payload = &cmd["payload"];
@@ -352,7 +335,7 @@ impl Session {
                                 Ok(())
                             }
                             "RATE" => match payload["rate_milli"].as_u64() {
-                                Some(n @ (500 | 1000 | 2000)) => {
+                                Some(n @ (500 | 1000 | 2000 | 4000)) => {
                                     self.rate = n as u32 / 500;
                                     Ok(())
                                 }

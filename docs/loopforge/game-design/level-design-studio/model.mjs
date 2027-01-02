@@ -1,6 +1,6 @@
 import legacySeed, {previousConveyorFloor, squareStock} from './legacy-plan.mjs';
 
-export const ORIGIN = [74.75, 138.25];
+export const ORIGIN = [18.6875, 44.4375];
 export const WALK = 1.55;
 export const CARRY = 1.25;
 export const BELT = 0.92;
@@ -37,6 +37,7 @@ export const SHARED_EDGES = [
 export const rooms = {
   forge: 'Lattice Forge', lobby: 'Lobby', dispatch: 'Dispatch', security: 'Security',
   theatre: 'Burn-in Theatre', logistics: 'Logistics',
+  weaving: 'Weaving Gallery', brewery: 'Substrate Brewery', cortex: 'Cortex Assembly',
 };
 export const doors = {
   staffEntrance: ['Yard staff entrance', 'lobby', 'south'],

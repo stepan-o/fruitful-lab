@@ -29,6 +29,44 @@ lab-ci: lab-test lab-build
 
 frontend-ci: lab-ci
 
+# Loopforge design/geometry export chain, in dependency order.
+# compile-days-one.mjs writes ENGINE-owned engine/content and is verified by the engine checks, so it is excluded here.
+.PHONY: loopforge-design loopforge-design-check
+loopforge-design:
+	cd apps/lab && node scripts/loopforge-spatial-floor.mjs
+	cd apps/lab && node scripts/loopforge-floor-plan.mjs
+	cd apps/lab && node scripts/intro-score.mjs
+	python3 docs/loopforge/game-design/build_board.py
+	python3 docs/loopforge/game-design/level_design_studio.py
+
+loopforge-design-check:
+	cd apps/lab && node scripts/loopforge-spatial-floor.mjs --check
+	cd apps/lab && node scripts/loopforge-floor-plan.mjs --check
+	cd apps/lab && node scripts/intro-score.mjs --check
+	python3 docs/loopforge/game-design/level_design_studio.py --check
+	node docs/loopforge/game-design/level-design-studio/check.mjs
+
+# Engine verification: format, tests, reproducible Wasm, native/Wasm parity, music, socket.
+.PHONY: loopforge-engine-check
+loopforge-engine-check:
+	cd apps/lab/engine && cargo fmt --check
+	cd apps/lab/engine && cargo test --locked --release
+	cd apps/lab/engine && bash build.sh
+	git diff --exit-code -- apps/lab/public/loopforge-engine/kernel.wasm
+	cd apps/lab/engine && node days-parity.cjs
+	cd apps/lab/engine && node days-parity.cjs 314 STILETTO
+	cd apps/lab/engine && node days-music-test.cjs
+	cd apps/lab/engine && node socket-test.cjs
+
+# Host browser verification of the static design board (no Next.js server needed).
+# Override these if Playwright/Chromium live elsewhere on the host.
+LOOPFORGE_PLAYWRIGHT ?= $(HOME)/.local/share/loopforge-host-browser/node_modules/playwright
+PLAYWRIGHT_BROWSERS_PATH ?= $(HOME)/.cache/ms-playwright
+.PHONY: loopforge-browser-check
+loopforge-browser-check:
+	LOOPFORGE_PLAYWRIGHT=$(LOOPFORGE_PLAYWRIGHT) PLAYWRIGHT_BROWSERS_PATH=$(PLAYWRIGHT_BROWSERS_PATH) \
+		node docs/loopforge/game-design/level-design-studio/check.browser.mjs
+
 fruitful-pin-install:
 	cd apps/fruitful-pin && npm_config_cache=/private/tmp/npm-cache npm_config_logs_dir=/private/tmp/npm-logs npm ci
 

@@ -48,7 +48,7 @@ async function launch() {
   const seek = $('time');
   let plan = copy(baseline);
   let mode = 'conveyor';
-  let intercoms, intercomLoad, shift, shiftLoad;
+  let intercoms, intercomLoad;
   let selected = 'objects.press';
   let scenario = liveScenario;
   let editing = false;
@@ -742,10 +742,8 @@ async function launch() {
     $('rehearsals').hidden = !study;
     $('intercoms').hidden = mode!=='intercoms';
     $('day-one').hidden = mode!=='day-one';
-    $('shift-panel').hidden = mode!=='day-one-shift';
     const live = scenario === liveScenario;
     studio.classList.toggle('live',study && live);
-    studio.classList.toggle('shift-mode',mode==='day-one-shift');
     $('measurements').hidden = live;
     $('checkpoint').hidden = !study || live;
     $('editor-toggle').textContent = editing ? 'Close editor' : 'Edit floor';
@@ -820,7 +818,6 @@ async function launch() {
   async function switchMode(next, updateUrl) {
     pause();
     mode = next;
-    shift?.show(false);
     intercoms?.pause();
     setEditor();
     const modes = [...document.querySelectorAll('[data-mode]')];
@@ -829,7 +826,7 @@ async function launch() {
       const url = new URL(location.href);
       if (mode==='conveyor') url.searchParams.delete('mode');
       else url.searchParams.set('mode',mode);
-      if (mode!=='day-one-shift') url.searchParams.delete('checkpoint');
+      url.searchParams.delete('checkpoint');
       historyReplace(url);
     }
     if (mode==='conveyor') {
@@ -843,28 +840,18 @@ async function launch() {
         if (!result.ok) throw Error('Could not load the approved intercom plates.');
         return result.json();
       };
-      intercomLoad = Promise.all([import('./intercom-view.mjs'),get('./intercoms.json'),get('./approved-factory.json')]);
+      intercomLoad = Promise.all([import('./intercom-view.mjs'),get('./intercoms.json'),
+        get('./approved-factory.json'),get('./day-one-geometry.json')]);
     }
     try {
-      const [{intercomController},source,factory] = await intercomLoad;
+      const [{intercomController},source,factory,geometry] = await intercomLoad;
       if (mode!==next) return;
-      if (mode==='day-one-shift') {
-        intercoms?.show(mode);
-        shiftLoad ??= import('./day-one-shift-view.mjs');
-        const {shiftController} = await shiftLoad;
-        if (mode!==next) return;
-        shift ??= shiftController({source,factory,baseline});
-        shift.show(true);
-        return;
-      }
       intercoms ??= intercomController({source,factory,baseline,getPlan:()=>plan,apply,
         saved:()=>({save:!$('save-floor').disabled,undo:!$('undo').disabled}),
         undo:()=>$('undo').click(),save:()=>persist('Floor saved.')});
       intercoms.show(mode);
     } catch (error) {
       intercomLoad = null;
-      shiftLoad = null;
-      $('shift-error').textContent = error.message;
       for (const id of ['intercom-status','day-description']) $(id).textContent = error.message;
     }
   }
@@ -892,19 +879,17 @@ async function launch() {
     if (event.origin === location.origin && event.source === parent && event.data === 'level-design:pause') {
       pause();
       intercoms?.pause();
-      shift?.pause();
     }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       pause();
       intercoms?.pause();
-      shift?.pause();
     }
   });
   rebuild();
   const initialMode = new URLSearchParams(location.search).get('mode');
-  if (['intercoms','day-one','day-one-shift'].includes(initialMode)) switchMode(initialMode,false);
+  if (['intercoms','day-one'].includes(initialMode)) switchMode(initialMode,false);
 }
 
 launch().catch(error => {

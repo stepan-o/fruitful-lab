@@ -116,8 +116,8 @@ motion does not introduce automatic machinery audio.
   ([six prehistory directions, twelve concept paintings](PREHISTORY_GALLERY.md)).
 - Engine: `/stepanoskin/loopforge/architecture/the-thesis` (17 chapters, including Webview & rendering).
 - Play: `/stepanoskin/loopforge/play` (adviser-first, one-day prototype).
-- Previous teaching demo: `/stepanoskin/loopforge/play/teaching` (8 shifts;
-  its existing narration service is separate from the first-day slice).
+- Previous teaching demo: RETIRED 2026-12-30 (owner decision; no real 8-day design).
+  The days kernel behind `/stepanoskin/loopforge/design/playback` is the only simulation.
 - Game design: `/stepanoskin/loopforge/design` (author reference and sound library).
 - Implementation notes: `/stepanoskin/loopforge/engine-notes`.
 

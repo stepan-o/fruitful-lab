@@ -15,7 +15,7 @@ describe('lobby presentation kit', () => {
     }
     expect(CLAIM_DESK.height).toBeLessThan(1.1);
     expect(CLAIM_DESK.sockets.seat[1]).toBeLessThan(CLAIM_DESK.height);
-    expect(findTilePath({ x: 65, y: 92 }, { x: 126, y: 120 }, INITIAL_UNLOCKED)).not.toBeNull();
+    expect(findTilePath({ x: 60, y: 202 }, { x: 197, y: 214 }, INITIAL_UNLOCKED)).not.toBeNull();
   });
   it('replays staged claim cues without random input or changing a game snapshot', () => {
     const samples = [0, 4.99, 5, 10, 15, 20].map(t => claimDisplay(t));

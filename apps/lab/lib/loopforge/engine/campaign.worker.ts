@@ -1,4 +1,4 @@
-import { envelope, validEnvelope, type Envelope } from "../intro/protocol";
+import { envelope, validEnvelope, type Envelope } from "./kvp";
 import { subscription, fetchReplayAs, readAs, type Frame, type Codec } from "./wire";
 import { daysSchema, daysProfile, daysVersion, daysSave, decodeDays, decodeDaysRender,
   type DaysRender, type DaysState } from "./days-profile";

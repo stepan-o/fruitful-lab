@@ -8,7 +8,7 @@ import {PBRMaterial} from '@babylonjs/core/Materials/PBR/pbrMaterial';
 import {Vector3,Quaternion} from '@babylonjs/core/Maths/math.vector';
 import {DirectionalLight} from '@babylonjs/core/Lights/directionalLight';
 import {Color3} from '@babylonjs/core/Maths/math.color';
-import type {CharacterStage} from '../factory-study/scene';
+import type {CharacterStage} from './character-stage';
 import type {InspectionFile,InspectionSurface} from './inspection-model';
 import {createFittedFace} from './fitted-face';
 import {createHeadFitAnchor} from './head-fit-anchor';

@@ -10,7 +10,7 @@ import {VertexData} from '@babylonjs/core/Meshes/mesh.vertexData';
 import type {BaseTexture} from '@babylonjs/core/Materials/Textures/baseTexture';
 import {createEyeLenses} from './character-emission';
 import {halfMaskGeometry,type FaceFit,type MaskCoverage} from '@/lib/loopforge/agents/cathexis-fit';
-import type {CharacterStage} from '../factory-study/scene';
+import type {CharacterStage} from './character-stage';
 import type {InspectionFile,InspectionSurface} from './inspection-model';
 type MaterialSnapshot={m:PBRMaterial;base:BaseTexture|null;mr:BaseTexture|null;normal:BaseTexture|null;color:Color3;metal:number|null;rough:number|null};
 /** One rigid mask, shared by static and moving review. The original body stays intact. */

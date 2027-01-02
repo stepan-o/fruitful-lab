@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {beltPose, derive} from '../../../../docs/loopforge/game-design/level-design-studio/model.mjs';
-import {COMPACT, measureLayout, stageDayOne} from '../../../../docs/loopforge/game-design/level-design-studio/intercom-layout.mjs';
-import {DayOneShift, crew} from '../../../../docs/loopforge/game-design/level-design-studio/day-one-shift.mjs';
-import {truckGeometry} from '../../../../docs/loopforge/game-design/level-design-studio/run-geometry.mjs';
+import {COMPACT, measureLayout, stageDayOne} from './authoring/intercom-layout.mjs';
+import {DayOneShift, crew} from './authoring/day-one-shift.mjs';
+import {truckGeometry} from './authoring/run-geometry.mjs';
 
 const read = url => JSON.parse(readFileSync(new URL(url, import.meta.url)));
 const studio = '../../../../docs/loopforge/game-design/level-design-studio/';
@@ -22,7 +22,16 @@ const mm = value => typeof value === 'number' ? Math.round(value*1000) :
     Object.fromEntries(Object.entries(value).map(([key,part])=>[key,mm(part)])) : value;
 const points = rows => rows.map(row=>row.p);
 const feet = rows => rows.map(row=>row.foot);
-const render = read('../content/render-spec.json');
+// Render base inlined: the retired content/render-spec.json seed lives here now, so the
+// compiler regenerates days-compact-render.json without a stale external file.
+const render = {
+  coord_system:{units:'WORLD_UNITS',units_per_tile:1000,axis:{x_positive:'EAST',y_positive:'SOUTH'},origin:{x:0,y:0},bounds:{min_x:-28000,min_y:-20000,max_x:47000,max_y:35000}},
+  projection:{kind:'TOP_DOWN_2D'},
+  z_layer:{meaning:'DRAW_STACK_HINT',stable_across_run:true},
+  draw_order:{rooms:['ROOM_ID'],agents:['ROOM_ID','LOCAL_SORT_KEY','AGENT_ID'],items:['ROOM_ID','LOCAL_SORT_KEY','ITEM_ID']},
+  local_sort_key:{source:'WORLD_Y',quantization:'Q1E3',direction:'ASC'},
+  asset_resolution:{policy:'MANIFEST_OR_PRIMITIVE_FALLBACK',missing_ref_behavior:'DRAW_PRIMITIVE'},
+};
 render.coord_system.bounds = {min_x:-28000,min_y:-20000,max_x:47000,max_y:35000};
 render.layout_id = COMPACT;
 render.geometry = mm({

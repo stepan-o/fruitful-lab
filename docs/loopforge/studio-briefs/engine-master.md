@@ -13,7 +13,9 @@ ENGINE MASTER owns the Loopforge kernel and guards [KVP-0001](https://github.com
 - Put fixed ticks, clock holds, command admission, game consequences, persistence and replay under kernel authority. The viewer submits intentions over KVP and paints verified public state. Asset loading, camera easing, accessibility and input focus belong to the viewer. Use the approved room geometry for every skin and episode.
 - Treat the KVP-0001 semantics, canonicalization rules and compliance checklist as normative. Negotiate the schema and channels, verify the baseline and every adjacent diff, validate command identities and target ticks, and reconstruct replay from hash-verified artifacts. Keep private beliefs and presentation overlays outside the public state hash.
 - Review each change from the normal game entry. Exercise alternate actions, expiry, tutorial holds, save/resume and rewind across episode boundaries. Run the same protocol fixtures against native Rust and the shipped WebAssembly binary. Record divergences and measured performance on the delivery.
-- ENGINE owns compatibility with existing runs and the distinction between a shipped feature and a historical study. Record the scope and evidence for migrations in the current handoff. The owner reviews the playable result and decides when to merge.
+- **KVP live profile.** The normative live contract is the four-channel kernel session (`apps/lab/engine/src/session.rs`) and its TypeScript counterpart `apps/lab/lib/loopforge/engine/kvp.ts`: `WORLD/AGENTS/ITEMS/EVENTS`, `LIVE`/`DIFF_ONLY`/`ON_JOIN`, kernel-owned `render_spec` derived from the approved geometry, ARTIFACTS replay with half-open tick windows, `INPUT_COMMAND` admission and desync recovery. Overlays, psycho topology and `NARRATIVE` are not part of the live profile. The sim5 SOPs and sim_sim notes are historical doctrine, not the running contract; revise the live profile here when the kernel session changes.
+- **Records versus superseded implementations.** Recorded playtests, replay artifacts and golden hashes are immutable evidence: archive them with their build anchors and never silently rebaseline. Superseded implementations — TS study simulations, duplicate players, stale geometry modules — are retired from the app, not preserved as live code beside their replacement. Regenerate goldens only for the live path and record the approved cause of any difference.
+- ENGINE owns compatibility with existing runs and the distinction between a shipped feature and a historical record. Historical studies survive as archived evidence (published mirrors, recordings, replay bundles); their superseded implementations are retired. Record the scope and evidence for migrations in the current handoff. The owner reviews the playable result and decides when to merge.
 
 ## Start an ENGINE assignment
 
@@ -30,8 +32,8 @@ ENGINE MASTER owns the Loopforge kernel and guards [KVP-0001](https://github.com
 - [Approved Day 1 script](/stepanoskin/loopforge/design#day-one-intro)
 - [Approved layout and rehearsal](/stepanoskin/loopforge/design#floor-layout)
 - [Art plan and calibration](/stepanoskin/loopforge/design#pixel-art-plan)
-- [Historical TypeScript Days 2–4 prototype](/loopforge-shifts/index.html)
-- [Days 2–4 engine handoff](/loopforge-shifts/ENGINE-HANDOFF.md)
+- [Historical TypeScript Days 2–4 prototype](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough)
+- [Days 2–4 engine handoff](/stepanoskin/loopforge/design/studio/engine-master)
 - [Days 2–4 art gallery](/stepanoskin/loopforge/design#days-2-4-art)
 - [Days 2–4 art-to-engine handoff](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/days-2-4-art/ENGINE.md)
 - [Art review and later replay recheck](https://github.com/stepan-o/fruitful-lab/blob/master/docs/loopforge/production/days-2-4-art/REVIEW.md)
@@ -50,6 +52,18 @@ ENGINE MASTER owns the Loopforge kernel and guards [KVP-0001](https://github.com
 Use *Designing Games* when an engineering choice affects agency, feedback, learning or pacing. Cite its actual application; technical performance claims also require measurements, not a book citation.
 
 ## Current handoff
+
+### 30 December 2026 · Reconciliation cleanup: one simulation, no alternative routes
+
+Owner decision: the 8-shift teaching prototype is DROPPED (no real 8-day design exists; the live 3-day kernel prototype is as far as design got; future work rebuilds on the unified foundation). Removed the teaching sim (`lib/loopforge/{engine,bdi,protocol,narrative-server}.ts`, `Director`/`Exhibits`, `/play/teaching`, run/narrative API routes), the orphan TS first-shift console stack + API route, the published `loopforge-shifts` player (board repointed to the canonical playback), and the audit's dead orphans (agents 3D inspection cluster, readability/rooms/layout leftovers, `frame-window`, `story-camera`, `day-one-floor` shim, campaign goldens). `compile-days-one.mjs` now inlines the render base (retired `render-spec.json`), so engine content regenerates without a stale seed. Drift guards added: `spatial:check` + `intro:check` in `assets:check` (CI), a `loopforge-single-source` jest test re-running the `--check` chain, `level_design_studio.py --check` publish-freshness in `loopforge-design-check`, a shared `TICK_HZ` constant (no `/20` literals in presenters), and `make loopforge-engine-check` (fmt, tests, reproducible Wasm, days-parity ×2, days-music, socket). Legit and kept: authoring sim under `engine/tools/authoring` (compiler input), the LEVEL studio editor + its checks, decorative Conveyor/FactoryConveyor, and the six frame-driven presenters.
+
+### 30 December 2026 · Legacy campaign session retired; one days simulation; BDI preserved
+
+The ordinary-campaign implementation (`campaign/shift/line/intro/migration/campaign_anchors` and the legacy `directed/step_toward/walk_tracks` pathing) is retired. `navigation.rs` now holds only the static obstacle clearance shared by the days floor walk. **BDI is preserved**: `bdi.rs` and `Actor` beliefs/commitments/`believe/intend/conclude` remain as the action-admission foundation Days 2+ will run on; days agents already carry a `mind: Actor`. `session/history/host/run` are days-only; socket serve boots days; the rust integration test boots the commissioned days pins and reaches the Day-1 bell **unattended** with a deterministic opportunity policy (`day_one_reaches_the_bell_and_projects_quota`), closing the former stall by retirement rather than tuning. Legacy `parity.cjs`/`music-test.cjs`/`day-one.json`/`render-spec.json` retired in favour of `days-parity`/`days-music`; legacy TS types/codecs (`validate.ts`, `floor-view.ts`, wire legacy State) removed. Verified: cargo test, days-parity 7247/31659 frames, days-music, socket-test, jest 538/538, tsc clean. The unified viewer gains the classic canvas overhead presenter ("Classic") and the studio SVG presenter ("Studio") as pure presenters over the same verified frame, so all styles are available in the board's `#floor-layout` embed. The 29 Dec "stall" notes below are superseded by this retirement.
+
+### 29 December 2026 · One canonical viewer (superseded by the 30 Dec retirement)
+
+Delivered the KVP live profile (`engine/kvp.ts`), the unified playback route with pure presenters × rehearsal/playthrough, the cross-view `step_hash` guard (`canonicalPlayback`), generated spatial modules with `--check`, and the authoring sim relocated to `engine/tools/authoring`. Tech doorway pairs were aligned at room centres (Lobby→Weaving, Security→Brewery, Concourse→Cortex; south Pipe Gallery admitted). The campaign yard/anchor rebaseline notes that followed are SUPERSEDED: the whole ordinary-campaign session was retired on 30 Dec (see above), so `rebase-campaign-anchors.mjs`, `content/day-one.json`, `parity.cjs` and the `swapped`-cue stall no longer exist. Do not resurrect them; the days episode is the only simulation.
 
 ### 17 December 2026 · Rebuild the factory entrance in place
 
@@ -123,17 +137,17 @@ The November review compared the pass and custody outcomes, STILETTO at Security
 
 ### Prior playtest handoff
 
-**20 November 2026 · Day 1–2 review corrections.** [Play from the landing](https://fruitful-g2dln906r-stepan-oskins-projects.vercel.app/stepanoskin/loopforge) · [Correction PR #178](https://github.com/stepan-o/fruitful-lab/pull/178) · [Correction screenshots and 1× clips](/loopforge-shifts/review/corrections/index.html) · [ENGINE handoff and evidence](/loopforge-shifts/ENGINE-HANDOFF.md). The branch starts at the merge of #177, `4398dc6f`. The corrected runtime is `b3833627`.
+**20 November 2026 · Day 1–2 review corrections.** [Play from the landing](https://fruitful-g2dln906r-stepan-oskins-projects.vercel.app/stepanoskin/loopforge) · [Correction PR #178](https://github.com/stepan-o/fruitful-lab/pull/178) · [Correction screenshots and 1× clips](/stepanoskin/loopforge/design/playback?view=studio&enter=1) · [ENGINE handoff and evidence](/stepanoskin/loopforge/design/studio/engine-master). The branch starts at the merge of #177, `4398dc6f`. The corrected runtime is `b3833627`.
 
 Pause the line, inspect bob and choose Wash. Resume to send him there. The phone camera frames the chosen post beside its crew, carrier state and time to bell. Day One now uses the corrected Security and Conveyor floors, saved queue rails, both desks, bob’s original ID, occupied-post signals and rack layers. The crew picker uses the approved cast portraits.
 
-The remaining art includes registered floor sprites for eight workers and the bodies of Intake, Wash and Belt. The [handoff](/loopforge-shifts/ENGINE-HANDOFF.md) maps the remaining scenes and assets. Owner play and visual acceptance are pending.
+The remaining art includes registered floor sprites for eight workers and the bodies of Intake, Wash and Belt. The [handoff](/stepanoskin/loopforge/design/studio/engine-master) maps the remaining scenes and assets. Owner play and visual acceptance are pending.
 
 ### Earlier deliveries
 
 **20 November 2026 · Historical Days 2–4 implementation.** PR #172 merged the earlier TypeScript slice at `944b57c7`. One 20 Hz worker owned both rooms, receipt attribution, chat reservations, staffing and physical cards. The embedded, full-screen and portable viewers shared the `shift_floor_1` interface. The November dialogue-backed checkpoints document that delivery. The [current restriction](#12-december-2026-days-2-4-study-boundary) supersedes their use for dialogue testing.
 
-**19 November 2026 · Days 2–4 floor correction · owner play review pending.** [Open the player](/loopforge-shifts/index.html), [compare the four 1× gameplay recordings](/loopforge-shifts/review/floors/index.html) or [download the offline player](/loopforge-shifts/review/floors/Loopforge-Days-2-4-review.zip). The [runtime handoff](/loopforge-shifts/ENGINE-HANDOFF.md) covers the controls, measured branches and remaining character dependencies.
+**19 November 2026 · Days 2–4 floor correction · owner play review pending.** [Open the player](/stepanoskin/loopforge/design/playback?view=overhead&enter=1&mode=playthrough), [compare the four 1× gameplay recordings](/loopforge-shifts/review/floors/index.html) or [download the offline player](/loopforge-shifts/review/floors/Loopforge-Days-2-4-review.zip). The [runtime handoff](/stepanoskin/loopforge/design/studio/engine-master) covers the controls, measured branches and remaining character dependencies.
 
 [ENGINE PR #167](https://github.com/stepan-o/fruitful-lab/pull/167) landed on the floor branch and reached master through [ART PR #166](https://github.com/stepan-o/fruitful-lab/pull/166). [Integration `13dedce7`](https://github.com/stepan-o/fruitful-lab/commit/13dedce79122bd12d83cdbebb535a00c2483b331) binds the four `raking-floor/1` exports to the existing camera over `approved-factory/day-one-3`. The repeated material and fixed room lighting use the same factory transform as the floor fixtures. Both the hosted and portable viewers consume verified `shift_floor_1` frames. The public worker bundle, Day One artwork and nine replay fixtures retain their original bytes. The bounded TypeScript simulation and its KVP command boundary remain the reference for a later Rust port and 3D skin.
 

@@ -3,12 +3,13 @@ const { createInterface } = require("node:readline");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 require("../scripts/shifts/typescript.cjs");
-const { envelope } = require("../lib/loopforge/intro/protocol.ts");
+const { envelope } = require("../lib/loopforge/engine/kvp.ts");
 const {
-  read,
-  schema,
+  readAs,
   subscription,
 } = require("../lib/loopforge/engine/wire.ts");
+const { daysSchema, decodeDays } = require("../lib/loopforge/engine/days-profile.ts");
+const codec = { schema: daysSchema, decode: (state) => decodeDays(state, 0) };
 (async () => {
   const bin = path.join(
     process.env.CARGO_TARGET_DIR || path.join(__dirname, "target"),
@@ -47,14 +48,14 @@ const {
     send("VIEWER_HELLO", {
       viewer_name: "socket-test",
       viewer_version: "1",
-      supported_schema_versions: [schema],
+      supported_schema_versions: [daysSchema],
       supports: { diff_stream: true, full_snapshot: true, replay_seek: true },
     });
     const hello = await receive();
     assert.equal(hello.msg_type, "KERNEL_HELLO");
     send("SUBSCRIBE", subscription);
     assert.equal((await receive()).msg_type, "SUBSCRIBED");
-    const frame = await read(null, await receive());
+    const frame = await readAs(null, await receive(), codec);
     send("INPUT_COMMAND", {
       client_cmd_id: "applied",
       tick_target: 1,
@@ -69,17 +70,21 @@ const {
     });
     assert.equal((await receive()).msg_type, "COMMAND_ACCEPTED");
     send("INPUT_COMMAND", {
-      client_cmd_id: "socket-skip",
+      client_cmd_id: "socket-play",
       tick_target: 1,
-      cmd: { type: "WORLD_NUDGE", payload: { action: "skip" } },
+      cmd: { type: "VIEW_CONTROL", payload: { hint: "PLAY" } },
     });
     assert.equal((await receive()).msg_type, "COMMAND_ACCEPTED");
-    const next = await read(frame, await receive());
-    assert.equal(next.state.world.phase, "console");
+    send("INPUT_COMMAND", {
+      client_cmd_id: "socket-rate",
+      tick_target: 1,
+      cmd: { type: "VIEW_CONTROL", payload: { hint: "RATE", rate_milli: 2000 } },
+    });
+    assert.equal((await receive()).msg_type, "COMMAND_ACCEPTED");
     send("REPLAY_BEGIN", {
       run_id: hello.payload.run_id,
       start_tick: 0,
-      end_tick: 2,
+      end_tick: 1,
       delivery: "ARTIFACTS",
     });
     const pointer = await receive();
@@ -87,7 +92,9 @@ const {
     const manifest = await fetch(pointer.payload.artifacts_manifest_url).then(
       (r) => r.json(),
     );
-    assert.equal(manifest.step_hash, next.hash);
+    assert.equal(manifest.schema_version, daysSchema);
+    assert.equal(manifest.run_anchors.profile, require("../lib/loopforge/engine/days-profile.ts").daysProfile);
+    assert.equal(manifest.step_hash, frame.hash);
     socket.close();
     console.log(
       "Verified native WebSocket text frames, command receipt, delta chain and out-of-band HTTP replay.",

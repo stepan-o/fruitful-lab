@@ -39,23 +39,26 @@ export function makeBuildMarkers(floor, score) {
     'Instance a worn paper credential for the queue. Give bob’s copy two states, held and loose, so it leaves his hand, skids to the grate, then disappears into ed’s pocket.');
   mark('S11','Security','Riveted checkpoint deck',floor.checkpointMarks.S11,-.08,.08,
     'Tile the receiving pen with dark steel panels and bolted seams. The top sits flush with the surrounding floor and drain. Leave the moving cast readable against it.');
-  fixture('C1','Conveyor','Intake loader','intake',1.25,
-    'Block in the longitudinal rails, hand lever and low motor housing. Leave room on the operator side for bob to sit down and pull.');
-  fixture('C2','Conveyor','Wash basin','wash',1.10,
-    'Inset a steel trough and overhead spray manifold. Face the hand control north so bob can reach it from the working aisle.');
-  fixture('C3','Conveyor','Main belt and cradle clamp','belt',1.05,
-    'Run rollers east–west. Put a working clamp and start paddle on the north side. Keep the cradle continuous across the station seams.');
-  fixture('C4','Conveyor','Forge press','forge',5.80,
-    'Build the guards and moving press door around the cradle centerline. Give the north face a readable handle for the jam and release.');
-  fixture('C5','Conveyor','Output rack','output',1.05,
-    'Continue the belt into three visible rack slots. Keep the north aisle open for the crew to see the finished cortexes.');
-  floor.forgeHall.installations.forEach((item,i)=>{
-    mark('H'+(i+1),'Forge hall',item.name,item.rect,0,item.height,item.build);
-  });
-  const crane=floor.forgeHall.crane;
-  mark('H8','Forge hall',crane.name,crane.rect,crane.base,crane.height,crane.build);
-  const road=floor.forgeHall.runs.find(q=>q.id==='transfer');
-  mark('H9','Forge hall',road.name,road.rect,0,0,'Stripe the six-metre clear road from receiving to the eastern transfer lane. Keep it open in front of each overhaul bay.');
+  fixture('C1','Conveyor','Open-rail Intake','intake',1.5,
+    'Open rails beside the west truck shutter. Seat raw brains square; tops lift first.');
+  fixture('C2','Conveyor','Prep west bench','prepA',0.95,
+    'North-facing prep bench. Judge and dress the brain before the ready rack.');
+  fixture('C3','Conveyor','Prep east bench','prepB',0.95,
+    'South-facing prep bench sharing the prep lane with Prep A.');
+  fixture('C4','Conveyor','Two-place ready rack','ready',0.9,
+    'Two-place rack staging dressed brains for the rollers.');
+  fixture('C5','Conveyor','Discard pile','discard',0.3,
+    'Lined waste bin above the gate; rejected brains seat here before processing.');
+  fixture('C6','Conveyor','Brain Wash','wash',2.25,
+    'North-side wash bays; valve and bay foot marks face north.');
+  fixture('C7','Conveyor','Raised footbridge','bridge',2.45,
+    'Footbridge over the rollers with north and south landings.');
+  fixture('C8','Conveyor','Exposed Belt drive','drive',1.15,
+    'Belt drive and speed switch on the south rail.');
+  fixture('C9','Conveyor','Twin-column Press','press',4.1,
+    'Twin-column press compressing the brain to head size.');
+  fixture('C10','Conveyor','Three-slot rack','rack',1.45,
+    'Three-slot output rack; lou counts the finished cortexes.');
   const door=floor.exit;
   mark('E1','Factory entrance','Open staff doors',{x:door.x,y:door.y-.22,w:door.w,h:.44},0,4.0,
     'Set a recessed double steel door in the south Lobby wall. Park both leaves behind the side jambs during arrivals and departures. Keep the full staff opening clear.');

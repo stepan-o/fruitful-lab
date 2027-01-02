@@ -98,7 +98,11 @@ async function main() {
     until(run, s => has(s, 'clash.resolved'));
     await capture('crew-' + lead, run);
   }
-  const {selectShiftArt} = await import('./shift-art.mjs');
+  // HISTORICAL: requires the retired loopforge-shifts fixtures; cannot run against the
+// current days kernel. Use engine/days-parity.cjs for current canonical frames.
+console.error('capture.cjs is historical (retired loopforge-shifts fixtures); use engine/days-parity.cjs');
+process.exit(0);
+const {selectShiftArt} = await import('./shift-art.mjs');
   const fixtureFiles = ['morning-limen', 'morning-stiletto', 'missing-pass', 'missing-detention',
     'chat-slow', 'chat-rushed', 'clash-limen', 'clash-stiletto', 'clash-unaided'];
   const official = [];
